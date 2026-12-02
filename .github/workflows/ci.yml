@@ -91,10 +91,13 @@ jobs:
       - name: Render paywall on the simulator
         run: |
           set -euo pipefail
+          chmod +x scripts/wait-for-iphone-destination.sh
+          DEST="$(bash scripts/wait-for-iphone-destination.sh)"
+          echo "Destination: ${DEST}"
           xcodebuild test \
             -project Toll.xcodeproj \
             -scheme TollPreview \
-            -destination "platform=iOS Simulator,name=iPhone 17,OS=26.5" \
+            -destination "${DEST}" \
             -only-testing:TollPreviewUITests/PaywallSnapshotTests \
             -resultBundlePath "${RUNNER_TEMP}/Toll.xcresult" \
             -derivedDataPath "${RUNNER_TEMP}/SnapshotDerived" \
