@@ -122,37 +122,33 @@ struct PaywallScreen: View {
             let compact = geo.size.height < 700
             InkScreen {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
                         header
                         if !compact { included }
                         plans
                         if content.showsTrialTimeline, let timeline = content.timeline {
                             weekTimeline(timeline)
+                                .accessibilityIdentifier("paywall-timeline")
                         } else if let detail = content.todayDetail {
                             todayBlock(detail)
                         }
                         if compact { included }
-                        if content.loading {
-                            Text(Copy.couldntLoadPrices)
-                                .font(.footnote)
-                                .foregroundStyle(Theme.muted)
-                                .opacity(0)
-                        }
                     }
                     .padding(.horizontal, 24)
+                    .padding(.top, 4)
                     .padding(.bottom, 12)
                     .animation(.easeInOut(duration: 0.2), value: selection)
                 }
                 .scrollEdgeEffectStyle(.soft, for: .top)
-                .safeAreaInset(edge: .top, spacing: 0) { closeBar }
                 .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+                .overlay(alignment: .top) { closeBar }
             }
             .accessibilityIdentifier("paywall-screen")
         }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             GateMark(side: 72)
             Text(Copy.paywallKicker)
                 .font(.system(size: 12, weight: .medium))
@@ -170,19 +166,37 @@ struct PaywallScreen: View {
     }
 
     private var included: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(Copy.included)
-                .font(.caption.weight(.medium))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.muted)
                 .textCase(.uppercase)
                 .tracking(1.1)
-            IconRow(symbol: "book.closed", title: Copy.featureTollsTitle, detail: Copy.featureTollsBody)
-            IconRow(symbol: "list.bullet.rectangle", title: Copy.featureLedgerTitle, detail: Copy.featureLedgerBody)
-            IconRow(symbol: "square.grid.2x2", title: Copy.featureAppsTitle, detail: Copy.featureAppsBody)
+            valueRow(symbol: "book.closed", title: Copy.featureTollsTitle, detail: Copy.featureTollsBody)
+            valueRow(symbol: "list.bullet.rectangle", title: Copy.featureLedgerTitle, detail: Copy.featureLedgerBody)
+            valueRow(symbol: "square.grid.2x2", title: Copy.featureAppsTitle, detail: Copy.featureAppsBody)
         }
-        .padding(16)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func valueRow(symbol: String, title: String, detail: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Theme.signal)
+                .frame(width: 26, height: 26)
+                .background(Theme.ink, in: Circle())
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.system(size: 15, weight: .medium))
+                Text(detail)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     @ViewBuilder
@@ -201,7 +215,7 @@ struct PaywallScreen: View {
                     .buttonStyle(QuietButton())
             }
         } else {
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
                 if let annual = content.annual {
                     planCard(annual, plan: .annual)
                 }
@@ -228,11 +242,12 @@ struct PaywallScreen: View {
                     Text(card.cadence)
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
-                    if let footnote = card.footnote {
-                        Text(footnote)
-                            .font(.system(size: 13, weight: .semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(card.footnote ?? " ")
+                        .font(.system(size: 13, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 32, alignment: .top)
+                        .opacity(card.footnote == nil ? 0 : 1)
+                        .accessibilityHidden(card.footnote == nil)
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
@@ -244,16 +259,17 @@ struct PaywallScreen: View {
                     Text(card.caption)
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
-                    if let equivalent = card.equivalent {
-                        Text(equivalent)
-                            .font(.system(size: 13))
-                            .foregroundStyle(Theme.muted)
-                            .multilineTextAlignment(.trailing)
-                    }
+                    Text(card.equivalent ?? " ")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.muted)
+                        .multilineTextAlignment(.trailing)
+                        .frame(minHeight: 16, alignment: .top)
+                        .opacity(card.equivalent == nil ? 0 : 1)
+                        .accessibilityHidden(card.equivalent == nil)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .top)
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 104, alignment: .top)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -277,6 +293,7 @@ struct PaywallScreen: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(card.accessibility + (selected ? ", selected" : ""))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier(plan == .annual ? "paywall-plan-annual" : "paywall-plan-monthly")
         .sensoryFeedback(.selection, trigger: selected)
     }
 
@@ -344,8 +361,16 @@ struct PaywallScreen: View {
     }
 
     private var closeBar: some View {
-        HStack {
-            Spacer()
+        ZStack(alignment: .topTrailing) {
+            LinearGradient(
+                colors: [Theme.ink, Theme.ink.opacity(0.88), Theme.ink.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 28)
+            .frame(maxWidth: .infinity)
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 17, weight: .semibold))
@@ -354,22 +379,13 @@ struct PaywallScreen: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(.trailing, 8)
             .accessibilityLabel(Copy.notNow)
         }
-        .padding(.trailing, 8)
-        .background(
-            LinearGradient(
-                colors: [Theme.ink, Theme.ink.opacity(0.92), Theme.ink.opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .top)
-            .allowsHitTesting(false)
-        )
     }
 
     private var bottomBar: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             if let assurance = content.assurance {
                 Label(assurance, systemImage: "checkmark")
                     .font(.system(size: 13, weight: .medium))
@@ -392,6 +408,7 @@ struct PaywallScreen: View {
             }
             .buttonStyle(.plain)
             .disabled(!content.ctaEnabled || purchasing)
+            .accessibilityIdentifier("paywall-cta")
             Text(content.legal)
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.muted)
@@ -408,8 +425,8 @@ struct PaywallScreen: View {
             .font(.system(size: 13))
         }
         .padding(.horizontal, 24)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.top, 8)
+        .padding(.bottom, 2)
         .frame(maxWidth: .infinity)
         .background(.ultraThinMaterial)
         .background(Theme.ink.opacity(0.82))

@@ -14,6 +14,31 @@ final class PaywallSnapshotTests: XCTestCase {
         app.launch()
         let paywall = app.descendants(matching: .any)["paywall-screen"]
         XCTAssertTrue(paywall.waitForExistence(timeout: 25), "The paywall did not appear for \(name).")
+        let annual = app.descendants(matching: .any)["paywall-plan-annual"]
+        let monthly = app.descendants(matching: .any)["paywall-plan-monthly"]
+        let cta = app.descendants(matching: .any)["paywall-cta"]
+        XCTAssertTrue(annual.waitForExistence(timeout: 5), "Yearly plan missing for \(name).")
+        XCTAssertTrue(monthly.waitForExistence(timeout: 5), "Monthly plan missing for \(name).")
+        XCTAssertTrue(annual.isHittable, "Yearly plan is covered for \(name).")
+        XCTAssertTrue(monthly.isHittable, "Monthly plan is covered for \(name).")
+        XCTAssertTrue(cta.isHittable, "Call to action is covered for \(name).")
+        attach(name)
+
+        let timeline = app.descendants(matching: .any)["paywall-timeline"]
+        if name.hasSuffix("yearly") {
+            var swipes = 0
+            while !timeline.isHittable, swipes < 4 {
+                app.swipeUp()
+                swipes += 1
+            }
+            XCTAssertTrue(timeline.isHittable, "Yearly trial timeline stayed off screen for \(name).")
+            attach(name + "-timeline")
+        } else {
+            XCTAssertFalse(timeline.exists, "Monthly should not show the trial timeline for \(name).")
+        }
+    }
+
+    private func attach(_ name: String) {
         let shot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: shot)
         attachment.name = name
