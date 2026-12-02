@@ -61,6 +61,7 @@ struct PaywallScreen: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 12)
             }
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 10) {
                     Button(buttonTitle, action: onStart)
@@ -90,13 +91,13 @@ struct PaywallScreen: View {
         }
         .overlay(alignment: .top) {
             LinearGradient(
-                colors: [Theme.ink, Theme.ink.opacity(0)],
+                colors: [Theme.ink, Theme.ink, Theme.ink.opacity(0)],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 88)
+            .frame(height: 108)
             .frame(maxWidth: .infinity)
-            .ignoresSafeArea(edges: .top)
+            .offset(y: -62)
             .allowsHitTesting(false)
         }
         .accessibilityIdentifier("paywall-screen")
