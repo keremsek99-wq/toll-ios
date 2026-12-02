@@ -9,22 +9,25 @@ struct PaywallView: View {
 
     var body: some View {
         PaywallScreen(
-            yearly: subscriptions.priceText,
-            monthly: subscriptions.monthlyText,
-            introEligible: subscriptions.introEligible,
-            productMissing: subscriptions.product == nil,
-            message: subscriptions.message,
+            selection: $subscriptions.selectedPlan,
+            content: subscriptions.paywallContent(notificationsAllowed: model.snapshot.notificationsAllowed),
+            purchasing: subscriptions.isPurchasing,
             onStart: buy,
-            onNotNow: { model.notNow(entitled: subscriptions.isEntitled) },
+            onClose: close,
             onRestore: {
+                model.recordStep("restore_tapped")
                 Task {
                     await subscriptions.restore()
                     model.noteRestored(subscriptions)
                 }
             },
             onTerms: { showTerms = true },
-            onPrivacy: { showPrivacy = true }
+            onPrivacy: { showPrivacy = true },
+            onRetry: { Task { await subscriptions.refresh() } }
         )
+        .onChange(of: subscriptions.selectedPlan) { _, plan in
+            model.recordStep(plan == .annual ? "plan_selected_annual" : "plan_selected_monthly")
+        }
         .sheet(isPresented: $showPrivacy) {
             NavigationStack { ProseView(title: Copy.privacyTitle, text: Copy.privacyBody) }
         }
@@ -34,9 +37,20 @@ struct PaywallView: View {
     }
 
     private func buy() {
+        let plan = subscriptions.selectedPlan == .annual ? "annual" : "monthly"
+        let trial = subscriptions.selectedPlan == .annual && subscriptions.introEligible
+        model.recordStep("cta_tapped_\(plan)_\(trial ? "trial" : "paid")")
         Task {
             let ok = await subscriptions.purchase()
-            if ok { model.purchaseSucceeded(subscriptions) }
+            if ok {
+                model.recordStep("purchase_ok_\(plan)_\(trial ? "trial" : "paid")")
+                model.purchaseSucceeded(subscriptions)
+            }
         }
+    }
+
+    private func close() {
+        model.recordStep("paywall_closed")
+        model.notNow(entitled: subscriptions.isEntitled)
     }
 }

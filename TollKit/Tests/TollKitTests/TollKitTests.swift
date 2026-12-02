@@ -103,6 +103,13 @@ final class TollKitTests: XCTestCase {
         XCTAssertNil(IntentionParser.parse(""))
     }
 
+    func testSaveBadgeHidesUnderTwentyPercent() {
+        XCTAssertEqual(PaywallMath.savePercent(annual: Decimal(string: "39.99")!, monthly: Decimal(string: "6.99")!), 52)
+        XCTAssertEqual(PaywallMath.savePercent(annual: Decimal(string: "1999.99")!, monthly: Decimal(string: "399.99")!), 58)
+        XCTAssertNil(PaywallMath.savePercent(annual: Decimal(string: "30")!, monthly: Decimal(string: "2.99")!))
+        XCTAssertNil(PaywallMath.savePercent(annual: 10, monthly: 0))
+    }
+
     func testShieldCopy() {
         XCTAssertEqual(Copy.shieldTitle(name: "Maps"), "Maps is behind a toll.")
         XCTAssertEqual(Copy.shieldSubtitle(pages: 3), "3 pages or one spoken reason. Paid in Toll.")

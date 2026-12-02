@@ -66,7 +66,7 @@
       "localizations" : [
 
       ],
-      "name" : "Toll",
+      "name" : "Toll Pro",
       "subscriptions" : [
         {
           "adHocOffers" : [
@@ -88,13 +88,40 @@
           "localizations" : [
             {
               "description" : "A year of Toll. The gate, both tolls, and the ledger on this iPhone.",
-              "displayName" : "Toll Yearly",
+              "displayName" : "Toll Annual",
               "locale" : "en_US"
             }
           ],
           "productID" : "com.keremsekerci.toll.annual",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "Toll Yearly",
+          "referenceName" : "Toll Annual",
+          "subscriptionGroupID" : "toll_yearly_group",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "6.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "toll_monthly",
+          "localizations" : [
+            {
+              "description" : "Keep your gate and ledger for a month.",
+              "displayName" : "Toll Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.keremsekerci.toll.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Toll Monthly",
           "subscriptionGroupID" : "toll_yearly_group",
           "type" : "RecurringSubscription",
           "winbackOffers" : [

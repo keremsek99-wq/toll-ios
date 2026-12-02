@@ -1,109 +1,424 @@
 import SwiftUI
 import TollKit
 
+enum PaywallSelection: String, Equatable {
+    case annual
+    case monthly
+}
+
+struct PaywallPlanCard: Equatable {
+    var name: String
+    var cadence: String
+    var price: String
+    var caption: String
+    var equivalent: String?
+    var footnote: String?
+    var savePercent: Int?
+    var accessibility: String
+}
+
+struct PaywallTimeline: Equatable {
+    var reminderTitle: String
+    var reminderDetail: String
+    var chargeTitle: String
+    var chargeDetail: String
+}
+
+struct PaywallContent: Equatable {
+    var annual: PaywallPlanCard?
+    var monthly: PaywallPlanCard?
+    var selection: PaywallSelection
+    var showsTrialTimeline: Bool
+    var timeline: PaywallTimeline?
+    var todayDetail: String?
+    var assurance: String?
+    var cta: String
+    var ctaEnabled: Bool
+    var legal: String
+    var loading: Bool
+
+    static func fixture(
+        selection: PaywallSelection,
+        yearly: String,
+        yearlyMonth: String,
+        monthly: String,
+        save: Int,
+        now: Date,
+        notificationsAllowed: Bool
+    ) -> PaywallContent {
+        let trial = Copy.trialThen(price: yearly)
+        let annual = PaywallPlanCard(
+            name: "Toll Annual",
+            cadence: Copy.annualCadence,
+            price: yearly,
+            caption: Copy.perYearCaption,
+            equivalent: Copy.perMonth(yearlyMonth),
+            footnote: trial,
+            savePercent: save,
+            accessibility: "Toll Annual, \(yearly) a year, 7 days free"
+        )
+        let month = PaywallPlanCard(
+            name: "Toll Monthly",
+            cadence: Copy.monthlyCadence,
+            price: monthly,
+            caption: Copy.perMonthCaption,
+            equivalent: nil,
+            footnote: Copy.billedToday,
+            savePercent: nil,
+            accessibility: "Toll Monthly, \(monthly) a month"
+        )
+        let dates = PaywallDates(now: now)
+        let reminder = notificationsAllowed
+            ? Copy.remindBody
+            : Copy.trialEndsNotice(on: dates.day7)
+        let showsTrial = selection == .annual
+        return PaywallContent(
+            annual: annual,
+            monthly: month,
+            selection: selection,
+            showsTrialTimeline: showsTrial,
+            timeline: showsTrial
+                ? PaywallTimeline(
+                    reminderTitle: dates.day5,
+                    reminderDetail: reminder,
+                    chargeTitle: dates.day7,
+                    chargeDetail: Copy.chargeOn(price: yearly)
+                )
+                : nil,
+            todayDetail: showsTrial ? nil : Copy.chargedNow(price: monthly, every: "month"),
+            assurance: showsTrial ? Copy.noPaymentToday : nil,
+            cta: showsTrial ? Copy.startTrial : Copy.subscribeMonth(price: monthly),
+            ctaEnabled: true,
+            legal: showsTrial ? Copy.legalTrial(price: yearly) : Copy.legalMonth(price: monthly),
+            loading: false
+        )
+    }
+}
+
+struct PaywallDates: Equatable {
+    var day5: String
+    var day7: String
+
+    init(now: Date, calendar: Calendar = .current) {
+        let style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(calendar.locale ?? .current)
+        day5 = calendar.date(byAdding: .day, value: 5, to: now)?.formatted(style) ?? ""
+        day7 = calendar.date(byAdding: .day, value: 7, to: now)?.formatted(style) ?? ""
+    }
+}
+
 struct PaywallScreen: View {
-    var yearly: String
-    var monthly: String
-    var introEligible: Bool
-    var productMissing: Bool
-    var message: String?
+    @Binding var selection: PaywallSelection
+    var content: PaywallContent
+    var purchasing: Bool
     var onStart: () -> Void
-    var onNotNow: () -> Void
+    var onClose: () -> Void
     var onRestore: () -> Void
     var onTerms: () -> Void
     var onPrivacy: () -> Void
+    var onRetry: () -> Void
 
     var body: some View {
-        InkScreen {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    GateMark()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 8)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(Copy.paywallKicker)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Theme.signal)
-                            .textCase(.uppercase)
-                            .tracking(1.1)
-                        Text(Copy.paywallTitle)
-                            .font(.system(size: 40, weight: .regular, design: .serif))
-                        Text(Copy.paywallSubtitle)
-                            .font(.title3)
-                            .foregroundStyle(Theme.muted)
+        GeometryReader { geo in
+            let compact = geo.size.height < 700
+            InkScreen {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        header
+                        if !compact { included }
+                        plans
+                        if content.showsTrialTimeline, let timeline = content.timeline {
+                            weekTimeline(timeline)
+                        } else if let detail = content.todayDetail {
+                            todayBlock(detail)
+                        }
+                        if compact { included }
+                        if content.loading {
+                            Text(Copy.couldntLoadPrices)
+                                .font(.footnote)
+                                .foregroundStyle(Theme.muted)
+                                .opacity(0)
+                        }
                     }
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(Copy.included)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Theme.muted)
-                            .textCase(.uppercase)
-                            .tracking(1.1)
-                        IconRow(symbol: "book.closed", title: Copy.featureTollsTitle, detail: Copy.featureTollsBody)
-                        IconRow(symbol: "list.bullet.rectangle", title: Copy.featureLedgerTitle, detail: Copy.featureLedgerBody)
-                        IconRow(symbol: "square.grid.2x2", title: Copy.featureAppsTitle, detail: Copy.featureAppsBody)
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    TrialTimeline(price: yearly)
-                    PriceCard(yearly: yearly, monthly: monthly)
-                    if productMissing {
-                        Text(Copy.productMissing)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.muted)
-                    }
-                    if let message {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.signal)
-                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 12)
+                    .animation(.easeInOut(duration: 0.2), value: selection)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 12)
+                .scrollEdgeEffectStyle(.soft, for: .top)
+                .safeAreaInset(edge: .top, spacing: 0) { closeBar }
+                .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             }
-            .scrollEdgeEffectStyle(.soft, for: .top)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 10) {
-                    Button(buttonTitle, action: onStart)
-                        .buttonStyle(SignalButton())
-                        .disabled(productMissing)
-                    Button(Copy.notNow, action: onNotNow)
-                        .buttonStyle(QuietButton())
-                    Text(Copy.trialTerms(price: yearly))
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                    HStack(spacing: 22) {
-                        Button(Copy.restore, action: onRestore)
-                        Button(Copy.terms, action: onTerms)
-                        Button(Copy.privacy, action: onPrivacy)
-                    }
-                    .font(.footnote)
-                    .buttonStyle(.plain)
+            .accessibilityIdentifier("paywall-screen")
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GateMark(side: 72)
+            Text(Copy.paywallKicker)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Theme.signal)
+                .textCase(.uppercase)
+                .tracking(1.1)
+            Text(Copy.paywallTitle)
+                .font(.system(size: 32, weight: .regular, design: .serif))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Copy.paywallSubtitle)
+                .font(.system(size: 17))
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var included: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(Copy.included)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Theme.muted)
+                .textCase(.uppercase)
+                .tracking(1.1)
+            IconRow(symbol: "book.closed", title: Copy.featureTollsTitle, detail: Copy.featureTollsBody)
+            IconRow(symbol: "list.bullet.rectangle", title: Copy.featureLedgerTitle, detail: Copy.featureLedgerBody)
+            IconRow(symbol: "square.grid.2x2", title: Copy.featureAppsTitle, detail: Copy.featureAppsBody)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var plans: some View {
+        if content.loading {
+            ProgressView()
+                .tint(Theme.paper)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
+        } else if content.annual == nil && content.monthly == nil {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(Copy.couldntLoadPrices)
+                    .font(.subheadline)
                     .foregroundStyle(Theme.muted)
+                Button(Copy.tryAgain, action: onRetry)
+                    .buttonStyle(QuietButton())
+            }
+        } else {
+            VStack(spacing: 12) {
+                if let annual = content.annual {
+                    planCard(annual, plan: .annual)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .background(Theme.ink)
+                if let monthly = content.monthly {
+                    planCard(monthly, plan: .monthly)
+                }
             }
         }
-        .overlay(alignment: .top) {
+    }
+
+    private func planCard(_ card: PaywallPlanCard, plan: PaywallSelection) -> some View {
+        let selected = selection == plan
+        return Button {
+            guard selection != plan else { return }
+            selection = plan
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        radio(selected)
+                        Text(card.name)
+                            .font(.system(size: 17, weight: .semibold))
+                    }
+                    Text(card.cadence)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.muted)
+                    if let footnote = card.footnote {
+                        Text(footnote)
+                            .font(.system(size: 13, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(card.price)
+                        .font(.system(size: 24, weight: .regular, design: .serif))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.trailing)
+                    Text(card.caption)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.muted)
+                    if let equivalent = card.equivalent {
+                        Text(equivalent)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: 112, alignment: .top)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(selected ? Theme.signal : Theme.line, lineWidth: selected ? 2 : 1)
+            )
+            .overlay(alignment: .top) {
+                if let percent = card.savePercent {
+                    Text(Copy.saveBadge(percent))
+                        .font(.system(size: 11, weight: .semibold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Theme.signal, in: Capsule())
+                        .offset(y: -10)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(card.accessibility + (selected ? ", selected" : ""))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .sensoryFeedback(.selection, trigger: selected)
+    }
+
+    private func radio(_ selected: Bool) -> some View {
+        ZStack {
+            Circle()
+                .stroke(selected ? Theme.signal : Theme.muted, lineWidth: 1.5)
+                .frame(width: 18, height: 18)
+            if selected {
+                Circle()
+                    .fill(Theme.signal)
+                    .frame(width: 10, height: 10)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func weekTimeline(_ timeline: PaywallTimeline) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(Copy.howFreeWeek)
+                .font(.system(size: 15, weight: .semibold))
+            timelineRow(symbol: "checkmark", title: Copy.gateBuilt, detail: Copy.gateBuiltBody, filled: true, continues: true)
+            timelineRow(symbol: "lock.open", title: Copy.paywallToday, detail: Copy.todayNoCharge, filled: false, continues: true)
+            timelineRow(symbol: "bell", title: timeline.reminderTitle, detail: timeline.reminderDetail, filled: false, continues: true)
+            timelineRow(symbol: "creditcard", title: timeline.chargeTitle, detail: timeline.chargeDetail, filled: false, continues: false)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func timelineRow(symbol: String, title: String, detail: String, filled: Bool, continues: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 0) {
+                Image(systemName: filled ? "checkmark" : symbol)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(filled ? Theme.ink : Theme.paper)
+                    .frame(width: 28, height: 28)
+                    .background(filled ? Theme.paper : Theme.card, in: Circle())
+                    .overlay(Circle().stroke(Theme.line, lineWidth: filled ? 0 : 1))
+                if continues {
+                    Rectangle()
+                        .fill(Theme.line)
+                        .frame(width: 1, height: 22)
+                }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 15, weight: .semibold))
+                Text(detail)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.bottom, continues ? 4 : 0)
+        }
+    }
+
+    private func todayBlock(_ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(Copy.paywallToday).font(.system(size: 15, weight: .semibold))
+            Text(detail)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var closeBar: some View {
+        HStack {
+            Spacer()
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Theme.paper)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Copy.notNow)
+        }
+        .padding(.trailing, 8)
+        .background(
             LinearGradient(
-                colors: [Theme.ink, Theme.ink, Theme.ink.opacity(0)],
+                colors: [Theme.ink, Theme.ink.opacity(0.92), Theme.ink.opacity(0)],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 108)
-            .frame(maxWidth: .infinity)
-            .offset(y: -62)
+            .ignoresSafeArea(edges: .top)
             .allowsHitTesting(false)
-        }
-        .accessibilityIdentifier("paywall-screen")
+        )
     }
 
-    private var buttonTitle: String {
-        introEligible ? Copy.startTrial : Copy.subscribe(price: yearly)
+    private var bottomBar: some View {
+        VStack(spacing: 8) {
+            if let assurance = content.assurance {
+                Label(assurance, systemImage: "checkmark")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Theme.paper)
+            }
+            Button(action: onStart) {
+                Group {
+                    if purchasing {
+                        ProgressView().tint(Theme.ink)
+                    } else {
+                        Text(content.cta)
+                            .font(.body.weight(.medium))
+                    }
+                }
+                .foregroundStyle(Theme.ink)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(Theme.signal, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .opacity(content.ctaEnabled && !purchasing ? 1 : 0.45)
+            }
+            .buttonStyle(.plain)
+            .disabled(!content.ctaEnabled || purchasing)
+            Text(content.legal)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+            HStack(spacing: 8) {
+                link(Copy.restore, action: onRestore)
+                Text("·").foregroundStyle(Theme.muted)
+                link(Copy.terms, action: onTerms)
+                Text("·").foregroundStyle(Theme.muted)
+                link(Copy.privacy, action: onPrivacy)
+            }
+            .font(.system(size: 13))
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity)
+        .background(.ultraThinMaterial)
+        .background(Theme.ink.opacity(0.82))
+    }
+
+    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.paper)
+            .frame(minHeight: 44)
     }
 }

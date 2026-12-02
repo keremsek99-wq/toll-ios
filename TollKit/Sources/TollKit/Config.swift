@@ -10,7 +10,10 @@ public enum HandoffMode: String, Sendable {
 public enum TollConfig {
     public static let appGroupIdentifier = "group.com.keremsekerci.toll"
     public static let annualProductID = "com.keremsekerci.toll.annual"
+    public static let monthlyProductID = "com.keremsekerci.toll.monthly"
     public static let priceFallback = "$39.99"
+    /// No ratings or review counts until a real App Store listing exists.
+    public static let socialProofEnabled = false
     public static let displayName = "Toll"
 
     public static let readingPassMinutes = 15

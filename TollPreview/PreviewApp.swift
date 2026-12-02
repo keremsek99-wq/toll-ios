@@ -4,38 +4,80 @@ import SwiftUI
 struct PreviewApp: App {
     var body: some Scene {
         WindowGroup {
-            preview
+            SnapshotPaywall(content: SnapshotCatalog.content(for: SnapshotLaunch.name))
         }
     }
+}
 
-    @ViewBuilder
-    private var preview: some View {
-        switch SnapshotLaunch.name {
-        case "paywall-usd":
-            PaywallScreen(
+private struct SnapshotPaywall: View {
+    @State private var selection: PaywallSelection
+    var content: PaywallContent
+
+    init(content: PaywallContent) {
+        self.content = content
+        _selection = State(initialValue: content.selection)
+    }
+
+    var body: some View {
+        PaywallScreen(
+            selection: $selection,
+            content: content,
+            purchasing: false,
+            onStart: {},
+            onClose: {},
+            onRestore: {},
+            onTerms: {},
+            onPrivacy: {},
+            onRetry: {}
+        )
+    }
+}
+
+private enum SnapshotCatalog {
+    static func content(for name: String) -> PaywallContent {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 12)) ?? Date()
+        switch name {
+        case "paywall-usd-monthly":
+            return PaywallContent.fixture(
+                selection: .monthly,
                 yearly: "$39.99",
-                monthly: "$3.33",
-                introEligible: true,
-                productMissing: false,
-                message: nil,
-                onStart: {},
-                onNotNow: {},
-                onRestore: {},
-                onTerms: {},
-                onPrivacy: {}
+                yearlyMonth: "$3.33",
+                monthly: "$6.99",
+                save: 52,
+                now: now,
+                notificationsAllowed: true
+            )
+        case "paywall-try-yearly":
+            return PaywallContent.fixture(
+                selection: .annual,
+                yearly: "₺1.999,99",
+                yearlyMonth: "₺166,67",
+                monthly: "₺399,99",
+                save: 58,
+                now: now,
+                notificationsAllowed: true
+            )
+        case "paywall-try-monthly":
+            return PaywallContent.fixture(
+                selection: .monthly,
+                yearly: "₺1.999,99",
+                yearlyMonth: "₺166,67",
+                monthly: "₺399,99",
+                save: 58,
+                now: now,
+                notificationsAllowed: true
             )
         default:
-            PaywallScreen(
-                yearly: "₺1.999,99",
-                monthly: "₺166,67",
-                introEligible: true,
-                productMissing: false,
-                message: nil,
-                onStart: {},
-                onNotNow: {},
-                onRestore: {},
-                onTerms: {},
-                onPrivacy: {}
+            return PaywallContent.fixture(
+                selection: .annual,
+                yearly: "$39.99",
+                yearlyMonth: "$3.33",
+                monthly: "$6.99",
+                save: 52,
+                now: now,
+                notificationsAllowed: true
             )
         }
     }

@@ -107,6 +107,11 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func recordStep(_ name: String) {
+        StepCounter.record(name, snapshot: &snapshot)
+        persist()
+    }
+
     func notNow(entitled: Bool) {
         snapshot.stage = "ready"
         snapshot.paywallDeferred = !entitled

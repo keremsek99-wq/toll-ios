@@ -2,8 +2,10 @@ import XCTest
 
 final class PaywallSnapshotTests: XCTestCase {
     func testPaywallSnapshots() {
-        capture("paywall-try")
-        capture("paywall-usd")
+        capture("paywall-usd-yearly")
+        capture("paywall-usd-monthly")
+        capture("paywall-try-yearly")
+        capture("paywall-try-monthly")
     }
 
     private func capture(_ name: String) {
@@ -12,12 +14,6 @@ final class PaywallSnapshotTests: XCTestCase {
         app.launch()
         let paywall = app.descendants(matching: .any)["paywall-screen"]
         XCTAssertTrue(paywall.waitForExistence(timeout: 25), "The paywall did not appear for \(name).")
-        attach(app, "\(name)-top")
-        app.swipeUp()
-        attach(app, "\(name)-scrolled")
-    }
-
-    private func attach(_ app: XCUIApplication, _ name: String) {
         let shot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: shot)
         attachment.name = name
