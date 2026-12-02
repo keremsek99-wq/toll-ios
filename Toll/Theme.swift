@@ -1,4 +1,3 @@
-import FamilyControls
 import SwiftUI
 
 enum Theme {
@@ -7,6 +6,7 @@ enum Theme {
     static let signal = Color(red: 1, green: 90.0 / 255.0, blue: 31.0 / 255.0)
     static let muted = Color(red: 168.0 / 255.0, green: 163.0 / 255.0, blue: 150.0 / 255.0)
     static let line = Color(red: 42.0 / 255.0, green: 44.0 / 255.0, blue: 38.0 / 255.0)
+    static let card = Color(red: 26.0 / 255.0, green: 28.0 / 255.0, blue: 22.0 / 255.0)
 }
 
 struct SignalButton: ButtonStyle {
@@ -47,22 +47,3 @@ struct InkScreen<Content: View>: View {
     }
 }
 
-struct TokenLabel: View {
-    var token: TokenRef?
-    var fallback: String
-
-    var body: some View {
-        Group {
-            if let token, token.kind == TokenKind.application, let app = TokenCoding.decodeApp(token.payload) {
-                Label(app)
-            } else if let token, token.kind == TokenKind.webDomain, let web = TokenCoding.decodeWeb(token.payload) {
-                Label(web)
-            } else if let token, token.kind == TokenKind.category, let category = TokenCoding.decodeCategory(token.payload) {
-                Label(category)
-            } else {
-                Text(fallback)
-            }
-        }
-        .labelStyle(.titleAndIcon)
-    }
-}

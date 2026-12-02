@@ -40,6 +40,16 @@ schemes:
       storeKitConfiguration: Toll/Products.storekit
     archive:
       config: Release
+  TollPreview:
+    build:
+      targets:
+        TollPreview: all
+    test:
+      config: Debug
+      targets:
+        - TollPreviewUITests
+    run:
+      config: Debug
 targets:
   Toll:
     type: application
@@ -149,3 +159,38 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+  TollPreview:
+    type: application
+    platform: iOS
+    sources:
+      - TollPreview
+      - Toll/PaywallScreen.swift
+      - Toll/Marks.swift
+      - Toll/Theme.swift
+    dependencies:
+      - package: TollKit
+        product: TollKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.preview
+        PRODUCT_NAME: TollPreview
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Toll
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        TARGETED_DEVICE_FAMILY: "1"
+  TollPreviewUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - TollPreviewUITests
+    dependencies:
+      - target: TollPreview
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.preview.uitests
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        TEST_TARGET_NAME: TollPreview

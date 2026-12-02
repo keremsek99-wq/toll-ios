@@ -62,3 +62,66 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             build
+
+  snapshots:
+    name: Paywall snapshots
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26.5
+        run: |
+          set -euo pipefail
+          if [ ! -d /Applications/Xcode_26.5.app ]; then
+            echo "Xcode 26.5 is not installed on this runner."
+            ls -1 /Applications | grep -i -E 'xcode|Xcode' || true
+            exit 1
+          fi
+          sudo xcode-select -s /Applications/Xcode_26.5.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Render paywall on the simulator
+        run: |
+          set -euo pipefail
+          chmod +x scripts/wait-for-iphone-destination.sh
+          DEST="$(bash scripts/wait-for-iphone-destination.sh)"
+          echo "Destination: ${DEST}"
+          set +e
+          xcodebuild test \
+            -project Toll.xcodeproj \
+            -scheme TollPreview \
+            -destination "${DEST}" \
+            -only-testing:TollPreviewUITests/PaywallSnapshotTests \
+            -resultBundlePath "${RUNNER_TEMP}/Toll.xcresult" \
+            -derivedDataPath "${RUNNER_TEMP}/SnapshotDerived" \
+            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=NO \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+          status=$?
+          set -e
+          mkdir -p artifacts/paywall
+          xcrun xcresulttool export attachments \
+            --path "${RUNNER_TEMP}/Toll.xcresult" \
+            --output-path artifacts/paywall
+          find artifacts/paywall -type f -print
+          find artifacts/paywall -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) | grep -q .
+          exit "${status}"
+
+      - name: Upload paywall snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paywall-snapshots
+          path: artifacts/paywall
+          if-no-files-found: error

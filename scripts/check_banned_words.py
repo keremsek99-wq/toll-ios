@@ -10,10 +10,16 @@ PHRASES = (
     "unbypassable",
     "can't be turned off",
     "cant be turned off",
+    "cannot be turned off",
     "no way out",
     "bulletproof",
+    "limited time",
+    "only today",
+    "last chance",
+    "guaranteed",
+    "cut your screen time in half",
 )
-WORD = re.compile(r"\b(parental|child)\b", re.IGNORECASE)
+WORD = re.compile(r"\b(parental|child|kids)\b", re.IGNORECASE)
 STRING = re.compile(r'"""(.*?)"""|"(?:\\.|[^"\\])*"', re.DOTALL)
 
 failures = []

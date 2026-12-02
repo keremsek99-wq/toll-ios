@@ -52,8 +52,8 @@ public enum Copy {
     public static let pickEmpty = "Choose at least one app or site."
 
     public static let paywallKicker = "Gate not up yet"
-    public static let paywallTitle = "Your gate is built."
-    public static let paywallSubtitle = "Put it up for a week."
+    public static let paywallTitle = "Scroll on purpose."
+    public static let paywallSubtitle = "Put a toll in front of the apps you pick. Cross by reading a page or saying why."
     public static let paywallGets = "Every app you chose, both tolls, and the lines you keep. Nothing is charged today."
     public static let paywallToday = "Today"
     public static let paywallTodayBody = "The gate goes up. Both tolls are open."
@@ -67,9 +67,55 @@ public enum Copy {
     public static let startTrial = "Start 7 days free"
     public static func subscribe(price: String) -> String { "Subscribe for \(price) a year" }
     public static func trialTerms(price: String) -> String {
-        "7 days free, then \(price) a year. Cancel any time in Settings."
+        "7 days free, then \(price) a year. Renews yearly until you cancel in Settings."
     }
-    public static let noCountdown = "No countdown. The price is the same tomorrow."
+    public static let yearlyWord = "Yearly"
+    public static func perMonth(_ monthly: String) -> String { "\(monthly) a month" }
+    public static let included = "Included"
+    public static let featureTollsTitle = "Both tolls"
+    public static let featureTollsBody = "Read a page or say why, whichever fits."
+    public static let featureLedgerTitle = "The ledger"
+    public static let featureLedgerBody = "Crossings and turn-backs stay on this iPhone."
+    public static let featureAppsTitle = "Every app you chose"
+    public static let featureAppsBody = "One gate across all of them."
+    public static let howFreeWeek = "How your free week works"
+    public static let gateBuilt = "Gate built"
+    public static let gateBuiltBody = "You picked the apps and set the tolls."
+    public static let todayNoCharge = "The gate goes up. Both tolls are open. No payment due today."
+    public static let remindBody = "We remind you the trial ends in two days."
+    public static func trialEndsNotice(on date: String) -> String {
+        "Your trial ends on \(date). Cancel any time in Settings."
+    }
+    public static func chargeOn(price: String) -> String {
+        "\(price) is charged for a year, unless you cancel before."
+    }
+    public static let noPaymentToday = "No payment due today"
+    public static let annualCadence = "1 year · renews yearly"
+    public static let monthlyCadence = "1 month · renews monthly"
+    public static let perYearCaption = "a year"
+    public static let perMonthCaption = "a month"
+    public static func trialThen(price: String) -> String { "7 days free, then \(price) a year" }
+    public static let billedToday = "Billed today. No free trial."
+    public static func saveBadge(_ percent: Int) -> String { "SAVE \(percent)%" }
+    public static func subscribeMonth(price: String) -> String { "Subscribe for \(price) a month" }
+    public static func legalTrial(price: String) -> String {
+        "7 days free, then \(price) a year. Renews every year until you cancel. Cancel at least 24 hours before the trial ends to avoid the charge. Manage in Settings › your name › Subscriptions."
+    }
+    public static func legalMonth(price: String) -> String {
+        "\(price) a month, charged today. Renews every month until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."
+    }
+    public static func legalYear(price: String) -> String {
+        "\(price) a year, charged today. Renews every year until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."
+    }
+    public static let couldntLoadPrices = "Couldn't load prices. Try again."
+    public static let tryAgain = "Try again"
+    public static let restored = "Restored."
+    public static let nothingToRestore = "Nothing to restore."
+    public static let askNext = "iOS asks next. Choose Continue, then confirm."
+    public static let earlier = "Earlier"
+    public static let statTurnedBack = "Turned back"
+    public static let statCrossings = "Crossings"
+    public static let statMinutes = "Minutes"
     public static let restore = "Restore"
     public static let terms = "Terms"
     public static let privacy = "Privacy"

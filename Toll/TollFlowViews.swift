@@ -25,29 +25,41 @@ struct TollChoiceView: View {
                     }
                     if model.snapshot.shieldsLive {
                         Text(Copy.cameTheLongWay)
+                            .foregroundStyle(Theme.muted)
                         Text(Copy.tollIs(pages: pages))
                             .font(.title3)
-                        Button {
-                            model.beginReading()
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(Copy.readPages(pages: pages))
-                                Text(Copy.readDetail(words: words))
-                                    .font(.footnote)
-                                    .foregroundStyle(Theme.ink.opacity(0.8))
+                        Button { model.beginReading() } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: "book.closed")
+                                    .foregroundStyle(Theme.signal)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(Copy.readPages(pages: pages))
+                                    Text(Copy.readDetail(words: words))
+                                        .font(.footnote)
+                                        .foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
                             }
                         }
-                        .buttonStyle(SignalButton())
-                        Button {
-                            model.beginSpoken()
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(Copy.sayWhy)
-                                Text(Copy.sayDetail)
-                                    .font(.footnote)
+                        .buttonStyle(.plain)
+                        .padding(16)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        Button { model.beginSpoken() } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: "waveform")
+                                    .foregroundStyle(Theme.signal)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(Copy.sayWhy)
+                                    Text(Copy.sayDetail)
+                                        .font(.footnote)
+                                        .foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
                             }
                         }
-                        .buttonStyle(QuietButton())
+                        .buttonStyle(.plain)
+                        .padding(16)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         Text(Copy.earlyExitRule)
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
@@ -102,9 +114,15 @@ struct ReadingView: View {
             Theme.paper.ignoresSafeArea()
             VStack(alignment: .leading, spacing: 16) {
                 if let current {
-                    Text(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
-                        .font(.caption.monospaced())
-                        .foregroundStyle(Theme.ink.opacity(0.55))
+                    HStack(spacing: 6) {
+                        Image(systemName: "book.closed")
+                        Text(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
+                    }
+                    .font(.caption.monospaced())
+                    .foregroundStyle(Theme.ink.opacity(0.7))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Theme.ink.opacity(0.06), in: Capsule())
                     Text(current.title)
                         .font(.system(.title2, design: .serif))
                     ScrollView {
@@ -241,6 +259,11 @@ struct SpokenView: View {
         InkScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    Image(systemName: "waveform")
+                        .font(.title2)
+                        .foregroundStyle(Theme.signal)
+                        .frame(width: 64, height: 64)
+                        .background(Theme.card, in: Circle())
                     Text(Copy.spokenTitle)
                         .font(.system(.largeTitle, design: .serif))
                     Text(Copy.spokenLead)
