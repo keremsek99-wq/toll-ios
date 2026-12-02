@@ -46,7 +46,7 @@ Every `.font(.system(..., design: .serif))` title becomes Space Grotesk. Serif s
 
 1. `ReceiptCard` (done, `Toll/Kit.swift`): slip ground, 18 pt radius, mono rows with a dotted leader between label and value, and a perforation (2 pt dashed rule with a notch on each side cut in the ground colour).
 2. `LadderView` (done, drawn for the app's 1 to 8 ladder): the kit shows five bars for 1, 2, 3, 5, 8 pages. Past steps rule, current step signal, future steps dashed outline.
-3. `DayStrip`: 24 hour bar. Paid crossings are signal blocks, turn-backs are thin ink ticks.
+3. `DayStrip` (done, `Toll/Kit.swift`): 24 hour bar. Paid crossings are signal blocks, turn-backs are thin ink ticks.
 4. Buttons (done as `InkButton` and `OutlineButton`): primary is ink with paper text, 56 pt tall, 16 pt radius. Secondary is a 1.5 pt ink outline. The signal fill is kept for the single stricter action on ink screens.
 5. Illustrations: the six SVGs on the kit's illustration board, exported as PDF vectors into the asset catalog. Use them on welcome, the empty ledger and the lapsed screen only.
 
@@ -59,7 +59,7 @@ Every `.font(.system(..., design: .serif))` title becomes Space Grotesk. Serif s
 | 03 Read | `ReadingView` | Already paper. Selected line gets a `#FFC9B0` fill instead of the left bar |
 | 04 Voice | `SpokenView` | Add the live level bars and the two parsed chips (for, time) |
 | 05 Receipt | `AfterOpenView` | Done: signal ground, `ReceiptCard` with the kept line or the spoken reason. Left: next toll row, once the ladder settles at grant time |
-| 06 Ledger | `HomeView` + `LedgerView` | Merge into one home tab: three stat tiles, `DayStrip`, receipts list, kept line |
+| 06 Ledger | `HomeView` + `LedgerView` | Done: both on paper; home shows today's three tiles, `DayStrip`, the next toll with the ladder, and the kept line. Left: merge the two into one tab with the receipts list |
 | 07 Rules | `SettingsView` | Split into Rules (sealed list, pending change card) and Settings |
 | 10–13 Onboarding | Welcome, honesty, Screen Time, pick | Add the cost slider, the "what for" step and the seal step. Keep the honesty step |
 | 14 Hard paywall | `PaywallScreen` | Paper ground and receipt styling. Structure already matches |

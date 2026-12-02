@@ -116,6 +116,13 @@ public enum Copy {
     public static let statTurnedBack = "Turned back"
     public static let statCrossings = "Crossings"
     public static let statMinutes = "Minutes"
+    public static let statMinutesBought = "Min bought"
+    public static let keptToday = "Kept today"
+    public static let receiptNextToll = "Next reading toll"
+
+    public static func dayStripLabel(paid: Int, turnedBack: Int) -> String {
+        "Today: \(paid) paid, \(turnedBack) turned back."
+    }
     public static let restore = "Restore"
     public static let terms = "Terms"
     public static let privacy = "Privacy"

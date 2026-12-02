@@ -7,25 +7,21 @@ struct LedgerView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(Copy.ledgerTitle)
-                        .font(.system(.largeTitle, design: .serif))
-                    Text(Copy.thisWeek)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.signal)
-                        .textCase(.uppercase)
-                        .tracking(1.1)
+                        .font(Typo.title)
+                    Kicker(text: Copy.thisWeek)
                     HStack(spacing: 8) {
-                        StatPill(value: "\(turnedBack)", label: Copy.statTurnedBack)
-                        StatPill(value: "\(crossings)", label: Copy.statCrossings)
-                        StatPill(value: "\(minutes)", label: Copy.statMinutes)
+                        StatTile(value: "\(turnedBack)", label: Copy.statTurnedBack, inked: true)
+                        StatTile(value: "\(crossings)", label: Copy.statCrossings)
+                        StatTile(value: "\(minutes)", label: Copy.statMinutes)
                     }
                     Text(Copy.today)
                         .font(.headline)
                     if today.isEmpty && earlier.isEmpty {
-                        Text(Copy.emptyLedger).foregroundStyle(Theme.muted)
+                        Text(Copy.emptyLedger).foregroundStyle(Theme.slate)
                     }
                     ForEach(today) { event in
                         eventRow(event)
@@ -45,7 +41,7 @@ struct LedgerView: View {
                         if model.snapshot.events.contains(where: { $0.kind == "accessOff" }) {
                             Text(Copy.accessUnknown)
                                 .font(.footnote)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(Theme.slate)
                         }
                         ForEach(model.snapshot.keptLines.suffix(12).reversed()) { line in
                             Text(line.text)
@@ -97,12 +93,12 @@ struct LedgerView: View {
             if let note = event.note {
                 Text(note)
                     .font(.footnote)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.slate)
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.slip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

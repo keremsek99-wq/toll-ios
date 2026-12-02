@@ -177,3 +177,92 @@ struct LadderView: View {
         }
     }
 }
+
+/// A card on the paper ground.
+struct SlipSurface<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        content()
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.slip, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+/// One number with a label. The inked tile is for the number the product is proudest of.
+struct StatTile: View {
+    var value: String
+    var label: String
+    var inked = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(Typo.title)
+                .foregroundStyle(inked ? Theme.paper : Theme.ink)
+            Text(label)
+                .font(Typo.kicker)
+                .foregroundStyle(inked ? Theme.muted : Theme.slate)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(inked ? Theme.ink : Theme.slip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Midnight to midnight. Paid crossings are signal blocks, turn-backs are thin ink ticks.
+struct DayStrip: View {
+    struct Mark: Identifiable {
+        var id: UUID
+        /// Position in the day, 0 to 1.
+        var start: Double
+        /// Share of the day, 0 to 1. Ignored for ticks.
+        var width: Double
+    }
+
+    var paid: [Mark]
+    var turnedBack: [Mark]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { geo in
+                ZStack(alignment: .bottomLeading) {
+                    Rectangle()
+                        .fill(Theme.rule.opacity(0.55))
+                    ForEach(paid) { mark in
+                        Rectangle()
+                            .fill(Theme.signal)
+                            .frame(width: max(8, geo.size.width * mark.width), height: geo.size.height)
+                            .offset(x: geo.size.width * mark.start)
+                    }
+                    ForEach(turnedBack) { mark in
+                        Rectangle()
+                            .fill(Theme.ink)
+                            .frame(width: 3, height: geo.size.height * 0.55)
+                            .offset(x: geo.size.width * mark.start)
+                    }
+                }
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+            .frame(height: 40)
+            HStack {
+                Text("00")
+                Spacer()
+                Text("06")
+                Spacer()
+                Text("12")
+                Spacer()
+                Text("18")
+                Spacer()
+                Text("24")
+            }
+            .font(Typo.kicker)
+            .foregroundStyle(Theme.slate)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Copy.dayStripLabel(paid: paid.count, turnedBack: turnedBack.count))
+    }
+}
