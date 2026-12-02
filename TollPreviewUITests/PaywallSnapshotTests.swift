@@ -34,6 +34,7 @@ final class PaywallSnapshotTests: XCTestCase {
             attach(name + "-timeline")
         } else {
             XCTAssertFalse(timeline.exists, "Monthly should not show the trial timeline for \(name).")
+            XCTAssertFalse(app.staticTexts["Today"].exists, "Monthly should not leave a Today row for \(name).")
         }
     }
 

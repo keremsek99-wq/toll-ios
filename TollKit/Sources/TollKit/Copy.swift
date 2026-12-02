@@ -89,9 +89,6 @@ public enum Copy {
     public static func chargeOn(price: String) -> String {
         "\(price) is charged for a year, unless you cancel before."
     }
-    public static func chargedNow(price: String, every period: String) -> String {
-        "The gate goes up. Both tolls are open. \(price) is charged now, then every \(period) until you cancel."
-    }
     public static let noPaymentToday = "No payment due today"
     public static let annualCadence = "1 year · renews yearly"
     public static let monthlyCadence = "1 month · renews monthly"

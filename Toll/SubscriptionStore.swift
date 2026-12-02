@@ -33,7 +33,6 @@ final class SubscriptionStore: ObservableObject {
                 selection: selectedPlan,
                 showsTrialTimeline: false,
                 timeline: nil,
-                todayDetail: nil,
                 assurance: nil,
                 cta: Copy.startTrial,
                 ctaEnabled: false,
@@ -54,7 +53,6 @@ final class SubscriptionStore: ObservableObject {
                 chargeDetail: Copy.chargeOn(price: price)
             )
             : nil
-        let period = selectedPlan == .monthly ? "month" : "year"
         let cta: String
         let legal: String
         if annualProduct == nil && monthlyProduct == nil {
@@ -76,7 +74,6 @@ final class SubscriptionStore: ObservableObject {
             selection: selectedPlan,
             showsTrialTimeline: yearlyTrial,
             timeline: timeline,
-            todayDetail: yearlyTrial ? nil : (price.isEmpty ? nil : Copy.chargedNow(price: price, every: period)),
             assurance: yearlyTrial ? Copy.noPaymentToday : nil,
             cta: cta,
             ctaEnabled: annualProduct != nil || monthlyProduct != nil,

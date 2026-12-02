@@ -30,7 +30,6 @@ struct PaywallContent: Equatable {
     var selection: PaywallSelection
     var showsTrialTimeline: Bool
     var timeline: PaywallTimeline?
-    var todayDetail: String?
     var assurance: String?
     var cta: String
     var ctaEnabled: Bool
@@ -85,7 +84,6 @@ struct PaywallContent: Equatable {
                     chargeDetail: Copy.chargeOn(price: yearly)
                 )
                 : nil,
-            todayDetail: showsTrial ? nil : Copy.chargedNow(price: monthly, every: "month"),
             assurance: showsTrial ? Copy.noPaymentToday : nil,
             cta: showsTrial ? Copy.startTrial : Copy.subscribeMonth(price: monthly),
             ctaEnabled: true,
@@ -128,15 +126,13 @@ struct PaywallScreen: View {
                         plans
                         if content.showsTrialTimeline, let timeline = content.timeline {
                             weekTimeline(timeline)
-                        } else if let detail = content.todayDetail {
-                            todayBlock(detail)
                         }
                         if compact { included }
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 4)
                     .padding(.bottom, 12)
-                    .animation(.easeInOut(duration: 0.2), value: selection)
+                    .animation(nil, value: content.showsTrialTimeline)
                 }
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 .accessibilityElement(children: .contain)
@@ -295,6 +291,7 @@ struct PaywallScreen: View {
         .accessibilityLabel(card.accessibility + (selected ? ", selected" : ""))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier(plan == .annual ? "paywall-plan-annual" : "paywall-plan-monthly")
+        .animation(.easeInOut(duration: 0.2), value: selected)
         .sensoryFeedback(.selection, trigger: selected)
     }
 
@@ -349,17 +346,6 @@ struct PaywallScreen: View {
             }
             .padding(.bottom, continues ? 4 : 0)
         }
-    }
-
-    private func todayBlock(_ detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(Copy.paywallToday).font(.system(size: 15, weight: .semibold))
-            Text(detail)
-                .font(.system(size: 13))
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var topFade: some View {
@@ -434,6 +420,9 @@ struct PaywallScreen: View {
         .frame(maxWidth: .infinity)
         .background(.ultraThinMaterial)
         .background(Theme.ink.opacity(0.82))
+        .animation(.easeInOut(duration: 0.2), value: content.cta)
+        .animation(.easeInOut(duration: 0.2), value: content.legal)
+        .animation(.easeInOut(duration: 0.2), value: content.assurance)
     }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
