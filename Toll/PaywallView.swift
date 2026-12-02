@@ -1,4 +1,5 @@
 import SwiftUI
+import TollKit
 
 struct PaywallView: View {
     @EnvironmentObject private var model: AppModel
@@ -60,10 +61,10 @@ struct PaywallView: View {
             }
         }
         .sheet(isPresented: $showPrivacy) {
-            NavigationStack { ProseView(title: Copy.privacyTitle, body: Copy.privacyBody) }
+            NavigationStack { ProseView(title: Copy.privacyTitle, text: Copy.privacyBody) }
         }
         .sheet(isPresented: $showTerms) {
-            NavigationStack { ProseView(title: Copy.termsTitle, body: Copy.termsBody(price: subscriptions.priceText)) }
+            NavigationStack { ProseView(title: Copy.termsTitle, text: Copy.termsBody(price: subscriptions.priceText)) }
         }
     }
 

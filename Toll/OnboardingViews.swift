@@ -1,5 +1,6 @@
 import FamilyControls
 import SwiftUI
+import TollKit
 
 struct WelcomeView: View {
     @EnvironmentObject private var model: AppModel

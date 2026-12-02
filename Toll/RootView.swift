@@ -1,4 +1,5 @@
 import SwiftUI
+import TollKit
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
@@ -81,9 +82,9 @@ private struct ReadyView: View {
                     case .diagnostics:
                         DiagnosticsView()
                     case .privacy:
-                        ProseView(title: Copy.privacyTitle, body: Copy.privacyBody)
+                        ProseView(title: Copy.privacyTitle, text: Copy.privacyBody)
                     case .terms:
-                        ProseView(title: Copy.termsTitle, body: Copy.termsBody(price: "$39.99"))
+                        ProseView(title: Copy.termsTitle, text: Copy.termsBody(price: "$39.99"))
                     }
                 }
         }
@@ -93,7 +94,7 @@ private struct ReadyView: View {
 struct ProseView: View {
     @EnvironmentObject private var subscriptions: SubscriptionStore
     var title: String
-    var body: String
+    var text: String
 
     var body: some View {
         InkScreen {
@@ -113,6 +114,6 @@ struct ProseView: View {
     }
 
     private var resolved: String {
-        body.replacingOccurrences(of: "$39.99", with: subscriptions.priceText)
+        text.replacingOccurrences(of: "$39.99", with: subscriptions.priceText)
     }
 }
