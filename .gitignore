@@ -1,0 +1,37 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcarchive
+
+# Generated project (XcodeGen)
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Signing material: never commit
+*.p8
+*.p12
+*.cer
+*.pem
+*.key
+*.csr
+*.mobileprovision
+*.provisionprofile
+AuthKey_*
+ExportOptions*.plist
+*.env
+.env*
+
+# macOS
+.DS_Store
