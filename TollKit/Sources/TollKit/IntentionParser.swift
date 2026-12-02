@@ -66,38 +66,35 @@ public enum IntentionParser {
             }
         }
 
-        let pattern = #"([0-9]+|[a-z]+)(?:\s+|-)?([a-z]+)?\s+(hours?|hrs?|minutes?|mins?|seconds?|secs?)"#
+        let numberList = numberWords.keys.sorted { $0.count > $1.count }.joined(separator: "|")
+        let pattern = #"\b((?:\#(numberList)|[0-9]+)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?|a|an)\s+(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return best }
         let ns = text as NSString
         let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
         for match in matches {
             guard let full = Range(match.range, in: text),
                   let numberRange = Range(match.range(at: 1), in: text),
-                  let unitRange = Range(match.range(at: 3), in: text) else { continue }
+                  let unitRange = Range(match.range(at: 2), in: text) else { continue }
             let numberToken = String(text[numberRange])
             let unit = String(text[unitRange])
-            guard let convert = units[unit] else { continue }
-            var amount: Int?
-            if let digits = Int(numberToken) {
-                amount = digits
-            } else if let word = numberWords[numberToken] {
-                amount = word
-                if match.range(at: 2).location != NSNotFound, let extraRange = Range(match.range(at: 2), in: text) {
-                    let extra = String(text[extraRange])
-                    if let added = numberWords[extra], word >= 20, added < 10 {
-                        amount = word + added
-                    }
-                }
-            } else if numberToken == "a" || numberToken == "an" {
-                amount = 1
-            }
-            guard let amount, amount > 0 else { continue }
+            guard let convert = units[unit], let amount = amount(from: numberToken), amount > 0 else { continue }
             let minutes = convert(amount)
             if best == nil || full.lowerBound < best!.range.lowerBound {
                 best = DurationHit(minutes: minutes, range: full)
             }
         }
         return best
+    }
+
+    private static func amount(from token: String) -> Int? {
+        if let digits = Int(token) { return digits }
+        if token == "a" || token == "an" { return 1 }
+        let parts = token.split { $0 == " " || $0 == "-" }.map(String.init)
+        guard let first = parts.first, let base = numberWords[first] else { return nil }
+        if parts.count == 2, let extra = numberWords[parts[1]], base >= 20, extra < 10 {
+            return base + extra
+        }
+        return parts.count == 1 ? base : nil
     }
 
     private static func isToken(_ range: Range<String.Index>, in text: String) -> Bool {
