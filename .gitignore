@@ -12,8 +12,9 @@ xcuserdata/
 *.dSYM
 *.xcarchive
 
-# Generated project (XcodeGen)
-*.xcodeproj/project.xcworkspace/xcuserdata/
+# Generated project (XcodeGen). CI runs `xcodegen generate`.
+*.xcodeproj/
+*.xcworkspace/
 
 # Swift Package Manager
 .build/

@@ -1,0 +1,206 @@
+import Foundation
+
+public enum Copy {
+    public static let appName = "Toll"
+
+    public static func shieldTitle(name: String) -> String {
+        "\(name) is behind a toll."
+    }
+
+    public static func shieldSubtitle(pages: Int) -> String {
+        let pagesText = pages == 1 ? "1 page" : "\(pages) pages"
+        return "\(pagesText) or one spoken reason. Paid in Toll."
+    }
+
+    public static let payInToll = "Pay in Toll"
+    public static let turnBack = "Turn back"
+    public static let close = "Close"
+    public static let bannerTitle = "Check the banner above."
+    public static let bannerSubtitle = "Tap it to open Toll. If no banner came, open Toll from your Home Screen."
+    public static let sendItAgain = "Send it again"
+    public static let notificationsOffSubtitle = "Open Toll from your Home Screen to pay. Notifications are off, so this button can only close."
+    public static let notificationTitle = "Toll"
+    public static let notificationTap = "Tap to pay in Toll."
+
+    public static func notificationSubtitle(name: String, pages: Int) -> String {
+        let pagesText = pages == 1 ? "1 page" : "\(pages) pages"
+        return "\(name): \(pagesText), or one sentence"
+    }
+
+    public static let welcomeTitle = "Toll"
+    public static let welcomeBody = "A toll in front of the apps you choose. To cross, you read a few pages or say why, out loud. Each crossing is written down on this iPhone."
+    public static let welcomeFoot = "About two minutes. No account."
+    public static let continueTitle = "Continue"
+
+    public static let honestyTitle = "One permission to start."
+    public static let honestyLead = "Two more, only if you ask for them."
+    public static let screenTimeTitle = "Screen Time"
+    public static let screenTimeBody = "Needed. Toll can put the apps you choose behind a shield and count minutes spent in them. Toll cannot read messages, see what you watch, or learn which sites you open. iOS hands Toll sealed tokens, not names it can send anywhere."
+    public static let notificationsTitle = "Notifications"
+    public static let notificationsBody = "Optional, and asked later. A hand-off from the gate when the direct open is not in use, a two-day trial reminder, and nothing else required."
+    public static let microphoneTitle = "Microphone"
+    public static let microphoneBody = "Only if you choose the spoken toll. Your words are transcribed on this iPhone. Audio is not stored."
+    public static let staysTitle = "What stays here"
+    public static let staysBody = "Your ledger, your reading, and your words stay on this iPhone. No account. Purchases go through Apple. A few step counts can stay here too, and they are never sent. You can turn those counts off."
+    public static let screenTimeOffNote = "Turning Screen Time off in Settings lowers the gate. The ledger records it the next time you open Toll."
+    public static let askNow = "Ask me now"
+    public static let notNow = "Not now"
+
+    public static let pickTitle = "Choose what sits behind the toll."
+    public static let pickBody = "Apps, categories, and sites. You can change this later. Removing one waits 24 hours. Adding one happens now."
+    public static let useThisGate = "Use this gate"
+    public static let pickEmpty = "Choose at least one app or site."
+
+    public static let paywallKicker = "Gate not up yet"
+    public static let paywallTitle = "Your gate is built."
+    public static let paywallSubtitle = "Put it up for a week."
+    public static let paywallGets = "Every app you chose, both tolls, and the lines you keep. Nothing is charged today."
+    public static let paywallToday = "Today"
+    public static let paywallTodayBody = "The gate goes up. Both tolls are open."
+    public static let paywallRemind = "In five days"
+    public static let paywallRemindBody = "Toll can remind you that the trial ends in two days, if notifications are allowed. If they are off, the date is in Settings › Subscriptions."
+    public static let paywallCharge = "In seven days"
+    public static func paywallChargeBody(price: String) -> String {
+        "\(price) a year is charged, unless you cancelled."
+    }
+    public static func yearlyPrice(price: String) -> String { "\(price) a year" }
+    public static let startTrial = "Start 7 days free"
+    public static func subscribe(price: String) -> String { "Subscribe for \(price) a year" }
+    public static func trialTerms(price: String) -> String {
+        "7 days free, then \(price) a year. Cancel any time in Settings."
+    }
+    public static let noCountdown = "No countdown. The price is the same tomorrow."
+    public static let restore = "Restore"
+    public static let terms = "Terms"
+    public static let privacy = "Privacy"
+    public static let productMissing = "The yearly subscription is not on the App Store yet, so the gate cannot go up from this build."
+
+    public static let homeGateUp = "The gate is up."
+    public static let homeGateBuilt = "Gate built, not up."
+    public static let homeGateBuiltBody = "The apps you chose are not behind a toll yet."
+    public static let homeNeedScreenTime = "Toll needs Screen Time before the gate can go up."
+    public static let homeNeedPick = "Choose the apps that sit behind the toll."
+    public static func nextReading(pages: Int) -> String {
+        pages == 1 ? "Next reading toll: 1 page." : "Next reading toll: \(pages) pages."
+    }
+    public static let spokenBlurb = "A spoken reason opens the gate for 5 minutes."
+    public static let ledger = "Ledger"
+    public static let rules = "Rules"
+    public static let openUntilPrefix = "Open until"
+
+    public static let waitingKicker = "Waiting at the gate"
+    public static let cameTheLongWay = "You came the long way."
+    public static func tollIs(pages: Int) -> String {
+        let pagesText = pages == 1 ? "1 page" : "\(pages) pages"
+        return "The toll is the same: \(pagesText) or one sentence."
+    }
+    public static func readPages(pages: Int) -> String {
+        pages == 1 ? "Read 1 page" : "Read \(pages) pages"
+    }
+    public static func readDetail(words: Int) -> String {
+        "about \(words) words · buys 15 min"
+    }
+    public static let sayWhy = "Say why, out loud"
+    public static let sayDetail = "at least 20 seconds · buys 5 min, no more"
+    public static let earlyExitRule = "Use 8 minutes or less of your 15 and the next toll drops back to 3 pages."
+
+    public static func pageHeading(index: Int, total: Int, words: Int) -> String {
+        "PAGE \(index) OF \(total) · \(words) WORDS"
+    }
+    public static let linesClosed = "Lines open when you reach the end."
+    public static let noClock = "Read at your pace; there is no clock to beat."
+    public static let barCaption = "The bar fills while Toll is open and in front of you."
+    public static let linesOpen = "Tap a line worth keeping, from the second half."
+    public static let oneLine = "One kept line per page. No quiz."
+    public static let priceIsAttention = "The price is attention."
+    public static let keepLine = "Keep this line"
+    public static let payTheToll = "Pay the toll"
+
+    public static let spokenTitle = "Say why, out loud"
+    public static let spokenLead = "Say what you are opening it for, and how long you mean to stay. The gate opens for 5 minutes either way."
+    public static let spokenEnglish = "English is what Toll can read back: a reason, and a time."
+    public static let startSpeaking = "Start speaking"
+    public static let stopSpeaking = "Stop"
+    public static let silenceNote = "Silence does not fill the bar."
+    public static let sayItAgain = "Say it again."
+    public static let aLittleLonger = "A little longer. Silence does not count."
+    public static let heardHere = "Heard on this iPhone"
+    public static let openFive = "Open for 5 minutes"
+    public static let modelSaving = "Saving the speech model on this iPhone. This needs a network once. After that it works without one."
+    public static let modelMissing = "The speech model is not on this iPhone yet. Connect once so it can be saved here. Reading still works."
+    public static let micDenied = "Toll needs the microphone for a spoken reason. You can allow it in Settings. Reading still works."
+    public static let speechUnavailable = "Spoken reasons are not available on this iPhone. Reading still works."
+
+    public static func gateOpen(minutes: Int) -> String {
+        minutes == 1 ? "The gate is open for 1 minute." : "The gate is open for \(minutes) minutes."
+    }
+    public static let gateCloses = "It closes again on its own."
+    public static let goTo = "Go to"
+    public static let fromHome = "from your Home Screen."
+    public static let goToIt = "Go to it from your Home Screen."
+
+    public static let ledgerTitle = "Ledger"
+    public static let thisWeek = "This week"
+    public static let today = "Today"
+    public static let notes = "Notes"
+    public static let accessUnknown = "Access was off for an unknown time before it was noticed. iOS does not tell Toll when it happens."
+    public static let emptyLedger = "Nothing written yet. Crossings and turn-backs land here."
+    public static func weekCounts(turnedBack: Int, crossings: Int, minutes: Int) -> String {
+        "\(turnedBack) turned back · \(crossings) crossings · \(minutes) min bought"
+    }
+
+    public static let settingsTitle = "Rules"
+    public static let screenTimeRow = "Screen Time"
+    public static let screenTimeOn = "Allowed"
+    public static let screenTimeOff = "Off for Toll"
+    public static let allowInSettings = "Allow in Settings"
+    public static let changeGate = "Change the gate"
+    public static let loosenExplain = "Removing an app waits 24 hours. Adding one happens now. You can cancel a removal."
+    public static let cancelRemoval = "Cancel removal"
+    public static let emergencyTitle = "Open the gate for one hour"
+    public static let emergencyBody = "This lowers every shield you set. The ledger records it. You can do this once every 7 days. The gate is set to go back up after an hour, including if the phone restarts."
+    public static let emergencySeal = "The seal is your promise, not a cage."
+    public static let emergencyButton = "Open for 1 hour"
+    public static let emergencyCooling = "Used recently. Available again in 7 days."
+    public static let countsTitle = "Anonymous counts"
+    public static let countsBody = "A few step counts stay on this iPhone: trial started, which toll you picked, crossings, turn-backs. They are never sent."
+    public static let diagnostics = "Diagnostics"
+    public static let diagnosticsBody = "A log file in the shared store. The shield screen itself does not write it. The app and the gate's timers do."
+    public static let manageSubscription = "Manage subscription"
+    public static let erase = "Erase everything on this iPhone"
+    public static let eraseBody = "This removes the ledger, the gate, and kept lines from this iPhone. Your subscription is managed by Apple."
+    public static let eraseConfirm = "Erase"
+    public static let done = "Done"
+
+    public static let termsTitle = "Terms"
+    public static func termsBody(price: String) -> String {
+        """
+        Toll Yearly is an auto-renewing subscription. It is \(price) a year after a 7-day free trial, unless you cancel.
+
+        Cancel any time in Settings › your name › Subscriptions. Payment is charged to your Apple ID. The subscription continues until you cancel at least a day before the period ends.
+
+        During a trial or an active year, the gate can stay up and both tolls work. When the subscription ends, the gate comes down the next time you open Toll. The ledger stays readable.
+
+        There is no account. Erase everything on this iPhone removes what Toll stored on the device. It does not cancel the subscription.
+        """
+    }
+
+    public static let privacyTitle = "Privacy"
+    public static let privacyBody = """
+    Screen Time is required to shield the apps you choose and to count minutes in them. Notifications are optional. The microphone is used only when you start a spoken toll.
+
+    Toll cannot read your messages or see what you watch. iOS gives Toll sealed tokens. Names on the shield come from the system when it has them.
+
+    The ledger, kept lines, and spoken reasons stay on this iPhone. Audio is not stored. There is no account and no server for that material.
+
+    Purchases go through Apple. A few step counts can stay on this iPhone so the app can show them. They are never sent, and you can turn them off in Rules.
+
+    Turning Screen Time off in Settings lowers the gate. Toll notices the next time you open it, and writes that in the ledger. Toll does not know the moment you switched it off.
+    """
+
+    public static let timerFailed = "The gate could not start its timer. Nothing was changed."
+    public static let subscriptionWaiting = "The purchase is waiting for approval."
+    public static let purchaseUnverified = "The purchase could not be verified."
+    public static let restoreEmpty = "No active subscription was found for this Apple ID."
+    public static let trialReminder = "The trial ends in two days. The yearly plan is charged unless you cancel in Settings."
+}

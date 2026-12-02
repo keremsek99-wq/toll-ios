@@ -1,0 +1,6 @@
+// Profile names are filled by the TestFlight workflow after it decodes the App Store profiles.
+// Unsigned CI leaves these empty and builds with CODE_SIGNING_ALLOWED=NO.
+TOLL_PROFILE_APP =
+TOLL_PROFILE_MONITOR =
+TOLL_PROFILE_SHIELDACTION =
+TOLL_PROFILE_SHIELDCONFIG =
