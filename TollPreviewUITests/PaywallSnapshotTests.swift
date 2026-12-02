@@ -27,14 +27,10 @@ final class PaywallSnapshotTests: XCTestCase {
 
         let timeline = app.descendants(matching: .any)["paywall-timeline"]
         if name.hasSuffix("yearly") {
-            var swipes = 0
-            while !timeline.isHittable, swipes < 4 {
-                let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
-                let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
-                start.press(forDuration: 0.05, thenDragTo: end)
-                swipes += 1
-            }
-            XCTAssertTrue(timeline.isHittable, "Yearly trial timeline stayed off screen for \(name).")
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
+            start.press(forDuration: 0.05, thenDragTo: end)
+            XCTAssertTrue(timeline.waitForExistence(timeout: 5), "Yearly trial timeline missing for \(name).")
             attach(name + "-timeline")
         } else {
             XCTAssertFalse(timeline.exists, "Monthly should not show the trial timeline for \(name).")

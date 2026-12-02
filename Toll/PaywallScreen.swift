@@ -122,7 +122,7 @@ struct PaywallScreen: View {
             let compact = geo.size.height < 700
             InkScreen {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 8) {
                         header
                         if !compact { included }
                         plans
@@ -139,16 +139,17 @@ struct PaywallScreen: View {
                     .animation(.easeInOut(duration: 0.2), value: selection)
                 }
                 .scrollEdgeEffectStyle(.soft, for: .top)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("paywall-screen")
                 .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
                 .overlay(alignment: .topTrailing) { closeButton }
                 .background(alignment: .top) { topFade }
             }
-            .accessibilityIdentifier("paywall-screen")
         }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             GateMark(side: 72)
             Text(Copy.paywallKicker)
                 .font(.system(size: 12, weight: .medium))
@@ -176,7 +177,7 @@ struct PaywallScreen: View {
             valueRow(symbol: "list.bullet.rectangle", title: Copy.featureLedgerTitle, detail: Copy.featureLedgerBody)
             valueRow(symbol: "square.grid.2x2", title: Copy.featureAppsTitle, detail: Copy.featureAppsBody)
         }
-        .padding(12)
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
