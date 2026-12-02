@@ -43,6 +43,7 @@ struct PaywallScreen: View {
                         IconRow(symbol: "square.grid.2x2", title: Copy.featureAppsTitle, detail: Copy.featureAppsBody)
                     }
                     .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     TrialTimeline(price: yearly)
                     PriceCard(yearly: yearly, monthly: monthly)
@@ -86,6 +87,17 @@ struct PaywallScreen: View {
                 .padding(.bottom, 8)
                 .background(Theme.ink)
             }
+        }
+        .overlay(alignment: .top) {
+            LinearGradient(
+                colors: [Theme.ink, Theme.ink.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 88)
+            .frame(maxWidth: .infinity)
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
         }
         .accessibilityIdentifier("paywall-screen")
     }
