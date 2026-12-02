@@ -266,3 +266,28 @@ struct DayStrip: View {
         .accessibilityLabel(Copy.dayStripLabel(paid: paid.count, turnedBack: turnedBack.count))
     }
 }
+
+/// A permission or promise row on paper: ink badge, title, detail.
+struct PaperIconRow: View {
+    var symbol: String
+    var title: String
+    var detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.body.weight(.medium))
+                .foregroundStyle(Theme.paper)
+                .frame(width: 28, height: 28)
+                .background(Theme.ink, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.body.weight(.medium))
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.slate)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

@@ -60,8 +60,8 @@ Every `.font(.system(..., design: .serif))` title becomes Space Grotesk. Serif s
 | 04 Voice | `SpokenView` | Add the live level bars and the two parsed chips (for, time) |
 | 05 Receipt | `AfterOpenView` | Done: signal ground, `ReceiptCard` with the kept line or the spoken reason. Left: next toll row, once the ladder settles at grant time |
 | 06 Ledger | `HomeView` + `LedgerView` | Done: both on paper; home shows today's three tiles, `DayStrip`, the next toll with the ladder, and the kept line. Left: merge the two into one tab with the receipts list |
-| 07 Rules | `SettingsView` | Split into Rules (sealed list, pending change card) and Settings |
-| 10–13 Onboarding | Welcome, honesty, Screen Time, pick | Add the cost slider, the "what for" step and the seal step. Keep the honesty step |
+| 07 Rules | `SettingsView` | Done: paper ground. Left: split into Rules (sealed list, pending change card) and Settings |
+| 10–13 Onboarding | Welcome, honesty, Screen Time, pick | Done: the four existing steps are on paper. Left: the cost slider, the "what for" step and the seal step. Keep the honesty step |
 | 14 Hard paywall | `PaywallScreen` | Paper ground and receipt styling. Structure already matches |
 | 15 Week one | Missing | New screen. The system rating prompt is already wired in `HomeView` |
 | 16–17 Churn | Missing | Leave flow and lapsed home state |

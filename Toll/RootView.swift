@@ -97,14 +97,14 @@ struct ProseView: View {
     var text: String
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(title)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(Typo.title)
                     Text(resolved)
                         .font(.body)
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.slate)
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)
