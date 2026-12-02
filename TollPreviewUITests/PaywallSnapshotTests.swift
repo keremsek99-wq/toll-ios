@@ -16,11 +16,12 @@ final class PaywallSnapshotTests: XCTestCase {
         XCTAssertTrue(paywall.waitForExistence(timeout: 25), "The paywall did not appear for \(name).")
         let annual = app.descendants(matching: .any)["paywall-plan-annual"]
         let monthly = app.descendants(matching: .any)["paywall-plan-monthly"]
-        let cta = app.descendants(matching: .any)["paywall-cta"]
+        let cta = app.buttons["paywall-cta"]
         XCTAssertTrue(annual.waitForExistence(timeout: 5), "Yearly plan missing for \(name).")
         XCTAssertTrue(monthly.waitForExistence(timeout: 5), "Monthly plan missing for \(name).")
         XCTAssertTrue(annual.isHittable, "Yearly plan is covered for \(name).")
         XCTAssertTrue(monthly.isHittable, "Monthly plan is covered for \(name).")
+        XCTAssertTrue(cta.waitForExistence(timeout: 5), "Call to action missing for \(name).")
         XCTAssertTrue(cta.isHittable, "Call to action is covered for \(name).")
         attach(name)
 
@@ -28,7 +29,9 @@ final class PaywallSnapshotTests: XCTestCase {
         if name.hasSuffix("yearly") {
             var swipes = 0
             while !timeline.isHittable, swipes < 4 {
-                app.swipeUp()
+                let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
+                let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
+                start.press(forDuration: 0.05, thenDragTo: end)
                 swipes += 1
             }
             XCTAssertTrue(timeline.isHittable, "Yearly trial timeline stayed off screen for \(name).")

@@ -128,7 +128,6 @@ struct PaywallScreen: View {
                         plans
                         if content.showsTrialTimeline, let timeline = content.timeline {
                             weekTimeline(timeline)
-                                .accessibilityIdentifier("paywall-timeline")
                         } else if let detail = content.todayDetail {
                             todayBlock(detail)
                         }
@@ -141,7 +140,8 @@ struct PaywallScreen: View {
                 }
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
-                .overlay(alignment: .top) { closeBar }
+                .overlay(alignment: .topTrailing) { closeButton }
+                .background(alignment: .top) { topFade }
             }
             .accessibilityIdentifier("paywall-screen")
         }
@@ -315,6 +315,7 @@ struct PaywallScreen: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(Copy.howFreeWeek)
                 .font(.system(size: 15, weight: .semibold))
+                .accessibilityIdentifier("paywall-timeline")
             timelineRow(symbol: "checkmark", title: Copy.gateBuilt, detail: Copy.gateBuiltBody, filled: true, continues: true)
             timelineRow(symbol: "lock.open", title: Copy.paywallToday, detail: Copy.todayNoCharge, filled: false, continues: true)
             timelineRow(symbol: "bell", title: timeline.reminderTitle, detail: timeline.reminderDetail, filled: false, continues: true)
@@ -360,28 +361,30 @@ struct PaywallScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var closeBar: some View {
-        ZStack(alignment: .topTrailing) {
-            LinearGradient(
-                colors: [Theme.ink, Theme.ink.opacity(0.88), Theme.ink.opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 28)
-            .frame(maxWidth: .infinity)
-            .ignoresSafeArea(edges: .top)
-            .allowsHitTesting(false)
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Theme.paper)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.trailing, 8)
-            .accessibilityLabel(Copy.notNow)
+    private var topFade: some View {
+        LinearGradient(
+            colors: [Theme.ink, Theme.ink.opacity(0.88), Theme.ink.opacity(0)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .frame(height: 72)
+        .frame(maxWidth: .infinity)
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+    }
+
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Theme.paper)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .padding(.trailing, 8)
+        .padding(.top, 2)
+        .accessibilityLabel(Copy.notNow)
     }
 
     private var bottomBar: some View {
