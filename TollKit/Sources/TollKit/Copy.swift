@@ -181,6 +181,25 @@ public enum Copy {
         minutes == 1 ? "The gate is open for 1 minute." : "The gate is open for \(minutes) minutes."
     }
     public static let gateCloses = "It closes again on its own."
+    public static let tollPaid = "Toll paid."
+    public static let receiptOpenFor = "Open for"
+    public static let receiptPaid = "Paid"
+    public static let receiptCloses = "Closes at"
+    public static let receiptKept = "Line kept"
+    public static let receiptSaid = "You said"
+    public static let oneSentence = "one sentence"
+
+    public static func minutesShort(_ minutes: Int) -> String {
+        "\(minutes) min"
+    }
+
+    public static func pagesShort(_ pages: Int) -> String {
+        pages == 1 ? "1 page" : "\(pages) pages"
+    }
+
+    public static func ladderLabel(current: Int, maximum: Int) -> String {
+        "The next reading toll is \(pagesShort(current)). The ladder goes up to \(maximum)."
+    }
     public static let goTo = "Go to"
     public static let fromHome = "from your Home Screen."
     public static let goToIt = "Go to it from your Home Screen."

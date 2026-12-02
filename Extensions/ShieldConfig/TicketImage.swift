@@ -2,7 +2,7 @@ import UIKit
 
 enum TicketImage {
     static let ink = UIColor(red: 16.0 / 255.0, green: 17.0 / 255.0, blue: 14.0 / 255.0, alpha: 1)
-    static let paper = UIColor(red: 243.0 / 255.0, green: 240.0 / 255.0, blue: 231.0 / 255.0, alpha: 1)
+    static let paper = UIColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 1)
     static let signal = UIColor(red: 1, green: 90.0 / 255.0, blue: 31.0 / 255.0, alpha: 1)
     static let muted = UIColor(red: 168.0 / 255.0, green: 163.0 / 255.0, blue: 150.0 / 255.0, alpha: 1)
 

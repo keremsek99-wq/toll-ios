@@ -6,7 +6,7 @@ Do the device tests S-05, S-01 and S-09 first. If S-05 fails the handoff screen 
 
 ## 1. Tokens
 
-Replace the values in `Toll/Theme.swift` and `Extensions/ShieldConfig/TicketImage.swift`.
+The values are in `Toll/Theme.swift` (paper, slip, rule, slate added). `slateOnInk` is still the old `muted`.
 
 | Token | Hex | Use |
 |---|---|---|
@@ -28,7 +28,7 @@ Signal is never a text or icon colour on paper (2.9:1). Today 28 call sites use 
 | signal | Receipt after a paid toll, week one receipt |
 | paper | Everything else, including home, ledger, rules, paywall, reading |
 
-`InkScreen` stays for the ink screens. Add `PaperScreen` (paper ground, ink foreground, `.preferredColorScheme(.light)`) and move the other screens to it.
+`InkScreen` stays for the ink screens. `PaperScreen` is in `Toll/Kit.swift`; move the other screens to it one at a time.
 
 ## 3. Type
 
@@ -44,10 +44,10 @@ Every `.font(.system(..., design: .serif))` title becomes Space Grotesk. Serif s
 
 ## 4. Components to add
 
-1. `ReceiptCard`: slip ground, 18 pt radius, mono rows with a dotted leader between label and value, and a perforation (2 pt dashed rule with a notch on each side cut in the ground colour).
-2. `LadderView`: five bars for 1, 2, 3, 5, 8 pages. Past steps rule, current step signal, future steps dashed outline.
+1. `ReceiptCard` (done, `Toll/Kit.swift`): slip ground, 18 pt radius, mono rows with a dotted leader between label and value, and a perforation (2 pt dashed rule with a notch on each side cut in the ground colour).
+2. `LadderView` (done, drawn for the app's 1 to 8 ladder): the kit shows five bars for 1, 2, 3, 5, 8 pages. Past steps rule, current step signal, future steps dashed outline.
 3. `DayStrip`: 24 hour bar. Paid crossings are signal blocks, turn-backs are thin ink ticks.
-4. Buttons: primary is ink with paper text, 56 pt tall, 16 pt radius. Secondary is a 1.5 pt ink outline. The signal fill is kept for the single stricter action on ink screens.
+4. Buttons (done as `InkButton` and `OutlineButton`): primary is ink with paper text, 56 pt tall, 16 pt radius. Secondary is a 1.5 pt ink outline. The signal fill is kept for the single stricter action on ink screens.
 5. Illustrations: the six SVGs on the kit's illustration board, exported as PDF vectors into the asset catalog. Use them on welcome, the empty ledger and the lapsed screen only.
 
 ## 5. Screens
@@ -55,10 +55,10 @@ Every `.font(.system(..., design: .serif))` title becomes Space Grotesk. Serif s
 | Kit board | Status in the app | Work |
 |---|---|---|
 | 01 Shield | Exists | New tokens only |
-| 02 Gate | `TollChoiceView` | Paper ground, add `LadderView`, ink card for reading, outline card for spoken |
+| 02 Gate | `TollChoiceView` | Done: paper ground and `LadderView`. Left: ink card for reading, outline card for spoken |
 | 03 Read | `ReadingView` | Already paper. Selected line gets a `#FFC9B0` fill instead of the left bar |
 | 04 Voice | `SpokenView` | Add the live level bars and the two parsed chips (for, time) |
-| 05 Receipt | `AfterOpenView` | Signal ground, `ReceiptCard` with kept line and next toll |
+| 05 Receipt | `AfterOpenView` | Done: signal ground, `ReceiptCard` with the kept line or the spoken reason. Left: next toll row, once the ladder settles at grant time |
 | 06 Ledger | `HomeView` + `LedgerView` | Merge into one home tab: three stat tiles, `DayStrip`, receipts list, kept line |
 | 07 Rules | `SettingsView` | Split into Rules (sealed list, pending change card) and Settings |
 | 10–13 Onboarding | Welcome, honesty, Screen Time, pick | Add the cost slider, the "what for" step and the seal step. Keep the honesty step |
