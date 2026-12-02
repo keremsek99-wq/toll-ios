@@ -21,6 +21,13 @@ final class SubscriptionStore: ObservableObject {
 
     var priceText: String { product?.displayPrice ?? TollConfig.priceFallback }
 
+    /// Localized yearly price divided by 12, using StoreKit's currency format.
+    var monthlyText: String {
+        guard let product else { return "$3.33" }
+        let monthly = product.price / Decimal(12)
+        return monthly.formatted(product.priceFormatStyle)
+    }
+
     private var listening = false
 
     func refresh() async {

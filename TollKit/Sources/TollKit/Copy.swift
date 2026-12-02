@@ -67,9 +67,22 @@ public enum Copy {
     public static let startTrial = "Start 7 days free"
     public static func subscribe(price: String) -> String { "Subscribe for \(price) a year" }
     public static func trialTerms(price: String) -> String {
-        "7 days free, then \(price) a year. Cancel any time in Settings."
+        "7 days free, then \(price) a year. Renews yearly until you cancel in Settings."
     }
-    public static let noCountdown = "No countdown. The price is the same tomorrow."
+    public static let yearlyWord = "Yearly"
+    public static func perMonth(_ monthly: String) -> String { "\(monthly) a month" }
+    public static let included = "Included"
+    public static let featureTollsTitle = "Both tolls"
+    public static let featureTollsBody = "Reading, and a spoken reason."
+    public static let featureLedgerTitle = "The ledger"
+    public static let featureLedgerBody = "Crossings and turn-backs stay on this iPhone."
+    public static let featureAppsTitle = "Every app you chose"
+    public static let featureAppsBody = "The gate covers them. Nothing is charged today."
+    public static let askNext = "iOS asks next. Choose Continue, then confirm."
+    public static let earlier = "Earlier"
+    public static let statTurnedBack = "Turned back"
+    public static let statCrossings = "Crossings"
+    public static let statMinutes = "Minutes"
     public static let restore = "Restore"
     public static let terms = "Terms"
     public static let privacy = "Privacy"

@@ -7,6 +7,46 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        if SnapshotLaunch.isActive {
+            snapshotBody
+        } else {
+            liveBody
+        }
+    }
+
+    @ViewBuilder
+    private var snapshotBody: some View {
+        switch SnapshotLaunch.name {
+        case "paywall-usd":
+            PaywallScreen(
+                yearly: "$39.99",
+                monthly: "$3.33",
+                introEligible: true,
+                productMissing: false,
+                message: nil,
+                onStart: {},
+                onNotNow: {},
+                onRestore: {},
+                onTerms: {},
+                onPrivacy: {}
+            )
+        default:
+            PaywallScreen(
+                yearly: "₺1.999,99",
+                monthly: "₺166,67",
+                introEligible: true,
+                productMissing: false,
+                message: nil,
+                onStart: {},
+                onNotNow: {},
+                onRestore: {},
+                onTerms: {},
+                onPrivacy: {}
+            )
+        }
+    }
+
+    private var liveBody: some View {
         Group {
             switch model.snapshot.stage {
             case "honesty":

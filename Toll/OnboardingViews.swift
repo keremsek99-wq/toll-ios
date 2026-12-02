@@ -7,8 +7,9 @@ struct WelcomeView: View {
 
     var body: some View {
         InkScreen {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 22) {
                 Spacer()
+                GateMark(side: 132)
                 Text(Copy.welcomeTitle)
                     .font(.system(size: 56, weight: .regular, design: .serif))
                 Text(Copy.welcomeBody)
@@ -37,10 +38,14 @@ struct HonestyView: View {
                         .font(.system(.largeTitle, design: .serif))
                     Text(Copy.honestyLead)
                         .foregroundStyle(Theme.muted)
-                    block(Copy.screenTimeTitle, Copy.screenTimeBody)
-                    block(Copy.notificationsTitle, Copy.notificationsBody)
-                    block(Copy.microphoneTitle, Copy.microphoneBody)
-                    block(Copy.staysTitle, Copy.staysBody)
+                    Surface {
+                        VStack(alignment: .leading, spacing: 16) {
+                            IconRow(symbol: "hourglass", title: Copy.screenTimeTitle, detail: Copy.screenTimeBody)
+                            IconRow(symbol: "bell", title: Copy.notificationsTitle, detail: Copy.notificationsBody)
+                            IconRow(symbol: "mic", title: Copy.microphoneTitle, detail: Copy.microphoneBody)
+                            IconRow(symbol: "lock", title: Copy.staysTitle, detail: Copy.staysBody)
+                        }
+                    }
                     Text(Copy.screenTimeOffNote)
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
@@ -52,13 +57,6 @@ struct HonestyView: View {
             }
         }
     }
-
-    private func block(_ title: String, _ body: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.headline)
-            Text(body).foregroundStyle(Theme.muted)
-        }
-    }
 }
 
 struct ScreenTimeStep: View {
@@ -67,11 +65,12 @@ struct ScreenTimeStep: View {
     var body: some View {
         InkScreen {
             VStack(alignment: .leading, spacing: 20) {
+                GateMark(side: 112)
                 Text(Copy.screenTimeTitle)
                     .font(.system(.largeTitle, design: .serif))
                 Text(Copy.screenTimeBody)
                     .foregroundStyle(Theme.muted)
-                Text("iOS asks next. Choose Continue, then confirm.")
+                Text(Copy.askNext)
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
                 if let banner = model.banner {
@@ -97,9 +96,14 @@ struct PickView: View {
     var body: some View {
         InkScreen {
             VStack(alignment: .leading, spacing: 12) {
-                Text(Copy.pickTitle)
-                    .font(.system(.title, design: .serif))
-                    .padding(.horizontal, 24)
+                HStack(spacing: 12) {
+                    Image(systemName: "square.grid.2x2")
+                        .foregroundStyle(Theme.signal)
+                    Text(Copy.pickTitle)
+                        .font(.system(.title3, design: .serif))
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
                 Text(Copy.pickBody)
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)

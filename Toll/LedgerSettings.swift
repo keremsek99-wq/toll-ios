@@ -13,10 +13,15 @@ struct LedgerView: View {
                     Text(Copy.ledgerTitle)
                         .font(.system(.largeTitle, design: .serif))
                     Text(Copy.thisWeek)
-                        .font(.caption.monospaced())
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(Theme.signal)
-                    Text(Copy.weekCounts(turnedBack: turnedBack, crossings: crossings, minutes: minutes))
-                        .font(.body.monospaced())
+                        .textCase(.uppercase)
+                        .tracking(1.1)
+                    HStack(spacing: 8) {
+                        StatPill(value: "\(turnedBack)", label: Copy.statTurnedBack)
+                        StatPill(value: "\(crossings)", label: Copy.statCrossings)
+                        StatPill(value: "\(minutes)", label: Copy.statMinutes)
+                    }
                     Text(Copy.today)
                         .font(.headline)
                     if today.isEmpty && earlier.isEmpty {
@@ -26,7 +31,7 @@ struct LedgerView: View {
                         eventRow(event)
                     }
                     if !earlier.isEmpty {
-                        Text("Earlier")
+                        Text(Copy.earlier)
                             .font(.headline)
                             .padding(.top, 8)
                         ForEach(earlier) { event in
@@ -94,6 +99,9 @@ struct LedgerView: View {
                     .foregroundStyle(Theme.muted)
             }
         }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
