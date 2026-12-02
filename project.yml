@@ -1,0 +1,151 @@
+name: Toll
+options:
+  bundleIdPrefix: com.keremsekerci
+  deploymentTarget:
+    iOS: "26.5"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.5"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: Y2QMC43SDB
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Apple Distribution"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+packages:
+  TollKit:
+    path: TollKit
+schemes:
+  Toll:
+    build:
+      targets:
+        Toll: all
+        TollMonitor: all
+        TollShieldAction: all
+        TollShieldConfig: all
+    run:
+      config: Debug
+      storeKitConfiguration: Toll/Products.storekit
+    archive:
+      config: Release
+targets:
+  Toll:
+    type: application
+    platform: iOS
+    sources:
+      - path: Toll
+        excludes:
+          - Info.plist
+          - Toll.entitlements
+          - Products.storekit
+      - path: Shared
+    dependencies:
+      - package: TollKit
+        product: TollKit
+      - target: TollMonitor
+        embed: true
+      - target: TollShieldAction
+        embed: true
+      - target: TollShieldConfig
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll
+        PRODUCT_NAME: Toll
+        INFOPLIST_FILE: Toll/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Toll/Toll.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_APP)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+  TollMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Monitor
+        excludes:
+          - Info.plist
+          - Monitor.entitlements
+      - path: Shared
+    dependencies:
+      - package: TollKit
+        product: TollKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.monitor
+        PRODUCT_NAME: TollMonitor
+        INFOPLIST_FILE: Extensions/Monitor/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Extensions/Monitor/Monitor.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_MONITOR)
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+  TollShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/ShieldAction
+        excludes:
+          - Info.plist
+          - ShieldAction.entitlements
+      - path: Shared
+        includes:
+          - AppGroup.swift
+          - Snapshot.swift
+          - SnapshotStore.swift
+          - DiagnosticLog.swift
+          - TokenCoding.swift
+    dependencies:
+      - package: TollKit
+        product: TollKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.shieldaction
+        PRODUCT_NAME: TollShieldAction
+        INFOPLIST_FILE: Extensions/ShieldAction/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Extensions/ShieldAction/ShieldAction.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_SHIELDACTION)
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+  TollShieldConfig:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/ShieldConfig
+        excludes:
+          - Info.plist
+          - ShieldConfig.entitlements
+      - path: Shared
+        includes:
+          - AppGroup.swift
+          - Snapshot.swift
+          - SnapshotStore.swift
+    dependencies:
+      - package: TollKit
+        product: TollKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.shieldconfig
+        PRODUCT_NAME: TollShieldConfig
+        INFOPLIST_FILE: Extensions/ShieldConfig/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Extensions/ShieldConfig/ShieldConfig.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_SHIELDCONFIG)
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
