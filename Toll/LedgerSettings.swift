@@ -77,7 +77,8 @@ struct LedgerView: View {
     private var crossings: Int { weekEvents.filter { $0.kind == "paid" }.count }
     private var minutes: Int {
         weekEvents.filter { $0.kind == "paid" }.reduce(0) { partial, event in
-            partial + (Int(event.summary.split(separator: " ").first ?? "") ?? 0)
+            // Older events have no minutes field. Their summary starts with the number.
+            partial + (event.minutes ?? Int(event.summary.split(separator: " ").first ?? "") ?? 0)
         }
     }
 
@@ -112,6 +113,7 @@ struct SettingsView: View {
     @State private var showPicker = false
     @State private var confirmEmergency = false
     @State private var confirmErase = false
+    @AppStorage(Feedback.soundsKey) private var soundsOn = true
 
     var body: some View {
         InkScreen {
@@ -160,6 +162,13 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Copy.countsTitle)
                             Text(Copy.countsBody).font(.footnote).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .tint(Theme.signal)
+                    Toggle(isOn: $soundsOn) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Copy.soundsTitle)
+                            Text(Copy.soundsBody).font(.footnote).foregroundStyle(Theme.muted)
                         }
                     }
                     .tint(Theme.signal)

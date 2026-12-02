@@ -42,6 +42,8 @@ struct LedgerEvent: Codable, Equatable, Identifiable {
     var note: String?
     var token: TokenRef?
     var dedupeKey: String?
+    /// Minutes bought by a paid crossing. Missing on events written before this field existed.
+    var minutes: Int?
 }
 
 struct KeptLine: Codable, Equatable, Identifiable {
@@ -101,6 +103,7 @@ enum LedgerBook {
     static func append(
         kind: String,
         summary: String,
+        minutes: Int? = nil,
         note: String? = nil,
         token: TokenRef? = nil,
         dedupeKey: String? = nil,
@@ -118,7 +121,8 @@ enum LedgerBook {
                 summary: summary,
                 note: note,
                 token: token,
-                dedupeKey: dedupeKey
+                dedupeKey: dedupeKey,
+                minutes: minutes
             )
         )
         if snapshot.events.count > 400 {

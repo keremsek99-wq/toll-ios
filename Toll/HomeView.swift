@@ -1,9 +1,12 @@
+import StoreKit
 import SwiftUI
 import TollKit
 
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var subscriptions: SubscriptionStore
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("toll.review.asked") private var reviewAsked = false
 
     var body: some View {
         InkScreen {
@@ -68,6 +71,22 @@ struct HomeView: View {
             }
         }
         .navigationBarHidden(true)
+        .task { askForReviewIfEarned() }
+    }
+
+    /// One request, after a week of use and five turn-backs. Never with a toll waiting.
+    private func askForReviewIfEarned() {
+        let events = model.snapshot.events
+        let earned = ReviewMath.shouldAsk(
+            firstEventAt: events.first?.at,
+            now: Date(),
+            turnedBack: events.filter { $0.kind == "turnedBack" }.count,
+            alreadyAsked: reviewAsked,
+            hasPending: model.snapshot.pending != nil
+        )
+        guard earned else { return }
+        reviewAsked = true
+        requestReview()
     }
 
     private func homeLink(_ title: String, systemImage: String) -> some View {

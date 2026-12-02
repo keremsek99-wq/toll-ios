@@ -84,7 +84,7 @@ private struct ReadyView: View {
                     case .privacy:
                         ProseView(title: Copy.privacyTitle, text: Copy.privacyBody)
                     case .terms:
-                        ProseView(title: Copy.termsTitle, text: Copy.termsBody(price: "$39.99"))
+                        ProseView(title: Copy.termsTitle, text: Copy.termsBody(price: TollConfig.priceFallback))
                     }
                 }
         }
@@ -114,6 +114,6 @@ struct ProseView: View {
     }
 
     private var resolved: String {
-        text.replacingOccurrences(of: "$39.99", with: subscriptions.priceText)
+        text.replacingOccurrences(of: TollConfig.priceFallback, with: subscriptions.priceText)
     }
 }

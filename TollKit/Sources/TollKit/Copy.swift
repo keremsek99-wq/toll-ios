@@ -208,6 +208,8 @@ public enum Copy {
     public static let emergencySeal = "The seal is your promise, not a cage."
     public static let emergencyButton = "Open for 1 hour"
     public static let emergencyCooling = "Used recently. Available again in 7 days."
+    public static let soundsTitle = "Sounds"
+    public static let soundsBody = "A ticket punch, a page, a stamp. Silent mode mutes them. Haptics follow your iPhone settings."
     public static let countsTitle = "Anonymous counts"
     public static let countsBody = "A few step counts stay on this iPhone: trial started, which toll you picked, crossings, turn-backs. They are never sent."
     public static let diagnostics = "Diagnostics"

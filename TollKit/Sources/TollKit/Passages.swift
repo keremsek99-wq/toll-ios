@@ -29,7 +29,15 @@ public struct Passage: Equatable, Sendable, Identifiable {
         Passage(title: "The long table", lines: libraryTable),
         Passage(title: "Bread on the second day", lines: bread),
         Passage(title: "The platform", lines: platform),
-        Passage(title: "After the watering", lines: watering)
+        Passage(title: "After the watering", lines: watering),
+        Passage(title: "The ferry", lines: ferry),
+        Passage(title: "Sharpening the knife", lines: knife),
+        Passage(title: "The night bus", lines: nightBus),
+        Passage(title: "Folding the laundry", lines: laundry),
+        Passage(title: "The allotment in March", lines: allotment),
+        Passage(title: "Tuning", lines: tuning),
+        Passage(title: "A letter by hand", lines: letter),
+        Passage(title: "The reading room", lines: readingRoom)
     ]
 }
 
@@ -180,4 +188,144 @@ private let watering: [String] = [
     "Nothing about this will be scored.",
     "The plants will look the same tomorrow to anyone walking past.",
     "You will know they were watered, and that is a private fact, the kind worth having at the end of a day."
+]
+
+private let ferry: [String] = [
+    "The ferry leaves at six, and after that the island belongs to whoever stayed.",
+    "You watch it shrink from the end of the pier until the wake has smoothed over.",
+    "The shop pulls its shutter halfway down, which here means it is still open if you knock.",
+    "You walk the shore road with a pencil in your pocket and nothing you have to write.",
+    "Gulls argue over something small on the rocks and then forget it.",
+    "It is strange how long an hour becomes when no one is asking for it.",
+    "The tide goes about its work, lifting one line of weed and setting down another.",
+    "You find you can follow a single thought to its end, which does not happen often on the mainland.",
+    "A man is painting the underside of a boat that will not go back in the water until spring.",
+    "The light turns the color of weak tea and the first lamp comes on above the harbor office.",
+    "By then you have done nothing worth reporting.",
+    "You sit on the low wall with your hands in your sleeves and listen to a rope tap against a mast.",
+    "Tomorrow the ferry will come back and bring the usual questions with it.",
+    "Tonight there is only the wall, the rope, and the patient sound of the water."
+]
+
+private let knife: [String] = [
+    "The knife has been dull for a month, and you have been pressing harder instead of fixing it.",
+    "Tonight you take the stone down from the shelf and set it on a folded towel.",
+    "A little water darkens the surface and sits there in a thin sheet.",
+    "You lay the blade almost flat, lift the spine by the width of a coin, and draw it toward you.",
+    "The sound is quiet and even, like someone sweeping a step two houses away.",
+    "Ten strokes on one side, then ten on the other, counting under your breath.",
+    "A grey paste gathers on the stone, which means the work is happening.",
+    "Your wrist finds the angle after a while and stops asking your head about it.",
+    "You wipe the blade on the towel and look along the edge toward the lamp.",
+    "Where it was a bright line, it is now nothing at all, and that is what you wanted.",
+    "An onion is waiting on the board.",
+    "The knife goes through it with no push, and the slices fall over in order.",
+    "You rinse the stone, stand it on its end to dry, and put the knife back in the block.",
+    "It took twelve minutes, and every meal this week will be a little easier for it."
+]
+
+private let nightBus: [String] = [
+    "The last bus runs every forty minutes, so you learn to stand still.",
+    "The shelter has one working light and a timetable someone has corrected by hand.",
+    "Across the road a bakery is already awake, its back door open to let the heat out.",
+    "When the bus comes it is nearly empty and brighter than it needs to be.",
+    "You take the seat behind the middle doors, where the heater blows on your ankles.",
+    "A woman two rows ahead is asleep with her bag held in both arms.",
+    "The driver brakes gently for her at every stop, as though the bus were carrying something that could spill.",
+    "Shop fronts slide past with their grilles down and one sign left on for no one.",
+    "You notice which windows in the flats are still lit and wonder, without needing an answer, who is up.",
+    "The route takes the long way around the park because it always has.",
+    "Nobody on board is trying to save time.",
+    "At the hospital stop a nurse gets on, says good night to the driver by name, and sits down with a long breath.",
+    "Your street is the one after the bridge.",
+    "You press the bell early and stand, steadying yourself on the cold rail, ready to walk the last part."
+]
+
+private let laundry: [String] = [
+    "The basket has been sitting at the foot of the bed since morning.",
+    "You tip it out and the clothes land in a warm heap that smells of soap and a little of sun.",
+    "Towels first, because they are easy and give you a flat stack to build on.",
+    "Corner to corner, then in half, then in thirds, the way you were shown once and never changed.",
+    "Shirts ask for more attention.",
+    "You smooth each one with the side of your hand before turning the sleeves in.",
+    "A button is hanging by one thread, and you put that shirt aside rather than pretend you did not see it.",
+    "The socks are a small puzzle that mostly solves itself.",
+    "One is always left over, and you lay it on the dresser to wait for its pair.",
+    "Somewhere in the middle of the pile your breathing has slowed to match the work.",
+    "The room is quiet except for cloth against cloth.",
+    "You are not improving anything about yourself.",
+    "You are making a heap into four stacks, and the stacks will come apart again by next week.",
+    "That does not make it pointless.",
+    "You carry the towels to the shelf, the shirts to the rail, and slide the drawer shut with your knee."
+]
+
+private let allotment: [String] = [
+    "The ground is still cold enough that the spade rings when it finds a stone.",
+    "You turn one row at a time and leave the clods rough, the way the old man on the next plot told you to.",
+    "Frost will break them down better than you can.",
+    "A robin follows two steps behind, taking what the spade turns up.",
+    "It has no fear of you at all, only of missing a worm.",
+    "Your back begins to complain around the fourth row, so you stop and lean on the handle.",
+    "From here you can see the whole site, a patchwork of sheds, water butts, and canes left standing from last year.",
+    "Smoke rises straight up from someone's small fire.",
+    "Nothing is growing yet except the rhubarb, which has pushed up a few red knuckles under its pot.",
+    "You lift the pot to look and put it back.",
+    "There is a kind of work that shows nothing for weeks, and this is it.",
+    "The seeds are still in their packets in the kitchen drawer.",
+    "What you are doing today is making a place for them, which is slower than planting and matters more.",
+    "You finish the last row as the light goes flat.",
+    "The spade gets wiped, the gate gets latched, and your boots leave the only marks on the path."
+]
+
+private let tuning: [String] = [
+    "The guitar has been in its case since autumn, and the strings have drifted wherever they liked.",
+    "You sit on the edge of the bed and rest it on your knee.",
+    "The lowest string first, turned up slowly until the note stops wobbling against the one in your head.",
+    "You do not use the app for this.",
+    "You hold the fifth fret and let two strings ring together, and listen for the beat between them.",
+    "When they are far apart the beat is fast, like a moth at a window.",
+    "As you turn the peg it slows, and slows, and then there is one sound where there were two.",
+    "That moment cannot be rushed, and it cannot be faked.",
+    "Each string is checked against the one before it, so a mistake early on travels all the way up.",
+    "You find one at the third string and go back without annoyance.",
+    "The wood has warmed against your arm by now.",
+    "A chord, played open, rings longer than you expected and fills the corner of the room.",
+    "You play it again, only that, and let it fade completely before moving.",
+    "There is no song planned for tonight.",
+    "Getting six strings to agree was the whole of it, and you put the guitar back on its stand instead of in the case."
+]
+
+private let letter: [String] = [
+    "You have owed this letter for most of a year.",
+    "The paper is the plain kind, and the pen is the one that skips unless you hold it upright.",
+    "You write the date in the corner and then the name, and stop there for a while.",
+    "On a screen you would have typed three openings by now and deleted them all.",
+    "Here a crossed out line stays on the page, so you think before the pen moves.",
+    "You begin with the weather, because that is how letters have always cleared their throat.",
+    "Then the news, in the order it comes to you instead of the order of importance.",
+    "Your handwriting leans more as you go, and the lines climb a little toward the right.",
+    "It looks like you, which a typed message never quite does.",
+    "Halfway down the second page you say the thing you sat down to say.",
+    "It takes two sentences and is less difficult than the year of not writing it.",
+    "The envelope needs an address you have to look up in an old notebook.",
+    "You press the flap down with the heel of your hand and prop it against the lamp.",
+    "It will go in the box on the corner tomorrow, and after that it is out of your hands, which is a relief."
+]
+
+private let readingRoom: [String] = [
+    "The reading room opens at nine, and the same five people are waiting when the doors unlock.",
+    "Nobody speaks, but there is a nod for each face.",
+    "You take the desk by the tall window because the morning light reaches it first.",
+    "The chair creaks once when you sit and then keeps quiet.",
+    "The book you asked for yesterday is on the trolley with a paper slip in it bearing your name.",
+    "It is heavier than it looked in the catalogue and smells faintly of a cupboard.",
+    "You open it flat and begin where the last reader left a pencil dot in the margin.",
+    "For the first few pages your attention keeps reaching for your pocket.",
+    "There is nothing in your pocket.",
+    "The phone is in a locker downstairs, behind a small brass key on a loop of string.",
+    "After a while the reaching stops, the way a tap stops dripping once the washer settles.",
+    "Sentences begin to join up.",
+    "Across the room someone turns a page and someone else uncaps a pen, and these are the loudest sounds for an hour.",
+    "When you next look up the light has moved off your desk onto the floor.",
+    "You mark your place with the slip and sit a moment longer, unwilling to stand and break it."
 ]

@@ -192,6 +192,7 @@ struct ReadingView: View {
         return Group {
             if selectable {
                 Button {
+                    if selected != index { Feedback.play(.kept) }
                     selected = index
                 } label: {
                     lineBody(index: index, line: line, count: count, open: open, selectable: true)
@@ -240,6 +241,7 @@ struct ReadingView: View {
         kept.append(passage.lines[selected])
         if pageIndex + 1 < passages.count {
             pageIndex += 1
+            Feedback.play(.page)
             elapsed = 0
             endHeld = 0
             endVisible = false
@@ -292,6 +294,7 @@ struct SpokenView: View {
                     } else {
                         Button(Copy.startSpeaking) {
                             notice = nil
+                            Feedback.micBusy = true
                             Task { await speech.start() }
                         }
                         .buttonStyle(SignalButton())
@@ -312,6 +315,7 @@ struct SpokenView: View {
         .onAppear { model.suspendReload = true }
         .onDisappear {
             model.suspendReload = false
+            Feedback.micBusy = false
             Task { _ = await speech.stop() }
         }
     }
@@ -350,6 +354,7 @@ struct SpokenView: View {
 
     private func finish(force: Bool) async {
         let outcome = await speech.stop()
+        Feedback.micBusy = false
         if !force && outcome.speechSeconds < TollConfig.spokenMinimumSeconds {
             notice = Copy.aLittleLonger
             return
