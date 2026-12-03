@@ -16,13 +16,14 @@ struct PreviewApp: App {
 private struct ScreenPreview: View {
     var name: String
     @StateObject private var model: AppModel
-    @StateObject private var subscriptions = SubscriptionStore()
+    @StateObject private var subscriptions: SubscriptionStore
 
     @MainActor
     init(name: String) {
         let model = AppModel()
         ScreenFixtures.apply(name, to: model)
         _model = StateObject(wrappedValue: model)
+        _subscriptions = StateObject(wrappedValue: SubscriptionStore())
     }
 
     var body: some View {
