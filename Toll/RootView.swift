@@ -1,6 +1,10 @@
 import SwiftUI
 import TollKit
 
+extension Notification.Name {
+    static let tollOpenPay = Notification.Name("toll.open.pay")
+}
+
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var subscriptions: SubscriptionStore

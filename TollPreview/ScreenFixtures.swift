@@ -2,6 +2,7 @@ import Foundation
 import TollKit
 
 /// Fixture state for simulator screenshots. This file is in the TollPreview target, which is not archived.
+@MainActor
 enum ScreenFixtures {
     private static let appToken = TokenRef(kind: TokenKind.application, payload: Data())
 
