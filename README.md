@@ -15,9 +15,13 @@ There is no account and no backend. Turning Screen Time off in Settings lowers t
 - When the interval ends, the shield comes back.
 - An on-device ledger: crossings, turn-backs, early exits, emergency opens, rule changes, and days Screen Time authorization was off.
 - A hard paywall. One plan, `com.keremsekerci.toll.annual`, $39.99 a year, 7 days free, StoreKit 2, with Restore. `Toll/Products.storekit` is the local StoreKit configuration. No RevenueCat, Superwall, or analytics SDK. A few step counts can stay on the phone; they are never sent.
+- Sounds and haptics for paying, turning back, turning a page and keeping a line (`Toll/Feedback.swift`, `Toll/Sounds`). The WAV files are synthesized placeholders. One switch in Rules turns sounds off.
+- One system rating request, after seven days and five turn-backs, never with a toll waiting (`ReviewMath`).
 - A diagnostic log in the App Group. Rules → Diagnostics. The shield appearance extension does not write it.
 
 Out of scope: widgets, Live Activities, and a Device Activity report extension.
+
+The interface does not match the concept kit yet. `docs/design-port.md` lists what has to change.
 
 ## Targets
 

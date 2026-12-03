@@ -1,6 +1,10 @@
 import SwiftUI
 import TollKit
 
+extension Notification.Name {
+    static let tollOpenPay = Notification.Name("toll.open.pay")
+}
+
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var subscriptions: SubscriptionStore
@@ -59,7 +63,7 @@ struct RootView: View {
     }
 }
 
-private struct ReadyView: View {
+struct ReadyView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
@@ -84,7 +88,7 @@ private struct ReadyView: View {
                     case .privacy:
                         ProseView(title: Copy.privacyTitle, text: Copy.privacyBody)
                     case .terms:
-                        ProseView(title: Copy.termsTitle, text: Copy.termsBody(price: "$39.99"))
+                        ProseView(title: Copy.termsTitle, text: Copy.termsBody(price: TollConfig.priceFallback))
                     }
                 }
         }
@@ -97,14 +101,14 @@ struct ProseView: View {
     var text: String
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(title)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(Typo.title)
                     Text(resolved)
                         .font(.body)
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.slate)
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -114,6 +118,6 @@ struct ProseView: View {
     }
 
     private var resolved: String {
-        text.replacingOccurrences(of: "$39.99", with: subscriptions.priceText)
+        text.replacingOccurrences(of: TollConfig.priceFallback, with: subscriptions.priceText)
     }
 }

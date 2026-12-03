@@ -1,10 +1,6 @@
 import SwiftUI
 import UserNotifications
 
-extension Notification.Name {
-    static let tollOpenPay = Notification.Name("toll.open.pay")
-}
-
 @main
 struct TollApp: App {
     @UIApplicationDelegateAdaptor(TollAppDelegate.self) private var delegate

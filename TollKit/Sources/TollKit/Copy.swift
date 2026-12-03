@@ -116,6 +116,13 @@ public enum Copy {
     public static let statTurnedBack = "Turned back"
     public static let statCrossings = "Crossings"
     public static let statMinutes = "Minutes"
+    public static let statMinutesBought = "Min bought"
+    public static let keptToday = "Kept today"
+    public static let receiptNextToll = "Next reading toll"
+
+    public static func dayStripLabel(paid: Int, turnedBack: Int) -> String {
+        "Today: \(paid) paid, \(turnedBack) turned back."
+    }
     public static let restore = "Restore"
     public static let terms = "Terms"
     public static let privacy = "Privacy"
@@ -181,6 +188,25 @@ public enum Copy {
         minutes == 1 ? "The gate is open for 1 minute." : "The gate is open for \(minutes) minutes."
     }
     public static let gateCloses = "It closes again on its own."
+    public static let tollPaid = "Toll paid."
+    public static let receiptOpenFor = "Open for"
+    public static let receiptPaid = "Paid"
+    public static let receiptCloses = "Closes at"
+    public static let receiptKept = "Line kept"
+    public static let receiptSaid = "You said"
+    public static let oneSentence = "one sentence"
+
+    public static func minutesShort(_ minutes: Int) -> String {
+        "\(minutes) min"
+    }
+
+    public static func pagesShort(_ pages: Int) -> String {
+        pages == 1 ? "1 page" : "\(pages) pages"
+    }
+
+    public static func ladderLabel(current: Int, maximum: Int) -> String {
+        "The next reading toll is \(pagesShort(current)). The ladder goes up to \(maximum)."
+    }
     public static let goTo = "Go to"
     public static let fromHome = "from your Home Screen."
     public static let goToIt = "Go to it from your Home Screen."
@@ -208,6 +234,8 @@ public enum Copy {
     public static let emergencySeal = "The seal is your promise, not a cage."
     public static let emergencyButton = "Open for 1 hour"
     public static let emergencyCooling = "Used recently. Available again in 7 days."
+    public static let soundsTitle = "Sounds"
+    public static let soundsBody = "A ticket punch, a page, a stamp. Silent mode mutes them. Haptics follow your iPhone settings."
     public static let countsTitle = "Anonymous counts"
     public static let countsBody = "A few step counts stay on this iPhone: trial started, which toll you picked, crossings, turn-backs. They are never sent."
     public static let diagnostics = "Diagnostics"

@@ -15,6 +15,17 @@ final class TollKitTests: XCTestCase {
         XCTAssertTrue(ReadingMath.secondHalf(lineCount: 0).isEmpty)
     }
 
+    func testReviewWaitsForAWeekAndFiveTurnBacks() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 24 * 60 * 60
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: nil, now: start, turnedBack: 9, alreadyAsked: false, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 6 * day, turnedBack: 9, alreadyAsked: false, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 4, alreadyAsked: false, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 5, alreadyAsked: true, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 5, alreadyAsked: false, hasPending: true))
+        XCTAssertTrue(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 5, alreadyAsked: false, hasPending: false))
+    }
+
     func testPageCompleteNeedsEndAndTime() {
         XCTAssertFalse(ReadingMath.pageIsComplete(endHeld: 0.9, elapsed: 30, required: 23))
         XCTAssertFalse(ReadingMath.pageIsComplete(endHeld: 1, elapsed: 22, required: 23))
@@ -22,7 +33,8 @@ final class TollKitTests: XCTestCase {
     }
 
     func testPassagesAreInRange() {
-        XCTAssertEqual(Passage.library.count, 8)
+        XCTAssertEqual(Passage.library.count, 16)
+        XCTAssertEqual(Set(Passage.library.map(\.title)).count, Passage.library.count)
         for passage in Passage.library {
             XCTAssertGreaterThanOrEqual(passage.wordCount, TollConfig.pageWordMinimum, passage.title)
             XCTAssertLessThanOrEqual(passage.wordCount, TollConfig.pageWordMaximum, passage.title)

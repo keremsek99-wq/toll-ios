@@ -7,25 +7,21 @@ struct LedgerView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(Copy.ledgerTitle)
-                        .font(.system(.largeTitle, design: .serif))
-                    Text(Copy.thisWeek)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.signal)
-                        .textCase(.uppercase)
-                        .tracking(1.1)
+                        .font(Typo.title)
+                    Kicker(text: Copy.thisWeek)
                     HStack(spacing: 8) {
-                        StatPill(value: "\(turnedBack)", label: Copy.statTurnedBack)
-                        StatPill(value: "\(crossings)", label: Copy.statCrossings)
-                        StatPill(value: "\(minutes)", label: Copy.statMinutes)
+                        StatTile(value: "\(turnedBack)", label: Copy.statTurnedBack, inked: true)
+                        StatTile(value: "\(crossings)", label: Copy.statCrossings)
+                        StatTile(value: "\(minutes)", label: Copy.statMinutes)
                     }
                     Text(Copy.today)
                         .font(.headline)
                     if today.isEmpty && earlier.isEmpty {
-                        Text(Copy.emptyLedger).foregroundStyle(Theme.muted)
+                        Text(Copy.emptyLedger).foregroundStyle(Theme.slate)
                     }
                     ForEach(today) { event in
                         eventRow(event)
@@ -45,7 +41,7 @@ struct LedgerView: View {
                         if model.snapshot.events.contains(where: { $0.kind == "accessOff" }) {
                             Text(Copy.accessUnknown)
                                 .font(.footnote)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(Theme.slate)
                         }
                         ForEach(model.snapshot.keptLines.suffix(12).reversed()) { line in
                             Text(line.text)
@@ -77,7 +73,8 @@ struct LedgerView: View {
     private var crossings: Int { weekEvents.filter { $0.kind == "paid" }.count }
     private var minutes: Int {
         weekEvents.filter { $0.kind == "paid" }.reduce(0) { partial, event in
-            partial + (Int(event.summary.split(separator: " ").first ?? "") ?? 0)
+            // Older events have no minutes field. Their summary starts with the number.
+            partial + (event.minutes ?? Int(event.summary.split(separator: " ").first ?? "") ?? 0)
         }
     }
 
@@ -96,12 +93,12 @@ struct LedgerView: View {
             if let note = event.note {
                 Text(note)
                     .font(.footnote)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.slate)
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.slip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -112,61 +109,69 @@ struct SettingsView: View {
     @State private var showPicker = false
     @State private var confirmEmergency = false
     @State private var confirmErase = false
+    @AppStorage(Feedback.soundsKey) private var soundsOn = true
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(Copy.settingsTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(Typo.title)
                     LabeledContent(Copy.screenTimeRow, value: model.authApproved ? Copy.screenTimeOn : Copy.screenTimeOff)
                     Text(Copy.screenTimeOffNote)
                         .font(.footnote)
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.slate)
                     if !model.authApproved {
                         Button(Copy.allowInSettings) { openSettings() }
-                            .buttonStyle(QuietButton())
+                            .buttonStyle(OutlineButton())
                         Button(Copy.askNow) { Task { await model.requestScreenTime() } }
-                            .buttonStyle(SignalButton())
+                            .buttonStyle(InkButton())
                     }
                     Button(Copy.changeGate) {
                         selection = TokenCoding.decodeSelection(model.snapshot.selectionData) ?? FamilyActivitySelection()
                         showPicker = true
                     }
-                    .buttonStyle(QuietButton())
+                    .buttonStyle(OutlineButton())
                     Text(Copy.loosenExplain)
                         .font(.footnote)
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.slate)
                     ForEach(model.snapshot.loosen) { request in
                         VStack(alignment: .leading, spacing: 6) {
                             TokenLabel(token: request.token, fallback: "An app")
                             Text(request.applyAt.formatted(date: .abbreviated, time: .shortened))
                                 .font(.footnote)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(Theme.slate)
                             Button(Copy.cancelRemoval) { model.cancelLoosen(request.id) }
                                 .font(.footnote)
                         }
                     }
                     Text(Copy.emergencyTitle).font(.headline)
-                    Text(Copy.emergencyBody).foregroundStyle(Theme.muted)
+                    Text(Copy.emergencyBody).foregroundStyle(Theme.slate)
                     Text(Copy.emergencySeal).font(.system(.body, design: .serif))
                     if GateService.emergencyAvailable(snapshot: model.snapshot) {
                         Button(Copy.emergencyButton) { confirmEmergency = true }
-                            .buttonStyle(SignalButton())
+                            .buttonStyle(OutlineButton())
                     } else {
-                        Text(Copy.emergencyCooling).foregroundStyle(Theme.muted)
+                        Text(Copy.emergencyCooling).foregroundStyle(Theme.slate)
                     }
                     Toggle(isOn: Binding(get: { model.snapshot.stepsEnabled }, set: { model.setStepsEnabled($0) })) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Copy.countsTitle)
-                            Text(Copy.countsBody).font(.footnote).foregroundStyle(Theme.muted)
+                            Text(Copy.countsBody).font(.footnote).foregroundStyle(Theme.slate)
+                        }
+                    }
+                    .tint(Theme.signal)
+                    Toggle(isOn: $soundsOn) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Copy.soundsTitle)
+                            Text(Copy.soundsBody).font(.footnote).foregroundStyle(Theme.slate)
                         }
                     }
                     .tint(Theme.signal)
                     NavigationLink(value: Route.diagnostics) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Copy.diagnostics)
-                            Text(Copy.diagnosticsBody).font(.footnote).foregroundStyle(Theme.muted)
+                            Text(Copy.diagnosticsBody).font(.footnote).foregroundStyle(Theme.slate)
                         }
                     }
                     Button(Copy.restore) {
@@ -175,20 +180,20 @@ struct SettingsView: View {
                             model.noteRestored(subscriptions)
                         }
                     }
-                    .buttonStyle(QuietButton())
+                    .buttonStyle(OutlineButton())
                     if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
                         Link(Copy.manageSubscription, destination: url)
                     }
                     NavigationLink(value: Route.privacy) { Text(Copy.privacy) }
                     NavigationLink(value: Route.terms) { Text(Copy.terms) }
                     if let message = subscriptions.message {
-                        Text(message).foregroundStyle(Theme.signal)
+                        Text(message).foregroundStyle(Theme.ink)
                     }
                     Button(Copy.erase, role: .destructive) { confirmErase = true }
                         .padding(.top, 12)
                     Text(Copy.eraseBody)
                         .font(.footnote)
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.slate)
                 }
                 .padding(24)
             }
@@ -234,15 +239,15 @@ struct DiagnosticsView: View {
     @State private var text = ""
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(Copy.diagnostics)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(Typo.title)
                     Text(Copy.diagnosticsBody)
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Theme.slate)
                     if text.isEmpty {
-                        Text(Copy.emptyLedger).foregroundStyle(Theme.muted)
+                        Text(Copy.emptyLedger).foregroundStyle(Theme.slate)
                     } else {
                         Text(text)
                             .font(.caption.monospaced())

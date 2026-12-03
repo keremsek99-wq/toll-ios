@@ -58,7 +58,8 @@ final class ShieldActionExtension: ShieldActionDelegate {
         content.title = Copy.notificationTitle
         content.subtitle = Copy.notificationSubtitle(name: name, pages: max(1, snapshot.pagesRequired))
         content.body = Copy.notificationTap
-        content.sound = .default
+        // knock.wav ships in the app bundle. If iOS cannot find it, it plays the default sound.
+        content.sound = UNNotificationSound(named: UNNotificationSoundName("knock.wav"))
         let request = UNNotificationRequest(identifier: "toll.handoff", content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
