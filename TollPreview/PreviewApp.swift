@@ -20,6 +20,7 @@ private struct ScreenPreview: View {
 
     @MainActor
     init(name: String) {
+        self.name = name
         let model = AppModel()
         ScreenFixtures.apply(name, to: model)
         _model = StateObject(wrappedValue: model)
