@@ -1,0 +1,114 @@
+import Foundation
+import TollKit
+
+/// Fixture state for simulator screenshots. This file is in the TollPreview target, which is not archived.
+enum ScreenFixtures {
+    private static let appToken = TokenRef(kind: TokenKind.application, payload: Data())
+
+    static func apply(_ name: String, to model: AppModel) {
+        var snapshot = TollSnapshot.empty
+        snapshot.stage = "ready"
+        snapshot.shieldsLive = true
+        snapshot.selectionData = Data([1])
+        snapshot.pagesRequired = 3
+        snapshot.stepsEnabled = true
+        let now = Date()
+        switch name {
+        case "screen-welcome":
+            snapshot.stage = "welcome"
+            snapshot.shieldsLive = false
+            snapshot.selectionData = nil
+        case "screen-honesty":
+            snapshot.stage = "honesty"
+            snapshot.shieldsLive = false
+            snapshot.selectionData = nil
+        case "screen-home-empty":
+            break
+        case "screen-home-events":
+            snapshot.events = todayEvents(now: now)
+            snapshot.keptLines = [
+                KeptLine(id: UUID(), at: now, text: "The room is the same.", passageTitle: "Morning kitchen")
+            ]
+        case "screen-toll":
+            snapshot.pending = PendingCrossing(token: appToken, displayName: "Maps", createdAt: now)
+            model.routes = [.toll]
+        case "screen-receipt":
+            snapshot.passes = [readingPass(now: now)]
+            snapshot.events = [paid(at: now, minutes: 15, pages: 3)]
+            model.lastGrantMinutes = 15
+            model.lastGrantName = "Maps"
+            model.lastGrantToken = appToken
+            model.routes = [.opened]
+        case "screen-ledger":
+            snapshot.events = ledgerEvents(now: now)
+            model.routes = [.ledger]
+        case "screen-rules":
+            model.authApproved = true
+            model.routes = [.settings]
+        default:
+            break
+        }
+        model.snapshot = snapshot
+    }
+
+    private static func todayEvents(now: Date) -> [LedgerEvent] {
+        [
+            turnedBack(at: time(on: now, hour: 9, minute: 10)),
+            paid(at: time(on: now, hour: 14, minute: 20), minutes: 15, pages: 3),
+            paid(at: time(on: now, hour: 18, minute: 5), minutes: 5, pages: 1)
+        ]
+    }
+
+    private static func ledgerEvents(now: Date) -> [LedgerEvent] {
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
+        return [turnedBack(at: time(on: yesterday, hour: 11, minute: 0))] + todayEvents(now: now)
+    }
+
+    private static func readingPass(now: Date) -> PassRecord {
+        PassRecord(
+            id: UUID(),
+            token: appToken,
+            displayName: "Maps",
+            minutes: 15,
+            toll: "reading",
+            pagesCharged: 3,
+            statedMinutes: nil,
+            intention: nil,
+            startedAt: now,
+            endsAt: now.addingTimeInterval(15 * 60),
+            activityName: "preview",
+            minutesReached: 0,
+            keptLines: ["The room is the same."]
+        )
+    }
+
+    private static func paid(at date: Date, minutes: Int, pages: Int) -> LedgerEvent {
+        LedgerEvent(
+            id: UUID(),
+            at: date,
+            kind: "paid",
+            summary: LedgerText.paid(minutes: minutes, pages: pages),
+            note: nil,
+            token: nil,
+            dedupeKey: nil,
+            minutes: minutes
+        )
+    }
+
+    private static func turnedBack(at date: Date) -> LedgerEvent {
+        LedgerEvent(
+            id: UUID(),
+            at: date,
+            kind: "turnedBack",
+            summary: LedgerText.turnedBack(),
+            note: nil,
+            token: nil,
+            dedupeKey: nil,
+            minutes: nil
+        )
+    }
+
+    private static func time(on day: Date, hour: Int, minute: Int) -> Date {
+        Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
+    }
+}

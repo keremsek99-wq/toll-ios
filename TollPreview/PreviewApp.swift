@@ -4,8 +4,41 @@ import SwiftUI
 struct PreviewApp: App {
     var body: some Scene {
         WindowGroup {
-            SnapshotPaywall(content: SnapshotCatalog.content(for: SnapshotLaunch.name))
+            if SnapshotLaunch.name.hasPrefix("screen-") {
+                ScreenPreview(name: SnapshotLaunch.name)
+            } else {
+                SnapshotPaywall(content: SnapshotCatalog.content(for: SnapshotLaunch.name))
+            }
         }
+    }
+}
+
+private struct ScreenPreview: View {
+    var name: String
+    @StateObject private var model: AppModel
+    @StateObject private var subscriptions = SubscriptionStore()
+
+    @MainActor
+    init(name: String) {
+        let model = AppModel()
+        ScreenFixtures.apply(name, to: model)
+        _model = StateObject(wrappedValue: model)
+    }
+
+    var body: some View {
+        Group {
+            switch name {
+            case "screen-welcome":
+                WelcomeView()
+            case "screen-honesty":
+                HonestyView()
+            default:
+                ReadyView()
+            }
+        }
+        .environmentObject(model)
+        .environmentObject(subscriptions)
+        .accessibilityIdentifier(name)
     }
 }
 

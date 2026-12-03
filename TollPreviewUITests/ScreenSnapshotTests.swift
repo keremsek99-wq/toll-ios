@@ -1,0 +1,30 @@
+import XCTest
+
+final class ScreenSnapshotTests: XCTestCase {
+    func testScreens() {
+        capture("screen-welcome", text: "About two minutes. No account.")
+        capture("screen-honesty", text: "One permission to start.")
+        capture("screen-home-empty", text: "The gate is up.")
+        capture("screen-home-events", text: "The room is the same.")
+        capture("screen-toll", text: "Waiting at the gate")
+        capture("screen-receipt", text: "Toll paid.")
+        capture("screen-ledger", text: "15 min · 3 pg")
+        capture("screen-rules", text: "Sounds")
+    }
+
+    private func capture(_ name: String, text: String) {
+        let app = XCUIApplication()
+        app.launchArguments = ["-snapshot", name]
+        app.launch()
+        let screen = app.descendants(matching: .any)[name]
+        XCTAssertTrue(screen.waitForExistence(timeout: 25), "\(name) did not appear.")
+        let label = app.staticTexts[text]
+        XCTAssertTrue(label.waitForExistence(timeout: 10), "\(name) did not show \(text).")
+        let shot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        app.terminate()
+    }
+}

@@ -59,7 +59,7 @@ struct RootView: View {
     }
 }
 
-private struct ReadyView: View {
+struct ReadyView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
