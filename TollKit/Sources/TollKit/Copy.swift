@@ -29,7 +29,7 @@ public enum Copy {
 
     public static let welcomeTitle = "Toll"
     public static let welcomeBody = "A toll in front of the apps you choose. To cross, you read a few pages or say why, out loud. Each crossing is written down on this iPhone."
-    public static let welcomeFoot = "About two minutes. No account."
+    public static let welcomeFoot = "About three minutes. No account."
     public static let continueTitle = "Continue"
 
     public static let honestyTitle = "One permission to start."
@@ -249,4 +249,20 @@ public enum Copy {
     public static let purchaseUnverified = "The purchase could not be verified."
     public static let restoreEmpty = "No active subscription was found for this Apple ID."
     public static let trialReminder = "The trial ends in two days. The yearly plan is charged unless you cancel in Settings."
+
+    // Onboarding questions. Answers stay on this iPhone.
+    public static let skip = "Skip"
+    public static let sourceTitle = "Where did you hear about Toll?"
+    public static let sourceBody = "One tap. The answer stays on this iPhone."
+    public static let hoursTitle = "How much of your day goes to scrolling?"
+    public static let hoursBody = "Your own guess is fine. It stays on this iPhone."
+    public static func numberKicker(hours: Int) -> String { "At \(hours) hours a day" }
+    public static func numberDays(_ days: Int) -> String { days == 1 ? "1 day" : "\(days) days" }
+    public static let numberLine = "a year, awake, on a feed."
+    public static let numberNote = "A day here is 24 hours. The count uses the low end of your answer."
+    public static func numberBarLabel(days: Int) -> String { "\(days) of 365 days" }
+    public static let numberCTA = "Try one crossing"
+    public static let skipDemo = "Skip this"
+    public static let demoKicker = "A trial crossing. Nothing opens yet."
+    public static func paywallTitlePersonal(days: Int) -> String { "\(days) days a year. Spend them on purpose." }
 }

@@ -156,4 +156,25 @@ final class TollKitTests: XCTestCase {
         parts.second = 0
         return parts.date!
     }
+
+    func testDaysPerYearUsesFullDays() {
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 1), 15)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 3), 46)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 5), 76)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 7), 106)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 0), 0)
+    }
+
+    func testScrollBandsUseLowEnd() {
+        XCTAssertEqual(ScrollBand.allCases.map(\.hoursPerDay), [1, 3, 5, 7])
+        XCTAssertEqual(OnboardingMath.yearFraction(hoursPerDay: 6), 0.25, accuracy: 0.0001)
+        XCTAssertEqual(OnboardingMath.yearFraction(hoursPerDay: 30), 1)
+    }
+
+    func testOnboardingAnswersHaveLabels() {
+        XCTAssertEqual(HeardFrom.allCases.count, 6)
+        XCTAssertFalse(HeardFrom.allCases.contains { $0.label.isEmpty })
+        XCTAssertEqual(Copy.numberDays(1), "1 day")
+        XCTAssertEqual(Copy.paywallTitlePersonal(days: 76), "76 days a year. Spend them on purpose.")
+    }
 }

@@ -72,6 +72,10 @@ struct TollSnapshot: Codable, Equatable {
     var keptLines: [KeptLine]
     var needsRepick: Bool
     var paywallDeferred: Bool
+    /// Onboarding answers. Optional so snapshots saved by earlier builds still decode.
+    var heardFrom: String? = nil
+    var scrollBand: String? = nil
+    var demoDone: Bool? = nil
 
     static let empty = TollSnapshot(
         stage: "welcome",

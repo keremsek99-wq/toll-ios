@@ -9,6 +9,14 @@ struct RootView: View {
     var body: some View {
         Group {
             switch model.snapshot.stage {
+            case "source":
+                SourceView()
+            case "hours":
+                HoursView()
+            case "number":
+                NumberView()
+            case "demo":
+                DemoCrossingView()
             case "honesty":
                 HonestyView()
             case "screenTime":

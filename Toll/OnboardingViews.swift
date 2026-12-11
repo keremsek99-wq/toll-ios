@@ -19,7 +19,7 @@ struct WelcomeView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
                 Spacer()
-                Button(Copy.continueTitle) { model.setStage("honesty") }
+                Button(Copy.continueTitle) { model.setStage("source") }
                     .buttonStyle(SignalButton())
             }
             .padding(24)

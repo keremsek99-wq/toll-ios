@@ -23,7 +23,8 @@ struct PaywallView: View {
             },
             onTerms: { showTerms = true },
             onPrivacy: { showPrivacy = true },
-            onRetry: { Task { await subscriptions.refresh() } }
+            onRetry: { Task { await subscriptions.refresh() } },
+            headline: personalHeadline
         )
         .onChange(of: subscriptions.selectedPlan) { _, plan in
             model.recordStep(plan == .annual ? "plan_selected_annual" : "plan_selected_monthly")
@@ -34,6 +35,11 @@ struct PaywallView: View {
         .sheet(isPresented: $showTerms) {
             NavigationStack { ProseView(title: Copy.termsTitle, text: Copy.termsBody(price: subscriptions.priceText)) }
         }
+    }
+
+    private var personalHeadline: String? {
+        guard let band = model.scrollBand else { return nil }
+        return Copy.paywallTitlePersonal(days: OnboardingMath.daysPerYear(hoursPerDay: band.hoursPerDay))
     }
 
     private func buy() {

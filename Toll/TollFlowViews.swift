@@ -95,8 +95,17 @@ struct ReadingView: View {
     @State private var endVisible = false
     @State private var selected: Int?
 
+    /// Demo: one page during onboarding. It grants nothing and needs no permission.
+    private let demo: Bool
+    private let onDemoDone: ((Bool) -> Void)?
+
+    init(demo: Bool = false, onDemoDone: ((Bool) -> Void)? = nil) {
+        self.demo = demo
+        self.onDemoDone = onDemoDone
+    }
+
     private var passages: [Passage] {
-        Passage.selection(count: max(1, model.chargedPages), dayKey: dayKey)
+        Passage.selection(count: demo ? 1 : max(1, model.chargedPages), dayKey: dayKey)
     }
 
     private var dayKey: String {
@@ -114,6 +123,11 @@ struct ReadingView: View {
             Theme.paper.ignoresSafeArea()
             VStack(alignment: .leading, spacing: 16) {
                 if let current {
+                    if demo {
+                        Text(Copy.demoKicker)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.ink.opacity(0.6))
+                    }
                     HStack(spacing: 6) {
                         Image(systemName: "book.closed")
                         Text(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
@@ -147,7 +161,9 @@ struct ReadingView: View {
                     }
                     .buttonStyle(SignalButton())
                     .disabled(selected == nil)
-                    Button(Copy.turnBack) { model.turnBack() }
+                    Button(demo ? Copy.skipDemo : Copy.turnBack) {
+                        if demo { onDemoDone?(false) } else { model.turnBack() }
+                    }
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.ink.opacity(0.6))
                 }
@@ -244,6 +260,8 @@ struct ReadingView: View {
             endHeld = 0
             endVisible = false
             self.selected = nil
+        } else if demo {
+            onDemoDone?(true)
         } else {
             model.completeReading(kept: kept)
         }
