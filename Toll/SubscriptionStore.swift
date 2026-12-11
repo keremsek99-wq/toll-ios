@@ -12,6 +12,7 @@ enum AccessLevel: Equatable {
 final class SubscriptionStore: ObservableObject {
     @Published var annualProduct: Product?
     @Published var monthlyProduct: Product?
+    @Published var weeklyProduct: Product?
     @Published var selectedPlan: PaywallSelection = .annual
     @Published var level: AccessLevel = .none
     @Published var expiration: Date?
@@ -22,6 +23,11 @@ final class SubscriptionStore: ObservableObject {
     @Published var isPurchasing = false
 
     var product: Product? { annualProduct }
+    /// The second card on the paywall. Weekly wins when both products exist,
+    /// so the plan test is switched from App Store Connect, not from code.
+    var shortProduct: Product? { weeklyProduct ?? monthlyProduct }
+    var shortIsWeekly: Bool { weeklyProduct != nil }
+    var shortPlanName: String { shortIsWeekly ? "weekly" : "monthly" }
     var isEntitled: Bool { level != .none }
     var priceText: String { annualProduct?.displayPrice ?? TollConfig.priceFallback }
 
@@ -40,10 +46,11 @@ final class SubscriptionStore: ObservableObject {
                 loading: true
             )
         }
-        let annualCard = annualProduct.map { Self.annualCard($0, monthly: monthlyProduct, trial: introEligible) }
-        let monthlyCard = monthlyProduct.map(Self.monthlyCard)
+        let weekly = shortIsWeekly
+        let annualCard = annualProduct.map { Self.annualCard($0, short: shortProduct, periodsPerYear: weekly ? 52 : 12, trial: introEligible) }
+        let monthlyCard = shortProduct.map { weekly ? Self.weeklyCard($0) : Self.monthlyCard($0) }
         let yearlyTrial = selectedPlan == .annual && introEligible && annualProduct != nil
-        let price = (selectedPlan == .monthly ? monthlyProduct : annualProduct)?.displayPrice ?? ""
+        let price = (selectedPlan == .monthly ? shortProduct : annualProduct)?.displayPrice ?? ""
         let dates = PaywallDates(now: now)
         let timeline: PaywallTimeline? = yearlyTrial
             ? PaywallTimeline(
@@ -55,15 +62,15 @@ final class SubscriptionStore: ObservableObject {
             : nil
         let cta: String
         let legal: String
-        if annualProduct == nil && monthlyProduct == nil {
+        if annualProduct == nil && shortProduct == nil {
             cta = Copy.startTrial
             legal = Copy.couldntLoadPrices
         } else if yearlyTrial {
             cta = Copy.startTrial
             legal = Copy.legalTrial(price: price)
         } else if selectedPlan == .monthly {
-            cta = Copy.subscribeMonth(price: price)
-            legal = Copy.legalMonth(price: price)
+            cta = weekly ? Copy.subscribeWeek(price: price) : Copy.subscribeMonth(price: price)
+            legal = weekly ? Copy.legalWeek(price: price) : Copy.legalMonth(price: price)
         } else {
             cta = Copy.subscribe(price: price)
             legal = Copy.legalYear(price: price)
@@ -76,15 +83,15 @@ final class SubscriptionStore: ObservableObject {
             timeline: timeline,
             assurance: yearlyTrial ? Copy.noPaymentToday : nil,
             cta: cta,
-            ctaEnabled: annualProduct != nil || monthlyProduct != nil,
+            ctaEnabled: annualProduct != nil || shortProduct != nil,
             legal: legal,
             loading: false
         )
     }
 
-    private static func annualCard(_ product: Product, monthly: Product?, trial: Bool) -> PaywallPlanCard {
+    private static func annualCard(_ product: Product, short: Product?, periodsPerYear: Int, trial: Bool) -> PaywallPlanCard {
         let equivalent = (product.price / Decimal(12)).formatted(product.priceFormatStyle)
-        let save = monthly.flatMap { PaywallMath.savePercent(annual: product.price, monthly: $0.price) }
+        let save = short.flatMap { PaywallMath.savePercent(annual: product.price, short: $0.price, periodsPerYear: periodsPerYear) }
         let trialLine = trial ? Copy.trialThen(price: product.displayPrice) : nil
         var access = "\(product.displayName), \(product.displayPrice) a year"
         if trial { access += ", 7 days free" }
@@ -113,15 +120,29 @@ final class SubscriptionStore: ObservableObject {
         )
     }
 
+    private static func weeklyCard(_ product: Product) -> PaywallPlanCard {
+        PaywallPlanCard(
+            name: product.displayName,
+            cadence: Copy.weeklyCadence,
+            price: product.displayPrice,
+            caption: Copy.perWeekCaption,
+            equivalent: nil,
+            footnote: Copy.billedToday,
+            savePercent: nil,
+            accessibility: "\(product.displayName), \(product.displayPrice) a week"
+        )
+    }
+
     private var listening = false
 
     func refresh() async {
         do {
-            let products = try await Product.products(for: [TollConfig.annualProductID, TollConfig.monthlyProductID])
+            let products = try await Product.products(for: TollConfig.subscriptionProductIDs)
             annualProduct = products.first { $0.id == TollConfig.annualProductID }
             monthlyProduct = products.first { $0.id == TollConfig.monthlyProductID }
-            loadFailed = annualProduct == nil && monthlyProduct == nil
-            if annualProduct == nil, monthlyProduct != nil {
+            weeklyProduct = products.first { $0.id == TollConfig.weeklyProductID }
+            loadFailed = annualProduct == nil && shortProduct == nil
+            if annualProduct == nil, shortProduct != nil {
                 selectedPlan = .monthly
             }
             if let subscription = annualProduct?.subscription {
@@ -132,6 +153,7 @@ final class SubscriptionStore: ObservableObject {
         } catch {
             annualProduct = nil
             monthlyProduct = nil
+            weeklyProduct = nil
             introEligible = false
             loadFailed = true
             DiagnosticLog.append("product load failed", subsystem: "store")
@@ -141,7 +163,7 @@ final class SubscriptionStore: ObservableObject {
         var found: Transaction?
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
-            guard transaction.productID == TollConfig.annualProductID || transaction.productID == TollConfig.monthlyProductID else { continue }
+            guard TollConfig.subscriptionProductIDs.contains(transaction.productID) else { continue }
             guard transaction.revocationDate == nil else { continue }
             if let expiration = transaction.expirationDate, expiration < Date() { continue }
             found = transaction
@@ -169,7 +191,7 @@ final class SubscriptionStore: ObservableObject {
 
     func purchase() async -> Bool {
         message = nil
-        let product = selectedPlan == .monthly ? monthlyProduct : annualProduct
+        let product = selectedPlan == .monthly ? shortProduct : annualProduct
         guard let product else {
             message = Copy.couldntLoadPrices
             return false

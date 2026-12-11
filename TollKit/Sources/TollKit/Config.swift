@@ -11,6 +11,9 @@ public enum TollConfig {
     public static let appGroupIdentifier = "group.com.keremsekerci.toll"
     public static let annualProductID = "com.keremsekerci.toll.annual"
     public static let monthlyProductID = "com.keremsekerci.toll.monthly"
+    public static let weeklyProductID = "com.keremsekerci.toll.weekly"
+    /// Every product that grants access. Products missing from the App Store are simply not shown.
+    public static let subscriptionProductIDs = [annualProductID, monthlyProductID, weeklyProductID]
     public static let priceFallback = "$39.99"
     /// No ratings or review counts until a real App Store listing exists.
     public static let socialProofEnabled = false

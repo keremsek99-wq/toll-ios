@@ -92,17 +92,23 @@ public enum Copy {
     public static let noPaymentToday = "No payment due today"
     public static let annualCadence = "1 year · renews yearly"
     public static let monthlyCadence = "1 month · renews monthly"
+    public static let weeklyCadence = "1 week · renews weekly"
     public static let perYearCaption = "a year"
     public static let perMonthCaption = "a month"
+    public static let perWeekCaption = "a week"
     public static func trialThen(price: String) -> String { "7 days free, then \(price) a year" }
     public static let billedToday = "Billed today. No free trial."
     public static func saveBadge(_ percent: Int) -> String { "SAVE \(percent)%" }
     public static func subscribeMonth(price: String) -> String { "Subscribe for \(price) a month" }
+    public static func subscribeWeek(price: String) -> String { "Subscribe for \(price) a week" }
     public static func legalTrial(price: String) -> String {
         "7 days free, then \(price) a year. Renews every year until you cancel. Cancel at least 24 hours before the trial ends to avoid the charge. Manage in Settings › your name › Subscriptions."
     }
     public static func legalMonth(price: String) -> String {
         "\(price) a month, charged today. Renews every month until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."
+    }
+    public static func legalWeek(price: String) -> String {
+        "\(price) a week, charged today. Renews every week until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."
     }
     public static func legalYear(price: String) -> String {
         "\(price) a year, charged today. Renews every year until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."

@@ -27,7 +27,7 @@ struct PaywallView: View {
             headline: personalHeadline
         )
         .onChange(of: subscriptions.selectedPlan) { _, plan in
-            model.recordStep(plan == .annual ? "plan_selected_annual" : "plan_selected_monthly")
+            model.recordStep(plan == .annual ? "plan_selected_annual" : "plan_selected_\(subscriptions.shortPlanName)")
         }
         .sheet(isPresented: $showPrivacy) {
             NavigationStack { ProseView(title: Copy.privacyTitle, text: Copy.privacyBody) }
@@ -43,7 +43,7 @@ struct PaywallView: View {
     }
 
     private func buy() {
-        let plan = subscriptions.selectedPlan == .annual ? "annual" : "monthly"
+        let plan = subscriptions.selectedPlan == .annual ? "annual" : subscriptions.shortPlanName
         let trial = subscriptions.selectedPlan == .annual && subscriptions.introEligible
         model.recordStep("cta_tapped_\(plan)_\(trial ? "trial" : "paid")")
         Task {
