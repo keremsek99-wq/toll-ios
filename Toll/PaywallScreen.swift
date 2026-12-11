@@ -151,11 +151,11 @@ struct PaywallScreen: View {
             GateMark(side: 72)
             Text(Copy.paywallKicker)
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(Theme.signal)
+                .foregroundStyle(Theme.accentText)
                 .textCase(.uppercase)
                 .tracking(1.1)
             Text(headline ?? Copy.paywallTitle)
-                .font(.system(size: 32, weight: .regular, design: .serif))
+                .font(.system(size: 32, weight: .bold, design: .rounded))
                 .fixedSize(horizontal: false, vertical: true)
             Text(Copy.paywallSubtitle)
                 .font(.system(size: 17))
@@ -177,16 +177,16 @@ struct PaywallScreen: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func valueRow(symbol: String, title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Theme.signal)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: 26, height: 26)
-                .background(Theme.ink, in: Circle())
+                .background(Theme.ground, in: Circle())
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(.system(size: 15, weight: .medium))
@@ -202,7 +202,7 @@ struct PaywallScreen: View {
     private var plans: some View {
         if content.loading {
             ProgressView()
-                .tint(Theme.paper)
+                .tint(Theme.text)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 24)
         } else if content.annual == nil && content.monthly == nil {
@@ -251,7 +251,7 @@ struct PaywallScreen: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(card.price)
-                        .font(.system(size: 24, weight: .regular, design: .serif))
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
                         .minimumScaleFactor(0.6)
                         .lineLimit(2)
                         .multilineTextAlignment(.trailing)
@@ -269,20 +269,20 @@ struct PaywallScreen: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 104, alignment: .top)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(selected ? Theme.signal : Theme.line, lineWidth: selected ? 2 : 1)
+                    .stroke(selected ? Theme.text : Theme.line, lineWidth: selected ? 2 : 1)
             )
             .overlay(alignment: .top) {
                 if let percent = card.savePercent {
                     Text(Copy.saveBadge(percent))
                         .font(.system(size: 11, weight: .semibold))
                         .textCase(.uppercase)
-                        .foregroundStyle(Theme.ink)
+                        .foregroundStyle(Theme.text)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Theme.signal, in: Capsule())
+                        .background(Theme.accent, in: Capsule())
                         .offset(y: -10)
                         .accessibilityHidden(true)
                 }
@@ -300,11 +300,11 @@ struct PaywallScreen: View {
     private func radio(_ selected: Bool) -> some View {
         ZStack {
             Circle()
-                .stroke(selected ? Theme.signal : Theme.muted, lineWidth: 1.5)
+                .stroke(selected ? Theme.text : Theme.muted, lineWidth: 1.5)
                 .frame(width: 18, height: 18)
             if selected {
                 Circle()
-                    .fill(Theme.signal)
+                    .fill(Theme.accent)
                     .frame(width: 10, height: 10)
             }
         }
@@ -329,9 +329,9 @@ struct PaywallScreen: View {
             VStack(spacing: 0) {
                 Image(systemName: filled ? "checkmark" : symbol)
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(filled ? Theme.ink : Theme.paper)
+                    .foregroundStyle(filled ? Theme.ground : Theme.text)
                     .frame(width: 28, height: 28)
-                    .background(filled ? Theme.paper : Theme.card, in: Circle())
+                    .background(filled ? Theme.text : Theme.surface, in: Circle())
                     .overlay(Circle().stroke(Theme.line, lineWidth: filled ? 0 : 1))
                 if continues {
                     Rectangle()
@@ -352,7 +352,7 @@ struct PaywallScreen: View {
 
     private var topFade: some View {
         LinearGradient(
-            colors: [Theme.ink, Theme.ink.opacity(0.88), Theme.ink.opacity(0)],
+            colors: [Theme.ground, Theme.ground.opacity(0.88), Theme.ground.opacity(0)],
             startPoint: .top,
             endPoint: .bottom
         )
@@ -366,7 +366,7 @@ struct PaywallScreen: View {
         Button(action: onClose) {
             Image(systemName: "xmark")
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Theme.paper)
+                .foregroundStyle(Theme.text)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -381,21 +381,21 @@ struct PaywallScreen: View {
             if let assurance = content.assurance {
                 Label(assurance, systemImage: "checkmark")
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Theme.paper)
+                    .foregroundStyle(Theme.text)
             }
             Button(action: onStart) {
                 Group {
                     if purchasing {
-                        ProgressView().tint(Theme.ink)
+                        ProgressView().tint(Theme.ground)
                     } else {
                         Text(content.cta)
                             .font(.body.weight(.medium))
                     }
                 }
-                .foregroundStyle(Theme.ink)
+                .foregroundStyle(Theme.ground)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Theme.signal, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Theme.text, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .opacity(content.ctaEnabled && !purchasing ? 1 : 0.45)
             }
             .buttonStyle(.plain)
@@ -421,7 +421,7 @@ struct PaywallScreen: View {
         .padding(.bottom, 2)
         .frame(maxWidth: .infinity)
         .background(.ultraThinMaterial)
-        .background(Theme.ink.opacity(0.82))
+        .background(Theme.ground.opacity(0.94))
         .animation(.easeInOut(duration: 0.2), value: content.cta)
         .animation(.easeInOut(duration: 0.2), value: content.legal)
         .animation(.easeInOut(duration: 0.2), value: content.assurance)
@@ -430,7 +430,7 @@ struct PaywallScreen: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.paper)
+            .foregroundStyle(Theme.text)
             .frame(minHeight: 44)
     }
 }

@@ -11,10 +11,10 @@ struct LedgerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(Copy.ledgerTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     Text(Copy.thisWeek)
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.signal)
+                        .foregroundStyle(Theme.accentText)
                         .textCase(.uppercase)
                         .tracking(1.1)
                     HStack(spacing: 8) {
@@ -101,7 +101,7 @@ struct LedgerView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -118,7 +118,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(Copy.settingsTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     LabeledContent(Copy.screenTimeRow, value: model.authApproved ? Copy.screenTimeOn : Copy.screenTimeOff)
                     Text(Copy.screenTimeOffNote)
                         .font(.footnote)
@@ -162,7 +162,7 @@ struct SettingsView: View {
                             Text(Copy.countsBody).font(.footnote).foregroundStyle(Theme.muted)
                         }
                     }
-                    .tint(Theme.signal)
+                    .tint(Theme.accent)
                     NavigationLink(value: Route.diagnostics) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Copy.diagnostics)
@@ -182,7 +182,7 @@ struct SettingsView: View {
                     NavigationLink(value: Route.privacy) { Text(Copy.privacy) }
                     NavigationLink(value: Route.terms) { Text(Copy.terms) }
                     if let message = subscriptions.message {
-                        Text(message).foregroundStyle(Theme.signal)
+                        Text(message).foregroundStyle(Theme.accentText)
                     }
                     Button(Copy.erase, role: .destructive) { confirmErase = true }
                         .padding(.top, 12)
@@ -238,7 +238,7 @@ struct DiagnosticsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(Copy.diagnostics)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     Text(Copy.diagnosticsBody)
                         .foregroundStyle(Theme.muted)
                     if text.isEmpty {

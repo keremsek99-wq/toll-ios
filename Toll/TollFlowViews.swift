@@ -10,7 +10,7 @@ struct TollChoiceView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if !model.snapshot.shieldsLive {
                         Text(Copy.homeGateBuilt)
-                            .font(.system(.largeTitle, design: .serif))
+                            .font(.system(.largeTitle, design: .rounded).weight(.bold))
                         Text(Copy.homeGateBuiltBody)
                             .foregroundStyle(Theme.muted)
                         Button(Copy.startTrial) { model.setStage("paywall") }
@@ -18,7 +18,7 @@ struct TollChoiceView: View {
                     }
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
-                        .foregroundStyle(Theme.signal)
+                        .foregroundStyle(Theme.accentText)
                     if let pending = model.snapshot.pending {
                         TokenLabel(token: pending.token, fallback: pending.displayName)
                             .font(.title2)
@@ -31,7 +31,7 @@ struct TollChoiceView: View {
                         Button { model.beginReading() } label: {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "book.closed")
-                                    .foregroundStyle(Theme.signal)
+                                    .foregroundStyle(Theme.accentText)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(Copy.readPages(pages: pages))
                                     Text(Copy.readDetail(words: words))
@@ -43,11 +43,11 @@ struct TollChoiceView: View {
                         }
                         .buttonStyle(.plain)
                         .padding(16)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         Button { model.beginSpoken() } label: {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "waveform")
-                                    .foregroundStyle(Theme.signal)
+                                    .foregroundStyle(Theme.accentText)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(Copy.sayWhy)
                                     Text(Copy.sayDetail)
@@ -59,7 +59,7 @@ struct TollChoiceView: View {
                         }
                         .buttonStyle(.plain)
                         .padding(16)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         Text(Copy.earlyExitRule)
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
@@ -120,23 +120,23 @@ struct ReadingView: View {
     var body: some View {
         let current = passage
         ZStack {
-            Theme.paper.ignoresSafeArea()
+            Theme.page.ignoresSafeArea()
             VStack(alignment: .leading, spacing: 16) {
                 if let current {
                     if demo {
                         Text(Copy.demoKicker)
                             .font(.footnote)
-                            .foregroundStyle(Theme.ink.opacity(0.6))
+                            .foregroundStyle(Theme.text.opacity(0.6))
                     }
                     HStack(spacing: 6) {
                         Image(systemName: "book.closed")
                         Text(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
                     }
                     .font(.caption.monospaced())
-                    .foregroundStyle(Theme.ink.opacity(0.7))
+                    .foregroundStyle(Theme.text.opacity(0.7))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Theme.ink.opacity(0.06), in: Capsule())
+                    .background(Theme.text.opacity(0.06), in: Capsule())
                     Text(current.title)
                         .font(.system(.title2, design: .serif))
                     ScrollView {
@@ -152,10 +152,10 @@ struct ReadingView: View {
                         .font(.footnote)
                     Text(linesOpen(current) ? Copy.oneLine : Copy.noClock)
                         .font(.footnote)
-                        .foregroundStyle(Theme.ink.opacity(0.6))
+                        .foregroundStyle(Theme.text.opacity(0.6))
                     Text(linesOpen(current) ? Copy.priceIsAttention : Copy.barCaption)
                         .font(.footnote)
-                        .foregroundStyle(Theme.ink.opacity(0.6))
+                        .foregroundStyle(Theme.text.opacity(0.6))
                     Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
                         keep(current)
                     }
@@ -165,11 +165,11 @@ struct ReadingView: View {
                         if demo { onDemoDone?(false) } else { model.turnBack() }
                     }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.ink.opacity(0.6))
+                        .foregroundStyle(Theme.text.opacity(0.6))
                 }
             }
             .padding(24)
-            .foregroundStyle(Theme.ink)
+            .foregroundStyle(Theme.text)
         }
         .preferredColorScheme(.light)
         .navigationBarBackButtonHidden(true)
@@ -222,7 +222,7 @@ struct ReadingView: View {
     private func lineBody(index: Int, line: String, count: Int, open: Bool, selectable: Bool) -> some View {
         let row = HStack(alignment: .top, spacing: 10) {
             RoundedRectangle(cornerRadius: 2)
-                .fill(selected == index ? Theme.signal : Color.clear)
+                .fill(selected == index ? Theme.accent : Color.clear)
                 .frame(width: 3)
             Text(line)
                 .font(.system(.title3, design: .serif))
@@ -241,8 +241,8 @@ struct ReadingView: View {
         let fraction = required > 0 ? min(1, elapsed / required) : 0
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Theme.ink.opacity(0.12))
-                Capsule().fill(Theme.ink).frame(width: geo.size.width * fraction)
+                Capsule().fill(Theme.text.opacity(0.12))
+                Capsule().fill(Theme.text).frame(width: geo.size.width * fraction)
             }
         }
         .frame(height: 4)
@@ -279,11 +279,11 @@ struct SpokenView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Image(systemName: "waveform")
                         .font(.title2)
-                        .foregroundStyle(Theme.signal)
+                        .foregroundStyle(Theme.accentText)
                         .frame(width: 64, height: 64)
-                        .background(Theme.card, in: Circle())
+                        .background(Theme.surface, in: Circle())
                     Text(Copy.spokenTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     Text(Copy.spokenLead)
                     Text(Copy.spokenEnglish)
                         .foregroundStyle(Theme.muted)
@@ -294,12 +294,12 @@ struct SpokenView: View {
                     if !speech.transcript.isEmpty {
                         Text(Copy.heardHere)
                             .font(.caption.monospaced())
-                            .foregroundStyle(Theme.signal)
+                            .foregroundStyle(Theme.accentText)
                         Text(speech.transcript)
                             .font(.body)
                     }
                     if let notice {
-                        Text(notice).foregroundStyle(Theme.signal)
+                        Text(notice).foregroundStyle(Theme.accentText)
                     }
                     phaseMessage
                     if speech.phase == .listening {
@@ -343,7 +343,7 @@ struct SpokenView: View {
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.line)
-                Capsule().fill(Theme.signal).frame(width: geo.size.width * fraction)
+                Capsule().fill(Theme.accent).frame(width: geo.size.width * fraction)
             }
         }
         .frame(height: 4)
@@ -385,7 +385,7 @@ struct AfterOpenView: View {
         InkScreen {
             VStack(alignment: .leading, spacing: 18) {
                 Text(Copy.gateOpen(minutes: model.lastGrantMinutes))
-                    .font(.system(.largeTitle, design: .serif))
+                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
                 Text(Copy.gateCloses)
                     .foregroundStyle(Theme.muted)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
