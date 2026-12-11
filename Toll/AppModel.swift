@@ -112,6 +112,33 @@ final class AppModel: ObservableObject {
         persist()
     }
 
+    var scrollBand: ScrollBand? {
+        snapshot.scrollBand.flatMap(ScrollBand.init(rawValue:))
+    }
+
+    func answerHeardFrom(_ source: HeardFrom?) {
+        snapshot.heardFrom = source?.rawValue
+        StepCounter.record("heard_\(source?.rawValue ?? "skipped")", snapshot: &snapshot)
+        setStage("hours")
+    }
+
+    func answerBand(_ band: ScrollBand) {
+        snapshot.scrollBand = band.rawValue
+        StepCounter.record("band_\(band.rawValue)", snapshot: &snapshot)
+        setStage("number")
+    }
+
+    func startDemo() {
+        StepCounter.record("demo_started", snapshot: &snapshot)
+        setStage("demo")
+    }
+
+    func finishDemo(completed: Bool) {
+        snapshot.demoDone = completed
+        StepCounter.record(completed ? "demo_completed" : "demo_skipped", snapshot: &snapshot)
+        setStage("honesty")
+    }
+
     func notNow(entitled: Bool) {
         snapshot.stage = "ready"
         snapshot.paywallDeferred = !entitled
@@ -155,8 +182,13 @@ final class AppModel: ObservableObject {
         }
         GateService.reconcile(snapshot: &snapshot, entitled: true, approved: authApproved)
         persist()
-        Task { await scheduleTrialReminder(expiration: subscriptions.expiration, isTrial: subscriptions.level == .trial) }
-        Task { await askNotificationsIfNeeded() }
+        let expiration = subscriptions.expiration
+        let isTrial = subscriptions.level == .trial
+        Task {
+            // Ask first. The reminder is only scheduled once notifications are allowed.
+            await askNotificationsIfNeeded()
+            await scheduleTrialReminder(expiration: expiration, isTrial: isTrial)
+        }
     }
 
     func turnBack() {

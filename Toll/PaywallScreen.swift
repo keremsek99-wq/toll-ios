@@ -114,6 +114,8 @@ struct PaywallScreen: View {
     var onTerms: () -> Void
     var onPrivacy: () -> Void
     var onRetry: () -> Void
+    /// Set when the person answered the scrolling question in onboarding.
+    var headline: String? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -152,7 +154,7 @@ struct PaywallScreen: View {
                 .foregroundStyle(Theme.signal)
                 .textCase(.uppercase)
                 .tracking(1.1)
-            Text(Copy.paywallTitle)
+            Text(headline ?? Copy.paywallTitle)
                 .font(.system(size: 32, weight: .regular, design: .serif))
                 .fixedSize(horizontal: false, vertical: true)
             Text(Copy.paywallSubtitle)
