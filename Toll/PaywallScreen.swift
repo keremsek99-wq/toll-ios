@@ -148,7 +148,7 @@ struct PaywallScreen: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            GateMark(side: 72)
+            ClerkView(mood: .fresh, size: 84)
             Text(Copy.paywallKicker)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.accentText)

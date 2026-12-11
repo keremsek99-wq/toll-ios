@@ -81,6 +81,7 @@ struct NumberScreen: View {
         InkScreen {
             VStack(alignment: .leading, spacing: 16) {
                 Spacer()
+                ClerkView(mood: .sigh, size: 120)
                 Text(Copy.numberKicker(hours: hours))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.accentText)

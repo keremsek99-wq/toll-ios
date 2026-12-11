@@ -10,7 +10,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(alignment: .center, spacing: 14) {
-                        GateMark(side: 64)
+                        ClerkView(mood: ClerkMood.atHome(pages: model.snapshot.pagesRequired), size: 76)
                         Text(Copy.appName)
                             .font(.system(size: 40, weight: .bold, design: .rounded))
                     }

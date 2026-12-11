@@ -16,6 +16,8 @@ struct TollChoiceView: View {
                         Button(Copy.startTrial) { model.setStage("paywall") }
                             .buttonStyle(SignalButton())
                     }
+                    ClerkView(mood: ClerkMood.atGate(pages: pages), size: 150)
+                        .frame(maxWidth: .infinity)
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.accentText)

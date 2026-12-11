@@ -9,7 +9,7 @@ struct WelcomeView: View {
         InkScreen {
             VStack(alignment: .leading, spacing: 22) {
                 Spacer()
-                GateMark(side: 132)
+                ClerkView(mood: .fresh, size: 168)
                 Text(Copy.welcomeTitle)
                     .font(.system(size: 56, weight: .bold, design: .rounded))
                 Text(Copy.welcomeBody)
