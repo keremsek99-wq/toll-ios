@@ -168,6 +168,7 @@ targets:
       - Toll/OnboardingQuestions.swift
       - Toll/Marks.swift
       - Toll/Theme.swift
+      - Toll/Clerk.xcassets
     dependencies:
       - package: TollKit
         product: TollKit

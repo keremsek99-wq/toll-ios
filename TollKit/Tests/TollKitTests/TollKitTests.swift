@@ -181,4 +181,11 @@ final class TollKitTests: XCTestCase {
         XCTAssertEqual(Copy.numberDays(1), "1 day")
         XCTAssertEqual(Copy.paywallTitlePersonal(days: 76), "76 days a year. Spend them on purpose.")
     }
+
+    func testClerkMoodFollowsTheToll() {
+        XCTAssertEqual((1...8).map { ClerkMood.atGate(pages: $0) }, [.fresh, .fresh, .bored, .bored, .sigh, .sigh, .frazzled, .gone])
+        XCTAssertEqual(ClerkMood.atHome(pages: 1), .dozing)
+        XCTAssertEqual(ClerkMood.atHome(pages: 5), .sigh)
+        XCTAssertEqual(ClerkMood.fresh.assetName, "clerk-fresh")
+    }
 }

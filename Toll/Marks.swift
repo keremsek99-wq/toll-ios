@@ -15,6 +15,20 @@ enum SnapshotLaunch {
     }
 }
 
+/// The toll clerk. Artwork lives in `Clerk.xcassets`, one image per mood, so new art replaces it in one place.
+struct ClerkView: View {
+    var mood: ClerkMood
+    var size: CGFloat = 140
+
+    var body: some View {
+        Image(mood.assetName)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size)
+            .accessibilityHidden(true)
+    }
+}
+
 struct GateMark: View {
     var side: CGFloat = 168
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
