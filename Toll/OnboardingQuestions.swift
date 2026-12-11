@@ -1,6 +1,9 @@
 import SwiftUI
 import TollKit
 
+// Screens here take plain values and closures, with no app model,
+// so the preview target can render them for snapshots.
+
 /// One-tap answer row. Tapping moves on, so there is no separate Continue.
 private struct AnswerButton: View {
     var title: String
@@ -15,8 +18,8 @@ private struct AnswerButton: View {
     }
 }
 
-struct SourceView: View {
-    @EnvironmentObject private var model: AppModel
+struct SourceScreen: View {
+    var onPick: (HeardFrom?) -> Void
 
     var body: some View {
         InkScreen {
@@ -28,21 +31,23 @@ struct SourceView: View {
                         .foregroundStyle(Theme.muted)
                         .padding(.bottom, 8)
                     ForEach(HeardFrom.allCases, id: \.rawValue) { source in
-                        AnswerButton(title: source.label) { model.answerHeardFrom(source) }
+                        AnswerButton(title: source.label) { onPick(source) }
                     }
-                    Button(Copy.skip) { model.answerHeardFrom(nil) }
+                    Button(Copy.skip) { onPick(nil) }
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .padding(24)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("onboarding-source")
         }
     }
 }
 
-struct HoursView: View {
-    @EnvironmentObject private var model: AppModel
+struct HoursScreen: View {
+    var onPick: (ScrollBand) -> Void
 
     var body: some View {
         InkScreen {
@@ -54,19 +59,22 @@ struct HoursView: View {
                         .foregroundStyle(Theme.muted)
                         .padding(.bottom, 8)
                     ForEach(ScrollBand.allCases, id: \.rawValue) { band in
-                        AnswerButton(title: band.label) { model.answerBand(band) }
+                        AnswerButton(title: band.label) { onPick(band) }
                     }
                 }
                 .padding(24)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("onboarding-hours")
         }
     }
 }
 
-struct NumberView: View {
-    @EnvironmentObject private var model: AppModel
+struct NumberScreen: View {
+    var hours: Int
+    var onTry: () -> Void
+    var onSkip: () -> Void
 
-    private var hours: Int { model.scrollBand?.hoursPerDay ?? 0 }
     private var days: Int { OnboardingMath.daysPerYear(hoursPerDay: hours) }
 
     var body: some View {
@@ -89,12 +97,14 @@ struct NumberView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
                 Spacer()
-                Button(Copy.numberCTA) { model.startDemo() }
+                Button(Copy.numberCTA, action: onTry)
                     .buttonStyle(SignalButton())
-                Button(Copy.skipDemo) { model.finishDemo(completed: false) }
+                Button(Copy.skipDemo, action: onSkip)
                     .buttonStyle(QuietButton())
             }
             .padding(24)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("onboarding-number")
         }
     }
 
@@ -108,16 +118,5 @@ struct NumberView: View {
         }
         .frame(height: 10)
         .accessibilityLabel(Copy.numberBarLabel(days: days))
-    }
-}
-
-/// One page of the reading toll before any permission or purchase. Opens nothing.
-struct DemoCrossingView: View {
-    @EnvironmentObject private var model: AppModel
-
-    var body: some View {
-        ReadingView(demo: true) { completed in
-            model.finishDemo(completed: completed)
-        }
     }
 }

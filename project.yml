@@ -165,6 +165,7 @@ targets:
     sources:
       - TollPreview
       - Toll/PaywallScreen.swift
+      - Toll/OnboardingQuestions.swift
       - Toll/Marks.swift
       - Toll/Theme.swift
     dependencies:

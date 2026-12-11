@@ -8,6 +8,17 @@ final class PaywallSnapshotTests: XCTestCase {
         capture("paywall-try-monthly")
     }
 
+    func testOnboardingSnapshots() {
+        for name in ["onboarding-source", "onboarding-hours", "onboarding-number"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-snapshot", name]
+            app.launch()
+            let screen = app.descendants(matching: .any)[name]
+            XCTAssertTrue(screen.waitForExistence(timeout: 25), "\(name) did not appear.")
+            attach(name)
+        }
+    }
+
     private func capture(_ name: String) {
         let app = XCUIApplication()
         app.launchArguments = ["-snapshot", name]
