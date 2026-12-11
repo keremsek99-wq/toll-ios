@@ -51,13 +51,13 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func configuration(title: String, subtitle: String, primary: String, secondary: String?) -> ShieldConfiguration {
         ShieldConfiguration(
             backgroundBlurStyle: nil,
-            backgroundColor: TicketImage.ink,
+            backgroundColor: TicketImage.ground,
             icon: TicketImage.make(),
-            title: ShieldConfiguration.Label(text: title, color: TicketImage.paper),
+            title: ShieldConfiguration.Label(text: title, color: TicketImage.text),
             subtitle: ShieldConfiguration.Label(text: subtitle, color: TicketImage.muted),
-            primaryButtonLabel: ShieldConfiguration.Label(text: primary, color: TicketImage.ink),
-            primaryButtonBackgroundColor: TicketImage.signal,
-            secondaryButtonLabel: secondary.map { ShieldConfiguration.Label(text: $0, color: TicketImage.paper) }
+            primaryButtonLabel: ShieldConfiguration.Label(text: primary, color: TicketImage.ground),
+            primaryButtonBackgroundColor: TicketImage.text,
+            secondaryButtonLabel: secondary.map { ShieldConfiguration.Label(text: $0, color: TicketImage.text) }
         )
     }
 }

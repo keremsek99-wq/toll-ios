@@ -11,7 +11,7 @@ struct WelcomeView: View {
                 Spacer()
                 GateMark(side: 132)
                 Text(Copy.welcomeTitle)
-                    .font(.system(size: 56, weight: .regular, design: .serif))
+                    .font(.system(size: 56, weight: .bold, design: .rounded))
                 Text(Copy.welcomeBody)
                     .font(.title3)
                     .foregroundStyle(Theme.muted)
@@ -35,7 +35,7 @@ struct HonestyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(Copy.honestyTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     Text(Copy.honestyLead)
                         .foregroundStyle(Theme.muted)
                     Surface {
@@ -67,14 +67,14 @@ struct ScreenTimeStep: View {
             VStack(alignment: .leading, spacing: 20) {
                 GateMark(side: 112)
                 Text(Copy.screenTimeTitle)
-                    .font(.system(.largeTitle, design: .serif))
+                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
                 Text(Copy.screenTimeBody)
                     .foregroundStyle(Theme.muted)
                 Text(Copy.askNext)
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
                 if let banner = model.banner {
-                    Text(banner).foregroundStyle(Theme.signal)
+                    Text(banner).foregroundStyle(Theme.accentText)
                 }
                 Spacer()
                 Button(Copy.askNow) {
@@ -98,9 +98,9 @@ struct PickView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(systemName: "square.grid.2x2")
-                        .foregroundStyle(Theme.signal)
+                        .foregroundStyle(Theme.accentText)
                     Text(Copy.pickTitle)
-                        .font(.system(.title3, design: .serif))
+                        .font(.system(.title3, design: .rounded).weight(.semibold))
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -113,7 +113,7 @@ struct PickView: View {
                 if let banner = model.banner {
                     Text(banner)
                         .font(.footnote)
-                        .foregroundStyle(Theme.signal)
+                        .foregroundStyle(Theme.accentText)
                         .padding(.horizontal, 24)
                 }
                 Button(Copy.useThisGate) { model.saveSelection(selection) }

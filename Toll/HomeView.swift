@@ -12,7 +12,7 @@ struct HomeView: View {
                     HStack(alignment: .center, spacing: 14) {
                         GateMark(side: 64)
                         Text(Copy.appName)
-                            .font(.system(size: 40, weight: .regular, design: .serif))
+                            .font(.system(size: 40, weight: .bold, design: .rounded))
                     }
                     status
                     if let pending = model.snapshot.pending {
@@ -20,7 +20,7 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text(Copy.waitingKicker)
                                     .font(.caption.weight(.medium))
-                                    .foregroundStyle(Theme.signal)
+                                    .foregroundStyle(Theme.accentText)
                                     .textCase(.uppercase)
                                     .tracking(1)
                                 TokenLabel(token: pending.token, fallback: pending.displayName)
@@ -53,7 +53,7 @@ struct HomeView: View {
                         }
                     }
                     if let banner = model.banner {
-                        Text(banner).foregroundStyle(Theme.signal)
+                        Text(banner).foregroundStyle(Theme.accentText)
                     }
                     VStack(spacing: 10) {
                         NavigationLink(value: Route.ledger) {
@@ -73,7 +73,7 @@ struct HomeView: View {
     private func homeLink(_ title: String, systemImage: String) -> some View {
         HStack {
             Image(systemName: systemImage)
-                .foregroundStyle(Theme.signal)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: 24)
             Text(title)
             Spacer()
@@ -82,7 +82,7 @@ struct HomeView: View {
                 .foregroundStyle(Theme.muted)
         }
         .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     @ViewBuilder

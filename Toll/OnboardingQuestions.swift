@@ -26,7 +26,7 @@ struct SourceScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(Copy.sourceTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     Text(Copy.sourceBody)
                         .foregroundStyle(Theme.muted)
                         .padding(.bottom, 8)
@@ -54,7 +54,7 @@ struct HoursScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(Copy.hoursTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     Text(Copy.hoursBody)
                         .foregroundStyle(Theme.muted)
                         .padding(.bottom, 8)
@@ -83,11 +83,11 @@ struct NumberScreen: View {
                 Spacer()
                 Text(Copy.numberKicker(hours: hours))
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Theme.signal)
+                    .foregroundStyle(Theme.accentText)
                     .textCase(.uppercase)
                     .tracking(1.1)
                 Text(Copy.numberDays(days))
-                    .font(.system(size: 72, weight: .regular, design: .serif))
+                    .font(.system(size: 72, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 Text(Copy.numberLine)
@@ -113,7 +113,7 @@ struct NumberScreen: View {
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.line)
-                Capsule().fill(Theme.signal).frame(width: geo.size.width * fraction)
+                Capsule().fill(Theme.accent).frame(width: geo.size.width * fraction)
             }
         }
         .frame(height: 10)

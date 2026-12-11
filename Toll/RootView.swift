@@ -109,7 +109,7 @@ struct ProseView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(title)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     Text(resolved)
                         .font(.body)
                         .foregroundStyle(Theme.muted)

@@ -1,22 +1,32 @@
 import SwiftUI
 
 enum Theme {
-    static let ink = Color(red: 16.0 / 255.0, green: 17.0 / 255.0, blue: 14.0 / 255.0)
-    static let paper = Color(red: 243.0 / 255.0, green: 240.0 / 255.0, blue: 231.0 / 255.0)
-    static let signal = Color(red: 1, green: 90.0 / 255.0, blue: 31.0 / 255.0)
-    static let muted = Color(red: 168.0 / 255.0, green: 163.0 / 255.0, blue: 150.0 / 255.0)
-    static let line = Color(red: 42.0 / 255.0, green: 44.0 / 255.0, blue: 38.0 / 255.0)
-    static let card = Color(red: 26.0 / 255.0, green: 28.0 / 255.0, blue: 22.0 / 255.0)
+    /// Screen background. "Noon": sun yellow.
+    static let ground = Color(red: 1, green: 216.0 / 255.0, blue: 77.0 / 255.0)
+    /// Text, icons, and the primary button.
+    static let text = Color(red: 27.0 / 255.0, green: 21.0 / 255.0, blue: 48.0 / 255.0)
+    /// Secondary text. 5:1 on the ground, more on a surface.
+    static let muted = Color(red: 91.0 / 255.0, green: 84.0 / 255.0, blue: 112.0 / 255.0)
+    /// Cards.
+    static let surface = Color.white
+    /// Hairlines and bar tracks.
+    static let line = Color(red: 27.0 / 255.0, green: 21.0 / 255.0, blue: 48.0 / 255.0).opacity(0.22)
+    /// Fills only: bars, badges, marks. Too light for text on the ground.
+    static let accent = Color(red: 1, green: 75.0 / 255.0, blue: 58.0 / 255.0)
+    /// Accent-coloured text and icons. Dark enough to read on the ground.
+    static let accentText = Color(red: 166.0 / 255.0, green: 27.0 / 255.0, blue: 18.0 / 255.0)
+    /// The reading page.
+    static let page = Color(red: 1, green: 247.0 / 255.0, blue: 234.0 / 255.0)
 }
 
 struct SignalButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
-            .foregroundStyle(Theme.ink)
+            .font(.system(.body, design: .rounded).weight(.semibold))
+            .foregroundStyle(Theme.ground)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(Theme.signal, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.text, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }
@@ -24,11 +34,13 @@ struct SignalButton: ButtonStyle {
 struct QuietButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body)
-            .foregroundStyle(Theme.paper)
+            .font(.system(.body, design: .rounded).weight(.medium))
+            .foregroundStyle(Theme.text)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.line, lineWidth: 1))
+            .padding(.horizontal, 16)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.text, lineWidth: 2))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -38,12 +50,12 @@ struct InkScreen<Content: View>: View {
 
     var body: some View {
         ZStack {
-            Theme.ink.ignoresSafeArea()
+            Theme.ground.ignoresSafeArea()
             content()
         }
-        .foregroundStyle(Theme.paper)
-        .tint(Theme.signal)
-        .preferredColorScheme(.dark)
+        .foregroundStyle(Theme.text)
+        .tint(Theme.text)
+        .preferredColorScheme(.light)
     }
 }
 
