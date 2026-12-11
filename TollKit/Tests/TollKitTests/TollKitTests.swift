@@ -108,6 +108,10 @@ final class TollKitTests: XCTestCase {
         XCTAssertEqual(PaywallMath.savePercent(annual: Decimal(string: "1999.99")!, monthly: Decimal(string: "399.99")!), 58)
         XCTAssertNil(PaywallMath.savePercent(annual: Decimal(string: "30")!, monthly: Decimal(string: "2.99")!))
         XCTAssertNil(PaywallMath.savePercent(annual: 10, monthly: 0))
+        XCTAssertEqual(PaywallMath.savePercent(annual: Decimal(string: "39.99")!, short: Decimal(string: "4.99")!, periodsPerYear: 52), 84)
+        XCTAssertNil(PaywallMath.savePercent(annual: 230, short: Decimal(string: "4.99")!, periodsPerYear: 52))
+        XCTAssertNil(PaywallMath.savePercent(annual: 10, short: 1, periodsPerYear: 0))
+        XCTAssertEqual(TollConfig.subscriptionProductIDs.count, 3)
     }
 
     func testShieldCopy() {
