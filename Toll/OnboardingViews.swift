@@ -124,3 +124,44 @@ struct PickView: View {
         }
     }
 }
+
+// MARK: - Onboarding v2 stages, bound to the app model
+
+struct SourceView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        SourceScreen { model.answerHeardFrom($0) }
+    }
+}
+
+struct HoursView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        HoursScreen { model.answerBand($0) }
+    }
+}
+
+struct NumberView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        NumberScreen(
+            hours: model.scrollBand?.hoursPerDay ?? 0,
+            onTry: { model.startDemo() },
+            onSkip: { model.finishDemo(completed: false) }
+        )
+    }
+}
+
+/// One page of the reading toll before any permission or purchase. Opens nothing.
+struct DemoCrossingView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        ReadingView(demo: true) { completed in
+            model.finishDemo(completed: completed)
+        }
+    }
+}

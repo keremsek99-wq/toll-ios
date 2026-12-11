@@ -1,10 +1,30 @@
 import SwiftUI
+import TollKit
 
 @main
 struct PreviewApp: App {
     var body: some Scene {
         WindowGroup {
-            SnapshotPaywall(content: SnapshotCatalog.content(for: SnapshotLaunch.name))
+            if SnapshotLaunch.name.hasPrefix("onboarding-") {
+                SnapshotOnboarding(name: SnapshotLaunch.name)
+            } else {
+                SnapshotPaywall(content: SnapshotCatalog.content(for: SnapshotLaunch.name))
+            }
+        }
+    }
+}
+
+private struct SnapshotOnboarding: View {
+    var name: String
+
+    var body: some View {
+        switch name {
+        case "onboarding-source":
+            SourceScreen(onPick: { _ in })
+        case "onboarding-hours":
+            HoursScreen(onPick: { _ in })
+        default:
+            NumberScreen(hours: 5, onTry: {}, onSkip: {})
         }
     }
 }
