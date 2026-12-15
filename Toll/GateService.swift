@@ -162,6 +162,7 @@ enum GateService {
         LedgerBook.append(
             kind: "paid",
             summary: summary,
+            minutes: minutes,
             note: note,
             token: token,
             dedupeKey: "paid:\(id.uuidString)",

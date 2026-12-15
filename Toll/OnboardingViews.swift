@@ -6,12 +6,12 @@ struct WelcomeView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             VStack(alignment: .leading, spacing: 22) {
                 Spacer()
-                ClerkView(mood: .fresh, size: 168)
+                ClerkView(mood: .fresh, size: 190)
                 Text(Copy.welcomeTitle)
-                    .font(.system(size: 56, weight: .bold, design: .rounded))
+                    .font(Fonts.display(60))
                 Text(Copy.welcomeBody)
                     .font(.title3)
                     .foregroundStyle(Theme.muted)
@@ -20,7 +20,7 @@ struct WelcomeView: View {
                     .foregroundStyle(Theme.muted)
                 Spacer()
                 Button(Copy.continueTitle) { model.setStage("source") }
-                    .buttonStyle(SignalButton())
+                    .buttonStyle(InkButton())
             }
             .padding(24)
         }
@@ -31,26 +31,26 @@ struct HonestyView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(Copy.honestyTitle)
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .font(Typo.title)
                     Text(Copy.honestyLead)
                         .foregroundStyle(Theme.muted)
-                    Surface {
+                    SlipSurface {
                         VStack(alignment: .leading, spacing: 16) {
-                            IconRow(symbol: "hourglass", title: Copy.screenTimeTitle, detail: Copy.screenTimeBody)
-                            IconRow(symbol: "bell", title: Copy.notificationsTitle, detail: Copy.notificationsBody)
-                            IconRow(symbol: "mic", title: Copy.microphoneTitle, detail: Copy.microphoneBody)
-                            IconRow(symbol: "lock", title: Copy.staysTitle, detail: Copy.staysBody)
+                            PaperIconRow(symbol: "hourglass", title: Copy.screenTimeTitle, detail: Copy.screenTimeBody)
+                            PaperIconRow(symbol: "bell", title: Copy.notificationsTitle, detail: Copy.notificationsBody)
+                            PaperIconRow(symbol: "mic", title: Copy.microphoneTitle, detail: Copy.microphoneBody)
+                            PaperIconRow(symbol: "lock", title: Copy.staysTitle, detail: Copy.staysBody)
                         }
                     }
                     Text(Copy.screenTimeOffNote)
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                     Button(Copy.askNow) { model.setStage("screenTime") }
-                        .buttonStyle(SignalButton())
+                        .buttonStyle(InkButton())
                         .padding(.top, 8)
                 }
                 .padding(24)
@@ -63,26 +63,26 @@ struct ScreenTimeStep: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             VStack(alignment: .leading, spacing: 20) {
                 GateMark(side: 112)
                 Text(Copy.screenTimeTitle)
-                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                    .font(Typo.title)
                 Text(Copy.screenTimeBody)
                     .foregroundStyle(Theme.muted)
                 Text(Copy.askNext)
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
                 if let banner = model.banner {
-                    Text(banner).foregroundStyle(Theme.accentText)
+                    Text(banner).foregroundStyle(Theme.text)
                 }
                 Spacer()
                 Button(Copy.askNow) {
                     Task { await model.requestScreenTime() }
                 }
-                .buttonStyle(SignalButton())
+                .buttonStyle(InkButton())
                 Button(Copy.notNow) { model.skipToHome() }
-                    .buttonStyle(QuietButton())
+                    .buttonStyle(OutlineButton())
             }
             .padding(24)
         }
@@ -94,13 +94,13 @@ struct PickView: View {
     @State private var selection = FamilyActivitySelection()
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(systemName: "square.grid.2x2")
-                        .foregroundStyle(Theme.accentText)
+                        .foregroundStyle(Theme.text)
                     Text(Copy.pickTitle)
-                        .font(.system(.title3, design: .rounded).weight(.semibold))
+                        .font(.title3.weight(.semibold))
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -113,11 +113,11 @@ struct PickView: View {
                 if let banner = model.banner {
                     Text(banner)
                         .font(.footnote)
-                        .foregroundStyle(Theme.accentText)
+                        .foregroundStyle(Theme.text)
                         .padding(.horizontal, 24)
                 }
                 Button(Copy.useThisGate) { model.saveSelection(selection) }
-                    .buttonStyle(SignalButton())
+                    .buttonStyle(InkButton())
                     .padding(.horizontal, 24)
                     .padding(.bottom, 12)
             }

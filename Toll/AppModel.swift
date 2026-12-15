@@ -179,6 +179,7 @@ final class AppModel: ObservableObject {
         }
         if authApproved && snapshot.selectionData != nil {
             GateService.raise(snapshot: &snapshot)
+            Feedback.play(.stamp)
         }
         GateService.reconcile(snapshot: &snapshot, entitled: true, approved: authApproved)
         persist()
@@ -194,6 +195,7 @@ final class AppModel: ObservableObject {
     func turnBack() {
         GateService.turnBack(snapshot: &snapshot)
         persist()
+        Feedback.play(.turnedBack)
         routes.removeAll()
     }
 
@@ -232,6 +234,7 @@ final class AppModel: ObservableObject {
             routes.removeAll()
             routes.append(.opened)
             persist()
+            Feedback.play(.punch)
             Task { await askNotificationsIfNeeded() }
         } catch {
             banner = error.localizedDescription
@@ -265,6 +268,7 @@ final class AppModel: ObservableObject {
             routes.removeAll()
             routes.append(.opened)
             persist()
+            Feedback.play(.punch)
             Task { await askNotificationsIfNeeded() }
             return nil
         } catch {
@@ -277,6 +281,7 @@ final class AppModel: ObservableObject {
     func startEmergency() {
         do {
             try GateService.startEmergency(snapshot: &snapshot)
+            Feedback.play(.stamp)
             banner = nil
             persist()
         } catch {

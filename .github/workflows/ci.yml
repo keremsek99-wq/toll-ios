@@ -100,6 +100,7 @@ jobs:
             -scheme TollPreview \
             -destination "${DEST}" \
             -only-testing:TollPreviewUITests/PaywallSnapshotTests \
+            -only-testing:TollPreviewUITests/ScreenSnapshotTests \
             -resultBundlePath "${RUNNER_TEMP}/Toll.xcresult" \
             -derivedDataPath "${RUNNER_TEMP}/SnapshotDerived" \
             CODE_SIGN_STYLE=Automatic \
@@ -110,12 +111,14 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER=""
           status=$?
           set -e
-          mkdir -p artifacts/paywall
+          mkdir -p artifacts/exported artifacts/paywall artifacts/screens
           xcrun xcresulttool export attachments \
             --path "${RUNNER_TEMP}/Toll.xcresult" \
-            --output-path artifacts/paywall
-          find artifacts/paywall -type f -print
+            --output-path artifacts/exported
+          python3 scripts/split-snapshot-artifacts.py artifacts/exported artifacts/paywall artifacts/screens
+          find artifacts/paywall artifacts/screens -type f -print
           find artifacts/paywall -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) | grep -q .
+          find artifacts/screens -type f -name 'screen-*.png' | grep -q .
           exit "${status}"
 
       - name: Upload paywall snapshots
@@ -124,4 +127,12 @@ jobs:
         with:
           name: paywall-snapshots
           path: artifacts/paywall
+          if-no-files-found: error
+
+      - name: Upload screen snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-snapshots
+          path: artifacts/screens
           if-no-files-found: error

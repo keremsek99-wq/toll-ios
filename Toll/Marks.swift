@@ -103,7 +103,7 @@ struct Surface<Content: View>: View {
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Theme.line, lineWidth: 1)
+                    .strokeBorder(Theme.text, lineWidth: 3)
             )
     }
 }
@@ -182,7 +182,7 @@ struct PriceCard: View {
                 .textCase(.uppercase)
                 .tracking(1.2)
             Text(yearly)
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .font(Fonts.display(34))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             Text(Copy.perMonth(monthly))

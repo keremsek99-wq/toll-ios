@@ -164,11 +164,13 @@ targets:
     platform: iOS
     sources:
       - TollPreview
-      - Toll/PaywallScreen.swift
-      - Toll/OnboardingQuestions.swift
-      - Toll/Marks.swift
-      - Toll/Theme.swift
-      - Toll/Clerk.xcassets
+      - path: Toll
+        excludes:
+          - TollApp.swift
+          - Info.plist
+          - Toll.entitlements
+          - Products.storekit
+      - path: Shared
     dependencies:
       - package: TollKit
         product: TollKit

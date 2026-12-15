@@ -7,20 +7,16 @@ struct LedgerView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(Copy.ledgerTitle)
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    Text(Copy.thisWeek)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.accentText)
-                        .textCase(.uppercase)
-                        .tracking(1.1)
+                        .font(Typo.title)
+                    Kicker(text: Copy.thisWeek)
                     HStack(spacing: 8) {
-                        StatPill(value: "\(turnedBack)", label: Copy.statTurnedBack)
-                        StatPill(value: "\(crossings)", label: Copy.statCrossings)
-                        StatPill(value: "\(minutes)", label: Copy.statMinutes)
+                        StatTile(value: "\(turnedBack)", label: Copy.statTurnedBack, inked: true)
+                        StatTile(value: "\(crossings)", label: Copy.statCrossings)
+                        StatTile(value: "\(minutes)", label: Copy.statMinutes)
                     }
                     Text(Copy.today)
                         .font(.headline)
@@ -77,7 +73,8 @@ struct LedgerView: View {
     private var crossings: Int { weekEvents.filter { $0.kind == "paid" }.count }
     private var minutes: Int {
         weekEvents.filter { $0.kind == "paid" }.reduce(0) { partial, event in
-            partial + (Int(event.summary.split(separator: " ").first ?? "") ?? 0)
+            // Older events have no minutes field. Their summary starts with the number.
+            partial + (event.minutes ?? Int(event.summary.split(separator: " ").first ?? "") ?? 0)
         }
     }
 
@@ -112,28 +109,29 @@ struct SettingsView: View {
     @State private var showPicker = false
     @State private var confirmEmergency = false
     @State private var confirmErase = false
+    @AppStorage(Feedback.soundsKey) private var soundsOn = true
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(Copy.settingsTitle)
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .font(Typo.title)
                     LabeledContent(Copy.screenTimeRow, value: model.authApproved ? Copy.screenTimeOn : Copy.screenTimeOff)
                     Text(Copy.screenTimeOffNote)
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                     if !model.authApproved {
                         Button(Copy.allowInSettings) { openSettings() }
-                            .buttonStyle(QuietButton())
+                            .buttonStyle(OutlineButton())
                         Button(Copy.askNow) { Task { await model.requestScreenTime() } }
-                            .buttonStyle(SignalButton())
+                            .buttonStyle(InkButton())
                     }
                     Button(Copy.changeGate) {
                         selection = TokenCoding.decodeSelection(model.snapshot.selectionData) ?? FamilyActivitySelection()
                         showPicker = true
                     }
-                    .buttonStyle(QuietButton())
+                    .buttonStyle(OutlineButton())
                     Text(Copy.loosenExplain)
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
@@ -152,7 +150,7 @@ struct SettingsView: View {
                     Text(Copy.emergencySeal).font(.system(.body, design: .serif))
                     if GateService.emergencyAvailable(snapshot: model.snapshot) {
                         Button(Copy.emergencyButton) { confirmEmergency = true }
-                            .buttonStyle(SignalButton())
+                            .buttonStyle(OutlineButton())
                     } else {
                         Text(Copy.emergencyCooling).foregroundStyle(Theme.muted)
                     }
@@ -160,6 +158,13 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Copy.countsTitle)
                             Text(Copy.countsBody).font(.footnote).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .tint(Theme.accent)
+                    Toggle(isOn: $soundsOn) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Copy.soundsTitle)
+                            Text(Copy.soundsBody).font(.footnote).foregroundStyle(Theme.muted)
                         }
                     }
                     .tint(Theme.accent)
@@ -175,14 +180,14 @@ struct SettingsView: View {
                             model.noteRestored(subscriptions)
                         }
                     }
-                    .buttonStyle(QuietButton())
+                    .buttonStyle(OutlineButton())
                     if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
                         Link(Copy.manageSubscription, destination: url)
                     }
                     NavigationLink(value: Route.privacy) { Text(Copy.privacy) }
                     NavigationLink(value: Route.terms) { Text(Copy.terms) }
                     if let message = subscriptions.message {
-                        Text(message).foregroundStyle(Theme.accentText)
+                        Text(message).foregroundStyle(Theme.text)
                     }
                     Button(Copy.erase, role: .destructive) { confirmErase = true }
                         .padding(.top, 12)
@@ -234,11 +239,11 @@ struct DiagnosticsView: View {
     @State private var text = ""
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(Copy.diagnostics)
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .font(Typo.title)
                     Text(Copy.diagnosticsBody)
                         .foregroundStyle(Theme.muted)
                     if text.isEmpty {

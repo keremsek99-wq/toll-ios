@@ -155,7 +155,7 @@ struct PaywallScreen: View {
                 .textCase(.uppercase)
                 .tracking(1.1)
             Text(headline ?? Copy.paywallTitle)
-                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .font(Fonts.display(32))
                 .fixedSize(horizontal: false, vertical: true)
             Text(Copy.paywallSubtitle)
                 .font(.system(size: 17))
@@ -251,7 +251,7 @@ struct PaywallScreen: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(card.price)
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .font(Fonts.display(24))
                         .minimumScaleFactor(0.6)
                         .lineLimit(2)
                         .multilineTextAlignment(.trailing)

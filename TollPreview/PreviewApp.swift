@@ -3,9 +3,13 @@ import TollKit
 
 @main
 struct PreviewApp: App {
+    init() { Fonts.register() }
+
     var body: some Scene {
         WindowGroup {
-            if SnapshotLaunch.name.hasPrefix("onboarding-") {
+            if SnapshotLaunch.name.hasPrefix("screen-") {
+                ScreenPreview(name: SnapshotLaunch.name)
+            } else if SnapshotLaunch.name.hasPrefix("onboarding-") {
                 SnapshotOnboarding(name: SnapshotLaunch.name)
             } else {
                 SnapshotPaywall(content: SnapshotCatalog.content(for: SnapshotLaunch.name))
@@ -26,6 +30,37 @@ private struct SnapshotOnboarding: View {
         default:
             NumberScreen(hours: 5, onTry: {}, onSkip: {})
         }
+    }
+}
+
+private struct ScreenPreview: View {
+    var name: String
+    @StateObject private var model: AppModel
+    @StateObject private var subscriptions: SubscriptionStore
+
+    @MainActor
+    init(name: String) {
+        self.name = name
+        let model = AppModel()
+        ScreenFixtures.apply(name, to: model)
+        _model = StateObject(wrappedValue: model)
+        _subscriptions = StateObject(wrappedValue: SubscriptionStore())
+    }
+
+    var body: some View {
+        Group {
+            switch name {
+            case "screen-welcome":
+                WelcomeView()
+            case "screen-honesty":
+                HonestyView()
+            default:
+                ReadyView()
+            }
+        }
+        .environmentObject(model)
+        .environmentObject(subscriptions)
+        .accessibilityIdentifier(name)
     }
 }
 

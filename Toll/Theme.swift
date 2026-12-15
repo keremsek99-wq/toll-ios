@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 enum Theme {
@@ -17,12 +18,41 @@ enum Theme {
     static let accentText = Color(red: 166.0 / 255.0, green: 27.0 / 255.0, blue: 18.0 / 255.0)
     /// The reading page.
     static let page = Color(red: 1, green: 247.0 / 255.0, blue: 234.0 / 255.0)
+    /// Secondary text on a dark tile.
+    static let mutedOnDark = Color(red: 183.0 / 255.0, green: 179.0 / 255.0, blue: 204.0 / 255.0)
+}
+
+/// Fredoka, bundled under the SIL Open Font License (Toll/Fonts/OFL.txt).
+/// If a file is missing the system face is used instead.
+enum Fonts {
+    static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        .custom("FredokaLight-Bold", size: size, relativeTo: style)
+    }
+
+    static func strong(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
+        .custom("FredokaLight-SemiBold", size: size, relativeTo: style)
+    }
+
+    static func medium(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
+        .custom("FredokaLight-Medium", size: size, relativeTo: style)
+    }
+
+    private static let registered: Bool = {
+        for name in ["Fredoka-Medium", "Fredoka-SemiBold", "Fredoka-Bold"] {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "ttf") else { continue }
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        return true
+    }()
+
+    /// Call once at launch, before the first screen is drawn.
+    static func register() { _ = registered }
 }
 
 struct SignalButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.body, design: .rounded).weight(.semibold))
+            .font(Fonts.strong(18))
             .foregroundStyle(Theme.ground)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
@@ -34,13 +64,13 @@ struct SignalButton: ButtonStyle {
 struct QuietButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.body, design: .rounded).weight(.medium))
+            .font(Fonts.medium(18))
             .foregroundStyle(Theme.text)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.text, lineWidth: 2))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

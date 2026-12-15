@@ -26,7 +26,7 @@ struct SourceScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(Copy.sourceTitle)
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .font(Typo.title)
                     Text(Copy.sourceBody)
                         .foregroundStyle(Theme.muted)
                         .padding(.bottom, 8)
@@ -54,7 +54,7 @@ struct HoursScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(Copy.hoursTitle)
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .font(Typo.title)
                     Text(Copy.hoursBody)
                         .foregroundStyle(Theme.muted)
                         .padding(.bottom, 8)
@@ -88,7 +88,7 @@ struct NumberScreen: View {
                     .textCase(.uppercase)
                     .tracking(1.1)
                 Text(Copy.numberDays(days))
-                    .font(.system(size: 72, weight: .bold, design: .rounded))
+                    .font(Fonts.display(72))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 Text(Copy.numberLine)
