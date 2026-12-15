@@ -54,6 +54,10 @@ private struct ScreenPreview: View {
                 WelcomeView()
             case "screen-honesty":
                 HonestyView()
+            case "screen-screentime":
+                ScreenTimeStep()
+            case "screen-reading":
+                ReadingView(demo: true, onDemoDone: { _ in })
             default:
                 ReadyView()
             }

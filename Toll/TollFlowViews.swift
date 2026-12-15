@@ -155,12 +155,6 @@ struct ReadingView: View {
                     progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
                     Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
                         .font(.footnote)
-                    Text(linesOpen(current) ? Copy.oneLine : Copy.noClock)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.text.opacity(0.6))
-                    Text(linesOpen(current) ? Copy.priceIsAttention : Copy.barCaption)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.text.opacity(0.6))
                     Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
                         keep(current)
                     }

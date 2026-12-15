@@ -23,6 +23,10 @@ enum ScreenFixtures {
             snapshot.stage = "honesty"
             snapshot.shieldsLive = false
             snapshot.selectionData = nil
+        case "screen-screentime":
+            snapshot.stage = "screenTime"
+            snapshot.shieldsLive = false
+            snapshot.selectionData = nil
         case "screen-home-empty":
             break
         case "screen-home-events":

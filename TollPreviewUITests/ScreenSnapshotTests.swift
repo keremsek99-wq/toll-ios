@@ -10,6 +10,8 @@ final class ScreenSnapshotTests: XCTestCase {
         capture("screen-receipt", text: "Toll paid.")
         capture("screen-ledger", text: "15 min · 3 pg")
         capture("screen-rules", text: "Sounds")
+        capture("screen-screentime", text: "Ask me now")
+        capture("screen-reading", text: "A trial crossing. Nothing opens yet.")
     }
 
     private func capture(_ name: String, text: String) {

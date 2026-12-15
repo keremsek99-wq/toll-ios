@@ -85,7 +85,7 @@ struct ScreenTimeStep: View {
     var body: some View {
         PaperScreen {
             VStack(alignment: .leading, spacing: 20) {
-                GateMark(side: 112)
+                GateScene(mood: .fresh, size: 150)
                 Text(Copy.screenTimeTitle)
                     .font(Typo.title)
                 Text(Copy.screenTimeBody)
