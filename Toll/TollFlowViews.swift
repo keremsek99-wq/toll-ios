@@ -17,6 +17,10 @@ struct TollChoiceView: View {
                             .buttonStyle(InkButton())
                     }
                     GateScene(mood: ClerkMood.atGate(pages: pages), size: 170)
+                    if model.snapshot.shieldsLive {
+                        SpeechBubble(text: Copy.tollIs(pages: pages))
+                            .padding(.top, -6)
+                    }
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
@@ -25,7 +29,6 @@ struct TollChoiceView: View {
                             .font(.title2)
                     }
                     if model.snapshot.shieldsLive {
-                        SpeechBubble(text: Copy.tollIs(pages: pages))
                         LadderView(current: pages)
                             .padding(.vertical, 4)
                         Button { model.beginReading() } label: {
