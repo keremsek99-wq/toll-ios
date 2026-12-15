@@ -37,6 +37,16 @@ public enum ScrollBand: String, CaseIterable, Sendable {
         }
     }
 
+    /// The band a whole number of hours falls in.
+    public static func containing(hours: Int) -> ScrollBand {
+        switch hours {
+        case ...2: return .oneToTwo
+        case 3...4: return .threeToFour
+        case 5...6: return .fiveToSix
+        default: return .sevenPlus
+        }
+    }
+
     /// The low end of the band, so the yearly figure is never overstated.
     public var hoursPerDay: Int {
         switch self {

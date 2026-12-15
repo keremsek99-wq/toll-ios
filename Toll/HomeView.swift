@@ -12,11 +12,9 @@ struct HomeView: View {
         PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    HStack(alignment: .center, spacing: 12) {
-                        ClerkView(mood: ClerkMood.atHome(pages: model.snapshot.pagesRequired), size: 72)
-                        Text(Copy.appName)
-                            .font(Typo.title)
-                    }
+                    Text(Copy.appName)
+                        .font(Typo.title)
+                    GateScene(mood: ClerkMood.atHome(pages: model.snapshot.pagesRequired), size: 150)
                     status
                     if let pending = model.snapshot.pending {
                         SlipSurface {
@@ -42,19 +40,16 @@ struct HomeView: View {
                             }
                         }
                     }
-                    today
                     SlipSurface {
-                        VStack(alignment: .leading, spacing: 12) {
-                            ReceiptRow(
-                                label: Copy.receiptNextToll,
-                                value: Copy.pagesShort(max(1, model.snapshot.pagesRequired))
-                            )
+                        VStack(alignment: .leading, spacing: 10) {
+                            Kicker(text: Copy.homeNextToll)
+                            Text(Copy.pagesShort(max(1, model.snapshot.pagesRequired)))
+                                .font(Fonts.display(48))
+                                .accessibilityLabel(Copy.receiptNextToll + ": " + Copy.pagesShort(max(1, model.snapshot.pagesRequired)))
                             LadderView(current: max(1, model.snapshot.pagesRequired))
-                            Text(Copy.spokenBlurb)
-                                .font(.subheadline)
-                                .foregroundStyle(Theme.muted)
                         }
                     }
+                    today
                     if let line = keptToday {
                         VStack(alignment: .leading, spacing: 6) {
                             Kicker(text: Copy.keptToday)
@@ -150,6 +145,7 @@ struct HomeView: View {
         .foregroundStyle(Theme.text)
         .padding(16)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
     }
 
     @ViewBuilder

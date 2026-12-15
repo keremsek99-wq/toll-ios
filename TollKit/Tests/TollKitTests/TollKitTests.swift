@@ -187,6 +187,14 @@ final class TollKitTests: XCTestCase {
         XCTAssertEqual(OnboardingMath.yearFraction(hoursPerDay: 30), 1)
     }
 
+    func testHoursMapToBands() {
+        XCTAssertEqual((1...8).map { ScrollBand.containing(hours: $0) },
+                       [.oneToTwo, .oneToTwo, .threeToFour, .threeToFour, .fiveToSix, .fiveToSix, .sevenPlus, .sevenPlus])
+        XCTAssertEqual(Copy.hoursValue(1), "1 hour")
+        XCTAssertEqual(Copy.hoursValue(8), "8+ hours")
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 6), 91)
+    }
+
     func testOnboardingAnswersHaveLabels() {
         XCTAssertEqual(HeardFrom.allCases.count, 6)
         XCTAssertFalse(HeardFrom.allCases.contains { $0.label.isEmpty })

@@ -140,8 +140,8 @@ struct PaywallScreen: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("paywall-screen")
                 .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+                .overlay(alignment: .top) { topFade }
                 .overlay(alignment: .topTrailing) { closeButton }
-                .background(alignment: .top) { topFade }
             }
         }
     }
@@ -272,7 +272,7 @@ struct PaywallScreen: View {
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(selected ? Theme.text : Theme.line, lineWidth: selected ? 2 : 1)
+                    .strokeBorder(selected ? Theme.text : Theme.line, lineWidth: selected ? 3 : 1.5)
             )
             .overlay(alignment: .top) {
                 if let percent = card.savePercent {
@@ -352,7 +352,7 @@ struct PaywallScreen: View {
 
     private var topFade: some View {
         LinearGradient(
-            colors: [Theme.ground, Theme.ground.opacity(0.88), Theme.ground.opacity(0)],
+            colors: [Theme.ground, Theme.ground, Theme.ground.opacity(0)],
             startPoint: .top,
             endPoint: .bottom
         )
@@ -420,8 +420,7 @@ struct PaywallScreen: View {
         .padding(.top, 8)
         .padding(.bottom, 2)
         .frame(maxWidth: .infinity)
-        .background(.ultraThinMaterial)
-        .background(Theme.ground.opacity(0.94))
+        .background(Theme.ground)
         .animation(.easeInOut(duration: 0.2), value: content.cta)
         .animation(.easeInOut(duration: 0.2), value: content.legal)
         .animation(.easeInOut(duration: 0.2), value: content.assurance)

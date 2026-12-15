@@ -121,6 +121,19 @@ jobs:
           find artifacts/screens -type f -name 'screen-*.png' | grep -q .
           exit "${status}"
 
+      - name: Print small copies of the snapshots to the log
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/small
+          find artifacts/paywall artifacts/screens -type f -name '*.png' | sort | while read -r f; do
+            name="$(basename "${f%.png}")"
+            sips -Z 760 -s format jpeg -s formatOptions 50 "$f" --out "artifacts/small/${name}.jpg" >/dev/null
+            echo "@@BEGIN ${name}"
+            base64 -i "artifacts/small/${name}.jpg" | fold -w 4000
+            echo "@@END ${name}"
+          done
+
       - name: Upload paywall snapshots
         if: always()
         uses: actions/upload-artifact@v4

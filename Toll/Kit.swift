@@ -166,7 +166,7 @@ struct LadderView: View {
         let height = CGFloat(10 + step * 9)
         if step < current {
             RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(Theme.line)
+                .fill(Theme.text)
                 .frame(height: height)
         } else if step == current {
             RoundedRectangle(cornerRadius: 3, style: .continuous)

@@ -16,8 +16,11 @@ struct TollChoiceView: View {
                         Button(Copy.startTrial) { model.setStage("paywall") }
                             .buttonStyle(InkButton())
                     }
-                    ClerkView(mood: ClerkMood.atGate(pages: pages), size: 160)
-                        .frame(maxWidth: .infinity)
+                    GateScene(mood: ClerkMood.atGate(pages: pages), size: 170)
+                    if model.snapshot.shieldsLive {
+                        SpeechBubble(text: Copy.tollIs(pages: pages))
+                            .padding(.top, -6)
+                    }
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
@@ -26,10 +29,6 @@ struct TollChoiceView: View {
                             .font(.title2)
                     }
                     if model.snapshot.shieldsLive {
-                        Text(Copy.cameTheLongWay)
-                            .foregroundStyle(Theme.muted)
-                        Text(Copy.tollIs(pages: pages))
-                            .font(.title3.weight(.semibold))
                         LadderView(current: pages)
                             .padding(.vertical, 4)
                         Button { model.beginReading() } label: {
@@ -48,6 +47,7 @@ struct TollChoiceView: View {
                         .buttonStyle(.plain)
                         .padding(16)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                         Button { model.beginSpoken() } label: {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "waveform")
@@ -64,6 +64,7 @@ struct TollChoiceView: View {
                         .buttonStyle(.plain)
                         .padding(16)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                         Text(Copy.earlyExitRule)
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
