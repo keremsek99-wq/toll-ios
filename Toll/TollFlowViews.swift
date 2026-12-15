@@ -150,8 +150,11 @@ struct ReadingView: View {
                                 lineView(index: index, line: line, count: current.lines.count)
                             }
                         }
-                        .padding(.vertical, 8)
+                        .padding(16)
                     }
+                    .background(Theme.page, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
                     Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
                         .font(.footnote)
@@ -227,7 +230,7 @@ struct ReadingView: View {
             Text(line)
                 .font(.system(.title3, design: .serif))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .opacity(open ? (selectable ? 1 : 0.45) : 0.35)
+                .opacity(open ? (selectable ? 1 : 0.5) : 1)
         }
         if index == count - 1 {
             return AnyView(row.onScrollVisibilityChange(threshold: 0.8) { visible in

@@ -30,13 +30,15 @@ struct PaperScreen<Content: View>: View {
 
 /// Primary action on paper and signal grounds.
 struct InkButton: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button)
             .foregroundStyle(Theme.ground)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.text, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .opacity(configuration.isPressed ? 0.82 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.3)
     }
 }
 
