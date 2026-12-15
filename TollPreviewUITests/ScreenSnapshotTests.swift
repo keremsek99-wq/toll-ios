@@ -11,6 +11,7 @@ final class ScreenSnapshotTests: XCTestCase {
         capture("screen-ledger", text: "15 min · 3 pg")
         capture("screen-rules", text: "Sounds")
         capture("screen-screentime", text: "Ask me now")
+        capture("screen-spoken", text: "Say why, out loud")
         capture("screen-reading", text: "A trial crossing. Nothing opens yet.")
     }
 

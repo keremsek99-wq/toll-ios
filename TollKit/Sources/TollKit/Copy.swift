@@ -186,6 +186,7 @@ public enum Copy {
     public static let payTheToll = "Pay the toll"
 
     public static let spokenTitle = "Say why, out loud"
+    public static let spokenAsk = "What for, and for how long?"
     public static let spokenLead = "Say what you are opening it for, and how long you mean to stay. The gate opens for 5 minutes either way."
     public static let spokenEnglish = "English is what Toll can read back: a reason, and a time."
     public static let startSpeaking = "Start speaking"

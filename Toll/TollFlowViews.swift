@@ -278,15 +278,13 @@ struct SpokenView: View {
         InkScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Image(systemName: "waveform")
-                        .font(.title2)
-                        .foregroundStyle(Theme.accentText)
-                        .frame(width: 64, height: 64)
-                        .background(Theme.surface, in: Circle())
+                    GateScene(mood: ClerkMood.atGate(pages: max(1, model.snapshot.pagesRequired)), size: 150)
+                    SpeechBubble(text: Copy.spokenAsk)
+                        .padding(.top, -6)
                     Text(Copy.spokenTitle)
                         .font(Typo.title)
-                    Text(Copy.spokenLead)
                     Text(Copy.spokenEnglish)
+                        .font(.footnote)
                         .foregroundStyle(Theme.muted)
                     progress
                     Text(Copy.silenceNote)
