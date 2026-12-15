@@ -48,6 +48,7 @@ struct TollChoiceView: View {
                         .buttonStyle(.plain)
                         .padding(16)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                         Button { model.beginSpoken() } label: {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "waveform")
@@ -64,6 +65,7 @@ struct TollChoiceView: View {
                         .buttonStyle(.plain)
                         .padding(16)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                         Text(Copy.earlyExitRule)
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)

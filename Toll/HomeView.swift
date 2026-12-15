@@ -150,6 +150,7 @@ struct HomeView: View {
         .foregroundStyle(Theme.text)
         .padding(16)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
     }
 
     @ViewBuilder

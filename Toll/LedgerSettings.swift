@@ -83,7 +83,9 @@ struct LedgerView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(event.at.formatted(date: .omitted, time: .shortened))
                     .font(.body.monospaced())
-                    .frame(width: 64, alignment: .leading)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: 84, alignment: .leading)
                 if event.token != nil {
                     TokenLabel(token: event.token, fallback: "")
                 }
@@ -99,6 +101,7 @@ struct LedgerView: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
     }
 }
 

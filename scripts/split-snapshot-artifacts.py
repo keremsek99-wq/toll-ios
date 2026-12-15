@@ -33,7 +33,7 @@ def main() -> None:
                 stem = suggested.split("_0_")[0]
                 if stem.startswith("screen-"):
                     shutil.copyfile(source, screens / f"{stem}.png")
-                elif stem.startswith("paywall-"):
+                elif stem.startswith("paywall-") or stem.startswith("onboarding-"):
                     shutil.copyfile(source, paywall / f"{stem}.png")
 
 
