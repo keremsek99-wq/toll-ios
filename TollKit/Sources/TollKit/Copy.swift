@@ -134,6 +134,7 @@ public enum Copy {
     public static let statMinutesBought = "Min bought"
     public static let keptToday = "Kept today"
     public static let receiptNextToll = "Next reading toll"
+    public static let homeNextToll = "Next toll"
 
     public static func dayStripLabel(paid: Int, turnedBack: Int) -> String {
         "Today: \(paid) paid, \(turnedBack) turned back."
@@ -160,7 +161,7 @@ public enum Copy {
     public static let cameTheLongWay = "You came the long way."
     public static func tollIs(pages: Int) -> String {
         let pagesText = pages == 1 ? "1 page" : "\(pages) pages"
-        return "The toll is the same: \(pagesText) or one sentence."
+        return "\(pagesText) or one sentence."
     }
     public static func readPages(pages: Int) -> String {
         pages == 1 ? "Read 1 page" : "Read \(pages) pages"

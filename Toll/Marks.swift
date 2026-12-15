@@ -216,3 +216,87 @@ struct StatPill: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
+
+/// Red and white barrier arm on its post. Decorative.
+struct BarrierView: View {
+    var height: CGFloat = 20
+
+    var body: some View {
+        HStack(spacing: -4) {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Theme.text)
+                .frame(width: height, height: height * 2.4)
+            Canvas { context, size in
+                let band = size.height * 1.3
+                let lean = size.height * 0.6
+                var x = -size.height
+                var index = 0
+                while x < size.width + size.height {
+                    if index % 2 == 0 {
+                        var stripe = Path()
+                        stripe.move(to: CGPoint(x: x, y: size.height))
+                        stripe.addLine(to: CGPoint(x: x + lean, y: 0))
+                        stripe.addLine(to: CGPoint(x: x + lean + band, y: 0))
+                        stripe.addLine(to: CGPoint(x: x + band, y: size.height))
+                        stripe.closeSubpath()
+                        context.fill(stripe, with: .color(Theme.accent))
+                    }
+                    x += band
+                    index += 1
+                }
+            }
+            .background(Theme.surface)
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(Theme.text, lineWidth: 3))
+            .frame(height: height)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The clerk behind the lowered barrier.
+struct GateScene: View {
+    var mood: ClerkMood
+    var size: CGFloat = 170
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ClerkView(mood: mood, size: size)
+                .padding(.bottom, size * 0.16)
+            BarrierView(height: max(16, size * 0.12))
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct BubbleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let tail: CGFloat = 12
+        let box = CGRect(x: rect.minX, y: rect.minY + tail, width: rect.width, height: rect.height - tail)
+        let body = Path(roundedRect: box, cornerRadius: 18, style: .continuous)
+        var point = Path()
+        point.move(to: CGPoint(x: rect.midX - 13, y: box.minY + 2))
+        point.addLine(to: CGPoint(x: rect.midX, y: rect.minY))
+        point.addLine(to: CGPoint(x: rect.midX + 13, y: box.minY + 2))
+        point.closeSubpath()
+        return body.union(point)
+    }
+}
+
+/// What the clerk says. The point of the bubble aims up at him.
+struct SpeechBubble: View {
+    var text: String
+
+    var body: some View {
+        Text(text)
+            .font(Fonts.strong(22))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 18)
+            .padding(.top, 28)
+            .padding(.bottom, 16)
+            .background(Theme.surface, in: BubbleShape())
+            .overlay(BubbleShape().stroke(Theme.text, style: StrokeStyle(lineWidth: 3, lineJoin: .round)))
+    }
+}

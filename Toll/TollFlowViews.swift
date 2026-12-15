@@ -16,8 +16,7 @@ struct TollChoiceView: View {
                         Button(Copy.startTrial) { model.setStage("paywall") }
                             .buttonStyle(InkButton())
                     }
-                    ClerkView(mood: ClerkMood.atGate(pages: pages), size: 160)
-                        .frame(maxWidth: .infinity)
+                    GateScene(mood: ClerkMood.atGate(pages: pages), size: 170)
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
@@ -26,10 +25,7 @@ struct TollChoiceView: View {
                             .font(.title2)
                     }
                     if model.snapshot.shieldsLive {
-                        Text(Copy.cameTheLongWay)
-                            .foregroundStyle(Theme.muted)
-                        Text(Copy.tollIs(pages: pages))
-                            .font(.title3.weight(.semibold))
+                        SpeechBubble(text: Copy.tollIs(pages: pages))
                         LadderView(current: pages)
                             .padding(.vertical, 4)
                         Button { model.beginReading() } label: {
