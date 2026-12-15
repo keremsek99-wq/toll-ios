@@ -49,3 +49,17 @@ The paywall headline uses the same figure when an answer exists, and falls back 
 - New colours, type and character
 - A weekly plan
 - Sending any counts off the phone
+
+## Measured figure (stage `real`)
+
+After Screen Time is allowed in onboarding, one screen shows what the iPhone itself recorded: average use a day over the last 7 days with any use, and the same figure as full days a year. It sits between `screenTime` and `pick`.
+
+- The number is drawn by the `TollReport` extension (a Device Activity report extension). iOS runs it in a sandbox that can read Screen Time and cannot write to the app group or the network, so the app never receives the value. The paywall headline keeps using the dial answer.
+- It is the total for the iPhone, not only the apps behind the gate. The screen says so.
+- With no Screen Time history, the screen says there is none and Continue still works.
+- Signing: the extension has its own App ID, `com.keremsekerci.toll.report`, which needs Family Controls (Distribution), the app group, and an App Store profile stored as the `PROFILE_REPORT_BASE64` secret. Without it the TestFlight workflow stops before archiving.
+
+| Device check | What to look for |
+|---|---|
+| S-20 | After allowing Screen Time, the figure appears within a few seconds and is close to Settings › Screen Time for the same week |
+| S-21 | On a phone with Screen Time just turned on, the empty line shows and Continue works |
