@@ -5,20 +5,22 @@ struct TollChoiceView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if !model.snapshot.shieldsLive {
                         Text(Copy.homeGateBuilt)
-                            .font(.system(.largeTitle, design: .serif))
+                            .font(Typo.title)
                         Text(Copy.homeGateBuiltBody)
                             .foregroundStyle(Theme.muted)
                         Button(Copy.startTrial) { model.setStage("paywall") }
-                            .buttonStyle(SignalButton())
+                            .buttonStyle(InkButton())
                     }
+                    ClerkView(mood: ClerkMood.atGate(pages: pages), size: 160)
+                        .frame(maxWidth: .infinity)
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
-                        .foregroundStyle(Theme.signal)
+                        .foregroundStyle(Theme.muted)
                     if let pending = model.snapshot.pending {
                         TokenLabel(token: pending.token, fallback: pending.displayName)
                             .font(.title2)
@@ -27,11 +29,13 @@ struct TollChoiceView: View {
                         Text(Copy.cameTheLongWay)
                             .foregroundStyle(Theme.muted)
                         Text(Copy.tollIs(pages: pages))
-                            .font(.title3)
+                            .font(.title3.weight(.semibold))
+                        LadderView(current: pages)
+                            .padding(.vertical, 4)
                         Button { model.beginReading() } label: {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "book.closed")
-                                    .foregroundStyle(Theme.signal)
+                                    .foregroundStyle(Theme.text)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(Copy.readPages(pages: pages))
                                     Text(Copy.readDetail(words: words))
@@ -43,11 +47,11 @@ struct TollChoiceView: View {
                         }
                         .buttonStyle(.plain)
                         .padding(16)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         Button { model.beginSpoken() } label: {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "waveform")
-                                    .foregroundStyle(Theme.signal)
+                                    .foregroundStyle(Theme.text)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(Copy.sayWhy)
                                     Text(Copy.sayDetail)
@@ -59,7 +63,7 @@ struct TollChoiceView: View {
                         }
                         .buttonStyle(.plain)
                         .padding(16)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         Text(Copy.earlyExitRule)
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
@@ -95,8 +99,17 @@ struct ReadingView: View {
     @State private var endVisible = false
     @State private var selected: Int?
 
+    /// Demo: one page during onboarding. It grants nothing and needs no permission.
+    private let demo: Bool
+    private let onDemoDone: ((Bool) -> Void)?
+
+    init(demo: Bool = false, onDemoDone: ((Bool) -> Void)? = nil) {
+        self.demo = demo
+        self.onDemoDone = onDemoDone
+    }
+
     private var passages: [Passage] {
-        Passage.selection(count: max(1, model.chargedPages), dayKey: dayKey)
+        Passage.selection(count: demo ? 1 : max(1, model.chargedPages), dayKey: dayKey)
     }
 
     private var dayKey: String {
@@ -111,18 +124,23 @@ struct ReadingView: View {
     var body: some View {
         let current = passage
         ZStack {
-            Theme.paper.ignoresSafeArea()
+            Theme.ground.ignoresSafeArea()
             VStack(alignment: .leading, spacing: 16) {
                 if let current {
+                    if demo {
+                        Text(Copy.demoKicker)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.text.opacity(0.6))
+                    }
                     HStack(spacing: 6) {
                         Image(systemName: "book.closed")
                         Text(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
                     }
                     .font(.caption.monospaced())
-                    .foregroundStyle(Theme.ink.opacity(0.7))
+                    .foregroundStyle(Theme.text.opacity(0.7))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Theme.ink.opacity(0.06), in: Capsule())
+                    .background(Theme.text.opacity(0.06), in: Capsule())
                     Text(current.title)
                         .font(.system(.title2, design: .serif))
                     ScrollView {
@@ -138,22 +156,24 @@ struct ReadingView: View {
                         .font(.footnote)
                     Text(linesOpen(current) ? Copy.oneLine : Copy.noClock)
                         .font(.footnote)
-                        .foregroundStyle(Theme.ink.opacity(0.6))
+                        .foregroundStyle(Theme.text.opacity(0.6))
                     Text(linesOpen(current) ? Copy.priceIsAttention : Copy.barCaption)
                         .font(.footnote)
-                        .foregroundStyle(Theme.ink.opacity(0.6))
+                        .foregroundStyle(Theme.text.opacity(0.6))
                     Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
                         keep(current)
                     }
                     .buttonStyle(SignalButton())
                     .disabled(selected == nil)
-                    Button(Copy.turnBack) { model.turnBack() }
+                    Button(demo ? Copy.skipDemo : Copy.turnBack) {
+                        if demo { onDemoDone?(false) } else { model.turnBack() }
+                    }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.ink.opacity(0.6))
+                        .foregroundStyle(Theme.text.opacity(0.6))
                 }
             }
             .padding(24)
-            .foregroundStyle(Theme.ink)
+            .foregroundStyle(Theme.text)
         }
         .preferredColorScheme(.light)
         .navigationBarBackButtonHidden(true)
@@ -192,6 +212,7 @@ struct ReadingView: View {
         return Group {
             if selectable {
                 Button {
+                    if selected != index { Feedback.play(.kept) }
                     selected = index
                 } label: {
                     lineBody(index: index, line: line, count: count, open: open, selectable: true)
@@ -206,7 +227,7 @@ struct ReadingView: View {
     private func lineBody(index: Int, line: String, count: Int, open: Bool, selectable: Bool) -> some View {
         let row = HStack(alignment: .top, spacing: 10) {
             RoundedRectangle(cornerRadius: 2)
-                .fill(selected == index ? Theme.signal : Color.clear)
+                .fill(selected == index ? Theme.accent : Color.clear)
                 .frame(width: 3)
             Text(line)
                 .font(.system(.title3, design: .serif))
@@ -225,8 +246,8 @@ struct ReadingView: View {
         let fraction = required > 0 ? min(1, elapsed / required) : 0
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Theme.ink.opacity(0.12))
-                Capsule().fill(Theme.ink).frame(width: geo.size.width * fraction)
+                Capsule().fill(Theme.text.opacity(0.12))
+                Capsule().fill(Theme.text).frame(width: geo.size.width * fraction)
             }
         }
         .frame(height: 4)
@@ -240,10 +261,13 @@ struct ReadingView: View {
         kept.append(passage.lines[selected])
         if pageIndex + 1 < passages.count {
             pageIndex += 1
+            Feedback.play(.page)
             elapsed = 0
             endHeld = 0
             endVisible = false
             self.selected = nil
+        } else if demo {
+            onDemoDone?(true)
         } else {
             model.completeReading(kept: kept)
         }
@@ -261,11 +285,11 @@ struct SpokenView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Image(systemName: "waveform")
                         .font(.title2)
-                        .foregroundStyle(Theme.signal)
+                        .foregroundStyle(Theme.accentText)
                         .frame(width: 64, height: 64)
-                        .background(Theme.card, in: Circle())
+                        .background(Theme.surface, in: Circle())
                     Text(Copy.spokenTitle)
-                        .font(.system(.largeTitle, design: .serif))
+                        .font(Typo.title)
                     Text(Copy.spokenLead)
                     Text(Copy.spokenEnglish)
                         .foregroundStyle(Theme.muted)
@@ -276,12 +300,12 @@ struct SpokenView: View {
                     if !speech.transcript.isEmpty {
                         Text(Copy.heardHere)
                             .font(.caption.monospaced())
-                            .foregroundStyle(Theme.signal)
+                            .foregroundStyle(Theme.accentText)
                         Text(speech.transcript)
                             .font(.body)
                     }
                     if let notice {
-                        Text(notice).foregroundStyle(Theme.signal)
+                        Text(notice).foregroundStyle(Theme.accentText)
                     }
                     phaseMessage
                     if speech.phase == .listening {
@@ -292,6 +316,7 @@ struct SpokenView: View {
                     } else {
                         Button(Copy.startSpeaking) {
                             notice = nil
+                            Feedback.micBusy = true
                             Task { await speech.start() }
                         }
                         .buttonStyle(SignalButton())
@@ -312,6 +337,7 @@ struct SpokenView: View {
         .onAppear { model.suspendReload = true }
         .onDisappear {
             model.suspendReload = false
+            Feedback.micBusy = false
             Task { _ = await speech.stop() }
         }
     }
@@ -325,7 +351,7 @@ struct SpokenView: View {
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.line)
-                Capsule().fill(Theme.signal).frame(width: geo.size.width * fraction)
+                Capsule().fill(Theme.accent).frame(width: geo.size.width * fraction)
             }
         }
         .frame(height: 4)
@@ -350,6 +376,7 @@ struct SpokenView: View {
 
     private func finish(force: Bool) async {
         let outcome = await speech.stop()
+        Feedback.micBusy = false
         if !force && outcome.speechSeconds < TollConfig.spokenMinimumSeconds {
             notice = Copy.aLittleLonger
             return
@@ -364,24 +391,59 @@ struct AfterOpenView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        InkScreen {
+        PaperScreen(ground: Theme.accent) {
             VStack(alignment: .leading, spacing: 18) {
-                Text(Copy.gateOpen(minutes: model.lastGrantMinutes))
-                    .font(.system(.largeTitle, design: .serif))
-                Text(Copy.gateCloses)
-                    .foregroundStyle(Theme.muted)
+                Text(Copy.tollPaid)
+                    .font(Typo.title)
+                ReceiptCard(ground: Theme.accent) {
+                    TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
+                        .font(.headline)
+                    ReceiptRow(label: Copy.receiptOpenFor, value: Copy.minutesShort(model.lastGrantMinutes))
+                    ReceiptRow(label: Copy.receiptPaid, value: paidText)
+                    if let closes {
+                        ReceiptRow(label: Copy.receiptCloses, value: closes)
+                    }
+                } bottom: {
+                    if let line = pass?.keptLines.last {
+                        Kicker(text: Copy.receiptKept)
+                        Text(line)
+                            .font(Typo.quote)
+                    } else if let intention = pass?.intention {
+                        Kicker(text: Copy.receiptSaid)
+                        Text(intention)
+                            .font(Typo.quote)
+                    } else {
+                        Text(Copy.gateCloses)
+                            .font(Typo.receipt)
+                    }
+                }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(Copy.goTo)
                     TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
                     Text(Copy.fromHome)
                 }
-                .font(.title3)
+                .font(.body.weight(.medium))
+                if pass?.toll == "reading" {
+                    Text(Copy.earlyExitRule)
+                        .font(.footnote)
+                }
                 Spacer()
                 Button(Copy.done) { model.routes.removeAll() }
-                    .buttonStyle(SignalButton())
+                    .buttonStyle(InkButton())
             }
             .padding(24)
         }
         .navigationBarBackButtonHidden(true)
+    }
+
+    private var pass: PassRecord? { model.snapshot.passes.last }
+
+    private var paidText: String {
+        guard let pass, pass.toll == "reading" else { return Copy.oneSentence }
+        return Copy.pagesShort(pass.pagesCharged ?? 1)
+    }
+
+    private var closes: String? {
+        pass?.endsAt.formatted(date: .omitted, time: .shortened)
     }
 }

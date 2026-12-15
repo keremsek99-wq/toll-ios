@@ -15,6 +15,17 @@ final class TollKitTests: XCTestCase {
         XCTAssertTrue(ReadingMath.secondHalf(lineCount: 0).isEmpty)
     }
 
+    func testReviewWaitsForAWeekAndFiveTurnBacks() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 24 * 60 * 60
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: nil, now: start, turnedBack: 9, alreadyAsked: false, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 6 * day, turnedBack: 9, alreadyAsked: false, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 4, alreadyAsked: false, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 5, alreadyAsked: true, hasPending: false))
+        XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 5, alreadyAsked: false, hasPending: true))
+        XCTAssertTrue(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 5, alreadyAsked: false, hasPending: false))
+    }
+
     func testPageCompleteNeedsEndAndTime() {
         XCTAssertFalse(ReadingMath.pageIsComplete(endHeld: 0.9, elapsed: 30, required: 23))
         XCTAssertFalse(ReadingMath.pageIsComplete(endHeld: 1, elapsed: 22, required: 23))
@@ -22,7 +33,8 @@ final class TollKitTests: XCTestCase {
     }
 
     func testPassagesAreInRange() {
-        XCTAssertEqual(Passage.library.count, 8)
+        XCTAssertEqual(Passage.library.count, 16)
+        XCTAssertEqual(Set(Passage.library.map(\.title)).count, Passage.library.count)
         for passage in Passage.library {
             XCTAssertGreaterThanOrEqual(passage.wordCount, TollConfig.pageWordMinimum, passage.title)
             XCTAssertLessThanOrEqual(passage.wordCount, TollConfig.pageWordMaximum, passage.title)
@@ -108,6 +120,10 @@ final class TollKitTests: XCTestCase {
         XCTAssertEqual(PaywallMath.savePercent(annual: Decimal(string: "1999.99")!, monthly: Decimal(string: "399.99")!), 58)
         XCTAssertNil(PaywallMath.savePercent(annual: Decimal(string: "30")!, monthly: Decimal(string: "2.99")!))
         XCTAssertNil(PaywallMath.savePercent(annual: 10, monthly: 0))
+        XCTAssertEqual(PaywallMath.savePercent(annual: Decimal(string: "39.99")!, short: Decimal(string: "4.99")!, periodsPerYear: 52), 84)
+        XCTAssertNil(PaywallMath.savePercent(annual: 230, short: Decimal(string: "4.99")!, periodsPerYear: 52))
+        XCTAssertNil(PaywallMath.savePercent(annual: 10, short: 1, periodsPerYear: 0))
+        XCTAssertEqual(TollConfig.subscriptionProductIDs.count, 3)
     }
 
     func testShieldCopy() {
@@ -155,5 +171,33 @@ final class TollKitTests: XCTestCase {
         parts.minute = minute
         parts.second = 0
         return parts.date!
+    }
+
+    func testDaysPerYearUsesFullDays() {
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 1), 15)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 3), 46)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 5), 76)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 7), 106)
+        XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 0), 0)
+    }
+
+    func testScrollBandsUseLowEnd() {
+        XCTAssertEqual(ScrollBand.allCases.map(\.hoursPerDay), [1, 3, 5, 7])
+        XCTAssertEqual(OnboardingMath.yearFraction(hoursPerDay: 6), 0.25, accuracy: 0.0001)
+        XCTAssertEqual(OnboardingMath.yearFraction(hoursPerDay: 30), 1)
+    }
+
+    func testOnboardingAnswersHaveLabels() {
+        XCTAssertEqual(HeardFrom.allCases.count, 6)
+        XCTAssertFalse(HeardFrom.allCases.contains { $0.label.isEmpty })
+        XCTAssertEqual(Copy.numberDays(1), "1 day")
+        XCTAssertEqual(Copy.paywallTitlePersonal(days: 76), "76 days a year. Spend them on purpose.")
+    }
+
+    func testClerkMoodFollowsTheToll() {
+        XCTAssertEqual((1...8).map { ClerkMood.atGate(pages: $0) }, [.fresh, .fresh, .bored, .bored, .sigh, .sigh, .frazzled, .gone])
+        XCTAssertEqual(ClerkMood.atHome(pages: 1), .dozing)
+        XCTAssertEqual(ClerkMood.atHome(pages: 5), .sigh)
+        XCTAssertEqual(ClerkMood.fresh.assetName, "clerk-fresh")
     }
 }

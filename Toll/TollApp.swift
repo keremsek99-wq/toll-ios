@@ -1,15 +1,13 @@
 import SwiftUI
 import UserNotifications
 
-extension Notification.Name {
-    static let tollOpenPay = Notification.Name("toll.open.pay")
-}
-
 @main
 struct TollApp: App {
     @UIApplicationDelegateAdaptor(TollAppDelegate.self) private var delegate
     @StateObject private var model = AppModel()
     @StateObject private var subscriptions = SubscriptionStore()
+
+    init() { Fonts.register() }
 
     var body: some Scene {
         WindowGroup {

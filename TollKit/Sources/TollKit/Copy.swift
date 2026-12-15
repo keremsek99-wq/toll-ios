@@ -29,7 +29,7 @@ public enum Copy {
 
     public static let welcomeTitle = "Toll"
     public static let welcomeBody = "A toll in front of the apps you choose. To cross, you read a few pages or say why, out loud. Each crossing is written down on this iPhone."
-    public static let welcomeFoot = "About two minutes. No account."
+    public static let welcomeFoot = "About three minutes. No account."
     public static let continueTitle = "Continue"
 
     public static let honestyTitle = "One permission to start."
@@ -92,17 +92,23 @@ public enum Copy {
     public static let noPaymentToday = "No payment due today"
     public static let annualCadence = "1 year · renews yearly"
     public static let monthlyCadence = "1 month · renews monthly"
+    public static let weeklyCadence = "1 week · renews weekly"
     public static let perYearCaption = "a year"
     public static let perMonthCaption = "a month"
+    public static let perWeekCaption = "a week"
     public static func trialThen(price: String) -> String { "7 days free, then \(price) a year" }
     public static let billedToday = "Billed today. No free trial."
     public static func saveBadge(_ percent: Int) -> String { "SAVE \(percent)%" }
     public static func subscribeMonth(price: String) -> String { "Subscribe for \(price) a month" }
+    public static func subscribeWeek(price: String) -> String { "Subscribe for \(price) a week" }
     public static func legalTrial(price: String) -> String {
         "7 days free, then \(price) a year. Renews every year until you cancel. Cancel at least 24 hours before the trial ends to avoid the charge. Manage in Settings › your name › Subscriptions."
     }
     public static func legalMonth(price: String) -> String {
         "\(price) a month, charged today. Renews every month until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."
+    }
+    public static func legalWeek(price: String) -> String {
+        "\(price) a week, charged today. Renews every week until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."
     }
     public static func legalYear(price: String) -> String {
         "\(price) a year, charged today. Renews every year until you cancel. Cancel at least 24 hours before the renewal date. Manage in Settings › your name › Subscriptions."
@@ -116,6 +122,13 @@ public enum Copy {
     public static let statTurnedBack = "Turned back"
     public static let statCrossings = "Crossings"
     public static let statMinutes = "Minutes"
+    public static let statMinutesBought = "Min bought"
+    public static let keptToday = "Kept today"
+    public static let receiptNextToll = "Next reading toll"
+
+    public static func dayStripLabel(paid: Int, turnedBack: Int) -> String {
+        "Today: \(paid) paid, \(turnedBack) turned back."
+    }
     public static let restore = "Restore"
     public static let terms = "Terms"
     public static let privacy = "Privacy"
@@ -181,6 +194,25 @@ public enum Copy {
         minutes == 1 ? "The gate is open for 1 minute." : "The gate is open for \(minutes) minutes."
     }
     public static let gateCloses = "It closes again on its own."
+    public static let tollPaid = "Toll paid."
+    public static let receiptOpenFor = "Open for"
+    public static let receiptPaid = "Paid"
+    public static let receiptCloses = "Closes at"
+    public static let receiptKept = "Line kept"
+    public static let receiptSaid = "You said"
+    public static let oneSentence = "one sentence"
+
+    public static func minutesShort(_ minutes: Int) -> String {
+        "\(minutes) min"
+    }
+
+    public static func pagesShort(_ pages: Int) -> String {
+        pages == 1 ? "1 page" : "\(pages) pages"
+    }
+
+    public static func ladderLabel(current: Int, maximum: Int) -> String {
+        "The next reading toll is \(pagesShort(current)). The ladder goes up to \(maximum)."
+    }
     public static let goTo = "Go to"
     public static let fromHome = "from your Home Screen."
     public static let goToIt = "Go to it from your Home Screen."
@@ -208,6 +240,8 @@ public enum Copy {
     public static let emergencySeal = "The seal is your promise, not a cage."
     public static let emergencyButton = "Open for 1 hour"
     public static let emergencyCooling = "Used recently. Available again in 7 days."
+    public static let soundsTitle = "Sounds"
+    public static let soundsBody = "A ticket punch, a page, a stamp. Silent mode mutes them. Haptics follow your iPhone settings."
     public static let countsTitle = "Anonymous counts"
     public static let countsBody = "A few step counts stay on this iPhone: trial started, which toll you picked, crossings, turn-backs. They are never sent."
     public static let diagnostics = "Diagnostics"
@@ -249,4 +283,20 @@ public enum Copy {
     public static let purchaseUnverified = "The purchase could not be verified."
     public static let restoreEmpty = "No active subscription was found for this Apple ID."
     public static let trialReminder = "The trial ends in two days. The yearly plan is charged unless you cancel in Settings."
+
+    // Onboarding questions. Answers stay on this iPhone.
+    public static let skip = "Skip"
+    public static let sourceTitle = "Where did you hear about Toll?"
+    public static let sourceBody = "One tap. The answer stays on this iPhone."
+    public static let hoursTitle = "How much of your day goes to scrolling?"
+    public static let hoursBody = "Your own guess is fine. It stays on this iPhone."
+    public static func numberKicker(hours: Int) -> String { "At \(hours) hours a day" }
+    public static func numberDays(_ days: Int) -> String { days == 1 ? "1 day" : "\(days) days" }
+    public static let numberLine = "a year, awake, on a feed."
+    public static let numberNote = "A day here is 24 hours. The count uses the low end of your answer."
+    public static func numberBarLabel(days: Int) -> String { "\(days) of 365 days" }
+    public static let numberCTA = "Try one crossing"
+    public static let skipDemo = "Skip this"
+    public static let demoKicker = "A trial crossing. Nothing opens yet."
+    public static func paywallTitlePersonal(days: Int) -> String { "\(days) days a year. Spend them on purpose." }
 }

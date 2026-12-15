@@ -164,9 +164,13 @@ targets:
     platform: iOS
     sources:
       - TollPreview
-      - Toll/PaywallScreen.swift
-      - Toll/Marks.swift
-      - Toll/Theme.swift
+      - path: Toll
+        excludes:
+          - TollApp.swift
+          - Info.plist
+          - Toll.entitlements
+          - Products.storekit
+      - path: Shared
     dependencies:
       - package: TollKit
         product: TollKit
@@ -174,6 +178,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.preview
         PRODUCT_NAME: TollPreview
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Toll
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
