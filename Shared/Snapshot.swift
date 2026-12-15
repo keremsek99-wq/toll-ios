@@ -77,6 +77,7 @@ struct TollSnapshot: Codable, Equatable {
     /// Onboarding answers. Optional so snapshots saved by earlier builds still decode.
     var heardFrom: String? = nil
     var scrollBand: String? = nil
+    var scrollHours: Int? = nil
     var demoDone: Bool? = nil
 
     static let empty = TollSnapshot(

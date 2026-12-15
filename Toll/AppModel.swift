@@ -122,6 +122,16 @@ final class AppModel: ObservableObject {
         setStage("hours")
     }
 
+    /// Hours a day from the dial, or the low end of an older band answer.
+    var scrollHours: Int? {
+        snapshot.scrollHours ?? scrollBand?.hoursPerDay
+    }
+
+    func answerHours(_ hours: Int) {
+        snapshot.scrollHours = hours
+        answerBand(ScrollBand.containing(hours: hours))
+    }
+
     func answerBand(_ band: ScrollBand) {
         snapshot.scrollBand = band.rawValue
         StepCounter.record("band_\(band.rawValue)", snapshot: &snapshot)

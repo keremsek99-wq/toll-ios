@@ -13,7 +13,7 @@ New stages are `source`, `hours`, `number` and `demo`. A snapshot saved by an ea
 | Stage | Screen | Stores | Step counts |
 |---|---|---|---|
 | `source` | Where did you hear about Toll? Six answers and Skip | `heardFrom` | `heard_<answer>` or `heard_skipped` |
-| `hours` | How much of your day goes to scrolling? Four bands | `scrollBand` | `band_<band>` |
+| `hours` | How much of your day goes to scrolling? A dial from 1 to 8 hours (8 means 8 or more) | `scrollHours`, `scrollBand` | `band_<band>` |
 | `number` | The yearly figure from the answer | nothing | none |
 | `demo` | One page of the reading toll | `demoDone` | `demo_started`, then `demo_completed` or `demo_skipped` |
 
@@ -21,7 +21,7 @@ Answers and counts stay on the phone, like every other step count. Nothing in th
 
 ## The yearly figure
 
-`OnboardingMath.daysPerYear` is hours × 365 ÷ 24, rounded. It uses the low end of the chosen band (1, 3, 5 or 7 hours), so the figure is never larger than the answer supports: 15, 46, 76 or 106 days.
+`OnboardingMath.daysPerYear` is hours × 365 ÷ 24, rounded. It uses the hours set on the dial (1 to 8; 8 stands for 8 or more, so the figure is never larger than the answer supports): 15, 30, 46, 61, 76, 91, 106 or 122 days. An answer saved before the dial existed uses the low end of its band.
 
 The paywall headline uses the same figure when an answer exists, and falls back to the standard headline when it does not.
 
@@ -38,7 +38,7 @@ The paywall headline uses the same figure when an answer exists, and falls back 
 | ID | Check |
 |---|---|
 | S-14 | Fresh install: welcome leads to the source question, then hours, then the figure |
-| S-15 | The figure matches the band: 1–2 → 15 days, 3–4 → 46, 5–6 → 76, 7 or more → 106 |
+| S-15 | The figure matches the dial: 1 hour → 15 days, 3 → 46, 5 → 76, 8+ → 122. The clerk and the day bar change while dragging |
 | S-16 | Trial crossing: the button stays off until the end is held and the bar is full; finishing leads to the permission screen; the ledger is empty |
 | S-17 | "Skip this" on the figure screen and inside the trial crossing both lead to the permission screen |
 | S-18 | After a first purchase with notifications allowed, a pending request `toll.trial.reminder` exists |

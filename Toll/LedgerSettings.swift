@@ -54,6 +54,7 @@ struct LedgerView: View {
         }
         .navigationTitle(Copy.ledger)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) } }
     }
 
     private var weekEvents: [LedgerEvent] {
@@ -203,6 +204,7 @@ struct SettingsView: View {
         }
         .navigationTitle(Copy.rules)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) } }
         .sheet(isPresented: $showPicker) {
             NavigationStack {
                 FamilyActivityPicker(selection: $selection)

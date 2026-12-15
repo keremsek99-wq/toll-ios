@@ -47,26 +47,62 @@ struct SourceScreen: View {
 }
 
 struct HoursScreen: View {
-    var onPick: (ScrollBand) -> Void
+    var onPick: (Int) -> Void
+
+    @State private var hours: Double = 3
+
+    private var whole: Int { Int(hours.rounded()) }
 
     var body: some View {
         InkScreen {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(Copy.hoursTitle)
-                        .font(Typo.title)
-                    Text(Copy.hoursBody)
-                        .foregroundStyle(Theme.muted)
-                        .padding(.bottom, 8)
-                    ForEach(ScrollBand.allCases, id: \.rawValue) { band in
-                        AnswerButton(title: band.label) { onPick(band) }
-                    }
+            VStack(alignment: .leading, spacing: 14) {
+                Text(Copy.hoursTitle)
+                    .font(Typo.title)
+                Text(Copy.hoursBody)
+                    .foregroundStyle(Theme.muted)
+                Spacer()
+                HStack(alignment: .bottom, spacing: 12) {
+                    ClerkView(mood: ClerkMood.atGate(pages: whole), size: 110)
+                    Text(Copy.hoursValue(whole))
+                        .font(Fonts.display(52))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                        .contentTransition(.numericText(value: hours))
+                        .animation(.snappy(duration: 0.2), value: whole)
                 }
-                .padding(24)
+                dayBar
+                Slider(value: $hours, in: 1...8, step: 1)
+                    .tint(Theme.accent)
+                    .accessibilityLabel(Copy.hoursSliderLabel)
+                    .accessibilityValue(Copy.hoursValue(whole))
+                    .accessibilityIdentifier("onboarding-hours-dial")
+                Spacer()
+                Button(Copy.continueTitle) { onPick(whole) }
+                    .buttonStyle(SignalButton())
             }
+            .padding(24)
+            .sensoryFeedback(.selection, trigger: whole)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("onboarding-hours")
         }
+    }
+
+    /// Twenty-four cells, one per hour of the day.
+    private var dayBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 3) {
+                ForEach(0..<24, id: \.self) { cell in
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(cell < whole ? Theme.accent : Theme.text.opacity(0.16))
+                        .frame(height: 26)
+                }
+            }
+            .animation(.snappy(duration: 0.2), value: whole)
+            Text(Copy.hoursDayCaption)
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -76,6 +112,9 @@ struct NumberScreen: View {
     var onSkip: () -> Void
 
     private var days: Int { OnboardingMath.daysPerYear(hoursPerDay: hours) }
+
+    @State private var shownDays = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         InkScreen {
@@ -87,10 +126,12 @@ struct NumberScreen: View {
                     .foregroundStyle(Theme.accentText)
                     .textCase(.uppercase)
                     .tracking(1.1)
-                Text(Copy.numberDays(days))
+                Text(Copy.numberDays(shownDays))
                     .font(Fonts.display(72))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
+                    .contentTransition(.numericText(value: Double(shownDays)))
+                    .accessibilityLabel(Copy.numberDays(days))
                 Text(Copy.numberLine)
                     .font(.title3)
                 yearBar
@@ -104,13 +145,20 @@ struct NumberScreen: View {
                     .buttonStyle(QuietButton())
             }
             .padding(24)
+            .onAppear {
+                if reduceMotion {
+                    shownDays = days
+                } else {
+                    withAnimation(.easeOut(duration: 0.7)) { shownDays = days }
+                }
+            }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("onboarding-number")
         }
     }
 
     private var yearBar: some View {
-        let fraction = OnboardingMath.yearFraction(hoursPerDay: hours)
+        let fraction = days > 0 ? OnboardingMath.yearFraction(hoursPerDay: hours) * Double(shownDays) / Double(days) : 0
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.line)

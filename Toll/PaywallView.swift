@@ -38,8 +38,8 @@ struct PaywallView: View {
     }
 
     private var personalHeadline: String? {
-        guard let band = model.scrollBand else { return nil }
-        return Copy.paywallTitlePersonal(days: OnboardingMath.daysPerYear(hoursPerDay: band.hoursPerDay))
+        guard let hours = model.scrollHours else { return nil }
+        return Copy.paywallTitlePersonal(days: OnboardingMath.daysPerYear(hoursPerDay: hours))
     }
 
     private func buy() {

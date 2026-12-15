@@ -9,12 +9,18 @@ struct WelcomeView: View {
         PaperScreen {
             VStack(alignment: .leading, spacing: 22) {
                 Spacer()
-                ClerkView(mood: .fresh, size: 190)
-                Text(Copy.welcomeTitle)
-                    .font(Fonts.display(60))
-                Text(Copy.welcomeBody)
-                    .font(.title3)
-                    .foregroundStyle(Theme.muted)
+                ClerkView(mood: .fresh, size: 220)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Copy.welcomeTitle)
+                        .font(Fonts.display(60))
+                    Text(Copy.welcomeBody)
+                        .font(Fonts.strong(24))
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    welcomeStep("square.grid.2x2.fill", Copy.welcomeStepPick)
+                    welcomeStep("book.fill", Copy.welcomeStepPay)
+                    welcomeStep("chart.bar.fill", Copy.welcomeStepRise)
+                }
                 Text(Copy.welcomeFoot)
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
@@ -24,6 +30,20 @@ struct WelcomeView: View {
             }
             .padding(24)
         }
+    }
+}
+
+private func welcomeStep(_ symbol: String, _ text: String) -> some View {
+    HStack(spacing: 14) {
+        Image(systemName: symbol)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Theme.ground)
+            .frame(width: 36, height: 36)
+            .background(Theme.text, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .accessibilityHidden(true)
+        Text(text)
+            .font(.body.weight(.medium))
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -139,7 +159,7 @@ struct HoursView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        HoursScreen { model.answerBand($0) }
+        HoursScreen { model.answerHours($0) }
     }
 }
 
@@ -148,7 +168,7 @@ struct NumberView: View {
 
     var body: some View {
         NumberScreen(
-            hours: model.scrollBand?.hoursPerDay ?? 0,
+            hours: model.scrollHours ?? 0,
             onTry: { model.startDemo() },
             onSkip: { model.finishDemo(completed: false) }
         )

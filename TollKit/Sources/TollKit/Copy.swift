@@ -28,21 +28,30 @@ public enum Copy {
     }
 
     public static let welcomeTitle = "Toll"
-    public static let welcomeBody = "A toll in front of the apps you choose. To cross, you read a few pages or say why, out loud. Each crossing is written down on this iPhone."
+    public static let welcomeBody = "Pay to scroll."
+    public static let welcomeStepPick = "Pick the apps that eat your day."
+    public static let welcomeStepPay = "To open one, read a page or say why."
+    public static let welcomeStepRise = "Keep opening it and the toll goes up."
+    public static func hoursValue(_ hours: Int) -> String {
+        if hours >= 8 { return "8+ hours" }
+        return hours == 1 ? "1 hour" : "\(hours) hours"
+    }
+    public static let hoursDayCaption = "of a 24-hour day"
+    public static let hoursSliderLabel = "Hours a day"
     public static let welcomeFoot = "About three minutes. No account."
     public static let continueTitle = "Continue"
 
     public static let honestyTitle = "One permission to start."
     public static let honestyLead = "Two more, only if you ask for them."
     public static let screenTimeTitle = "Screen Time"
-    public static let screenTimeBody = "Needed. Toll can put the apps you choose behind a shield and count minutes spent in them. Toll cannot read messages, see what you watch, or learn which sites you open. iOS hands Toll sealed tokens, not names it can send anywhere."
+    public static let screenTimeBody = "Needed. Puts a shield on the apps you choose. Toll cannot read messages or see what you watch."
     public static let notificationsTitle = "Notifications"
-    public static let notificationsBody = "Optional, and asked later. A hand-off from the gate when the direct open is not in use, a two-day trial reminder, and nothing else required."
+    public static let notificationsBody = "Optional, asked later. Opens Toll from the gate and sends one trial reminder."
     public static let microphoneTitle = "Microphone"
-    public static let microphoneBody = "Only if you choose the spoken toll. Your words are transcribed on this iPhone. Audio is not stored."
+    public static let microphoneBody = "Only for the spoken toll. Transcribed on this iPhone. Audio is not stored."
     public static let staysTitle = "What stays here"
-    public static let staysBody = "Your ledger, your reading, and your words stay on this iPhone. No account. Purchases go through Apple. A few step counts can stay here too, and they are never sent. You can turn those counts off."
-    public static let screenTimeOffNote = "Turning Screen Time off in Settings lowers the gate. The ledger records it the next time you open Toll."
+    public static let staysBody = "Your ledger and your words stay on this iPhone. No account."
+    public static let screenTimeOffNote = "Turning Screen Time off lowers the gate. The ledger notes it."
     public static let askNow = "Ask me now"
     public static let notNow = "Not now"
 
@@ -233,17 +242,17 @@ public enum Copy {
     public static let screenTimeOff = "Off for Toll"
     public static let allowInSettings = "Allow in Settings"
     public static let changeGate = "Change the gate"
-    public static let loosenExplain = "Removing an app waits 24 hours. Adding one happens now. You can cancel a removal."
+    public static let loosenExplain = "Removing an app waits 24 hours. Adding one is instant."
     public static let cancelRemoval = "Cancel removal"
     public static let emergencyTitle = "Open the gate for one hour"
-    public static let emergencyBody = "This lowers every shield you set. The ledger records it. You can do this once every 7 days. The gate is set to go back up after an hour, including if the phone restarts."
+    public static let emergencyBody = "Lowers every shield for one hour. Once every 7 days. The ledger records it."
     public static let emergencySeal = "The seal is your promise, not a cage."
     public static let emergencyButton = "Open for 1 hour"
     public static let emergencyCooling = "Used recently. Available again in 7 days."
     public static let soundsTitle = "Sounds"
-    public static let soundsBody = "A ticket punch, a page, a stamp. Silent mode mutes them. Haptics follow your iPhone settings."
+    public static let soundsBody = "Silent mode mutes them."
     public static let countsTitle = "Anonymous counts"
-    public static let countsBody = "A few step counts stay on this iPhone: trial started, which toll you picked, crossings, turn-backs. They are never sent."
+    public static let countsBody = "Kept on this iPhone. Never sent."
     public static let diagnostics = "Diagnostics"
     public static let diagnosticsBody = "A log file in the shared store. The shield screen itself does not write it. The app and the gate's timers do."
     public static let manageSubscription = "Manage subscription"
@@ -293,7 +302,7 @@ public enum Copy {
     public static func numberKicker(hours: Int) -> String { "At \(hours) hours a day" }
     public static func numberDays(_ days: Int) -> String { days == 1 ? "1 day" : "\(days) days" }
     public static let numberLine = "a year, awake, on a feed."
-    public static let numberNote = "A day here is 24 hours. The count uses the low end of your answer."
+    public static let numberNote = "A day here is 24 hours."
     public static func numberBarLabel(days: Int) -> String { "\(days) of 365 days" }
     public static let numberCTA = "Try one crossing"
     public static let skipDemo = "Skip this"
