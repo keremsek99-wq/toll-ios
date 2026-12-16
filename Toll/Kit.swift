@@ -208,8 +208,9 @@ struct StatTile: View {
                 .foregroundStyle(inked ? Theme.ground : Theme.text)
             Text(label)
                 .font(Typo.kicker)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
+                // A single word stays on one line and shrinks; it is never broken with a hyphen.
+                .lineLimit(label.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.5)
                 .allowsTightening(true)
                 .foregroundStyle(inked ? Theme.mutedOnDark : Theme.muted)
         }
