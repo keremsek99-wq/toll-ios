@@ -100,6 +100,7 @@ struct HomeView: View {
                 StatTile(value: "\(todayPaid.count)", label: Copy.statCrossings)
                 StatTile(value: "\(todayMinutes)", label: Copy.statMinutesBought)
             }
+            .fixedSize(horizontal: false, vertical: true)
             DayStrip(
                 paid: todayPaid.map { event in
                     DayStrip.Mark(id: event.id, start: dayFraction(event.at), width: Double(event.minutes ?? 0) / 1440)

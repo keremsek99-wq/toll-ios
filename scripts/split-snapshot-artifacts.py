@@ -31,7 +31,7 @@ def main() -> None:
                 if not source.exists():
                     continue
                 stem = suggested.split("_0_")[0]
-                if stem.startswith("screen-"):
+                if stem.startswith("screen-") or stem.startswith("large-"):
                     shutil.copyfile(source, screens / f"{stem}.png")
                 elif stem.startswith("paywall-") or stem.startswith("onboarding-"):
                     shutil.copyfile(source, paywall / f"{stem}.png")

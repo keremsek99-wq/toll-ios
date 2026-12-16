@@ -56,7 +56,7 @@ public enum Copy {
     public static let notNow = "Not now"
 
     public static let pickTitle = "Choose what sits behind the toll."
-    public static let pickBody = "Apps, categories, and sites. You can change this later. Removing one waits 24 hours. Adding one happens now."
+    public static let pickBody = "Apps, categories, and sites. You can change this later."
     public static let useThisGate = "Use this gate"
     public static let pickEmpty = "Choose at least one app or site."
 
@@ -186,6 +186,7 @@ public enum Copy {
     public static let payTheToll = "Pay the toll"
 
     public static let spokenTitle = "Say why, out loud"
+    public static let spokenAsk = "What for, and for how long?"
     public static let spokenLead = "Say what you are opening it for, and how long you mean to stay. The gate opens for 5 minutes either way."
     public static let spokenEnglish = "English is what Toll can read back: a reason, and a time."
     public static let startSpeaking = "Start speaking"

@@ -30,13 +30,15 @@ struct PaperScreen<Content: View>: View {
 
 /// Primary action on paper and signal grounds.
 struct InkButton: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button)
             .foregroundStyle(Theme.ground)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.text, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .opacity(configuration.isPressed ? 0.82 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.3)
     }
 }
 
@@ -206,10 +208,14 @@ struct StatTile: View {
                 .foregroundStyle(inked ? Theme.ground : Theme.text)
             Text(label)
                 .font(Typo.kicker)
+                // A single word stays on one line and shrinks; it is never broken with a hyphen.
+                .lineLimit(label.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.5)
+                .allowsTightening(true)
                 .foregroundStyle(inked ? Theme.mutedOnDark : Theme.muted)
         }
         .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(inked ? Theme.text : Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
         .accessibilityElement(children: .combine)

@@ -150,17 +150,14 @@ struct ReadingView: View {
                                 lineView(index: index, line: line, count: current.lines.count)
                             }
                         }
-                        .padding(.vertical, 8)
+                        .padding(16)
                     }
+                    .background(Theme.page, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
                     Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
                         .font(.footnote)
-                    Text(linesOpen(current) ? Copy.oneLine : Copy.noClock)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.text.opacity(0.6))
-                    Text(linesOpen(current) ? Copy.priceIsAttention : Copy.barCaption)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.text.opacity(0.6))
                     Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
                         keep(current)
                     }
@@ -233,7 +230,7 @@ struct ReadingView: View {
             Text(line)
                 .font(.system(.title3, design: .serif))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .opacity(open ? (selectable ? 1 : 0.45) : 0.35)
+                .opacity(open ? (selectable ? 1 : 0.5) : 1)
         }
         if index == count - 1 {
             return AnyView(row.onScrollVisibilityChange(threshold: 0.8) { visible in
@@ -284,15 +281,13 @@ struct SpokenView: View {
         InkScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Image(systemName: "waveform")
-                        .font(.title2)
-                        .foregroundStyle(Theme.accentText)
-                        .frame(width: 64, height: 64)
-                        .background(Theme.surface, in: Circle())
+                    GateScene(mood: ClerkMood.atGate(pages: max(1, model.snapshot.pagesRequired)), size: 150)
+                    SpeechBubble(text: Copy.spokenAsk)
+                        .padding(.top, -6)
                     Text(Copy.spokenTitle)
                         .font(Typo.title)
-                    Text(Copy.spokenLead)
                     Text(Copy.spokenEnglish)
+                        .font(.footnote)
                         .foregroundStyle(Theme.muted)
                     progress
                     Text(Copy.silenceNote)

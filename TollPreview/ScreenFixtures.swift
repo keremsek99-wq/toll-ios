@@ -23,6 +23,16 @@ enum ScreenFixtures {
             snapshot.stage = "honesty"
             snapshot.shieldsLive = false
             snapshot.selectionData = nil
+        case "screen-screentime":
+            snapshot.stage = "screenTime"
+            snapshot.shieldsLive = false
+            snapshot.selectionData = nil
+        case "screen-pick":
+            snapshot.stage = "pick"
+            snapshot.shieldsLive = false
+            snapshot.selectionData = nil
+        case "screen-home-pending":
+            snapshot.pending = PendingCrossing(token: appToken, displayName: "Maps", createdAt: now)
         case "screen-home-empty":
             break
         case "screen-home-events":
