@@ -47,7 +47,7 @@ require_present() {
 
 for secret in \
   IOS_DIST_P12_BASE64 IOS_DIST_P12_PASSWORD \
-  PROFILE_APP_BASE64 PROFILE_MONITOR_BASE64 PROFILE_SHIELDACTION_BASE64 PROFILE_SHIELDCONFIG_BASE64 \
+  PROFILE_APP_BASE64 PROFILE_MONITOR_BASE64 PROFILE_SHIELDACTION_BASE64 PROFILE_SHIELDCONFIG_BASE64 PROFILE_REPORT_BASE64 \
   ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 APPLE_TEAM_ID
 do
   require_present "$secret"
@@ -123,12 +123,14 @@ NAME_APP=""
 NAME_MONITOR=""
 NAME_SHIELDACTION=""
 NAME_SHIELDCONFIG=""
+NAME_REPORT=""
 
 if [ "$READY" -eq 1 ]; then
   decode_profile "app" PROFILE_APP_BASE64 "com.keremsekerci.toll" NAME_APP
   decode_profile "monitor" PROFILE_MONITOR_BASE64 "com.keremsekerci.toll.monitor" NAME_MONITOR
   decode_profile "shieldaction" PROFILE_SHIELDACTION_BASE64 "com.keremsekerci.toll.shieldaction" NAME_SHIELDACTION
   decode_profile "shieldconfig" PROFILE_SHIELDCONFIG_BASE64 "com.keremsekerci.toll.shieldconfig" NAME_SHIELDCONFIG
+  decode_profile "report" PROFILE_REPORT_BASE64 "com.keremsekerci.toll.report" NAME_REPORT
 fi
 
 BUILD_NUMBER="${GITHUB_RUN_NUMBER:-1}"
@@ -166,11 +168,11 @@ if [ "$READY" -ne 1 ]; then
   cat <<'EOF'
 
 The profiles installed in GitHub Actions do not yet authorize this archive to be signed for TestFlight.
-Family Controls (Distribution) has to be present on each of the four App Store profiles, along with the app group group.com.keremsekerci.toll.
+Family Controls (Distribution) has to be present on each of the five App Store profiles, along with the app group group.com.keremsekerci.toll.
 
 What to do:
-1. In Certificates, Identifiers & Profiles, open all four App IDs and confirm Family Controls (Distribution) is enabled under Additional Capabilities.
-2. Regenerate the four App Store profiles and update PROFILE_APP_BASE64, PROFILE_MONITOR_BASE64, PROFILE_SHIELDACTION_BASE64, and PROFILE_SHIELDCONFIG_BASE64.
+1. In Certificates, Identifiers & Profiles, open all five App IDs and confirm Family Controls (Distribution) is enabled under Additional Capabilities.
+2. Regenerate the five App Store profiles and update PROFILE_APP_BASE64, PROFILE_MONITOR_BASE64, PROFILE_SHIELDACTION_BASE64, PROFILE_SHIELDCONFIG_BASE64, and PROFILE_REPORT_BASE64.
 3. Re-run this workflow.
 EOF
   exit 1
@@ -198,6 +200,7 @@ TOLL_PROFILE_APP = ${NAME_APP}
 TOLL_PROFILE_MONITOR = ${NAME_MONITOR}
 TOLL_PROFILE_SHIELDACTION = ${NAME_SHIELDACTION}
 TOLL_PROFILE_SHIELDCONFIG = ${NAME_SHIELDCONFIG}
+TOLL_PROFILE_REPORT = ${NAME_REPORT}
 EOF
 }
 
@@ -227,6 +230,8 @@ write_export_options() {
 		<string>${NAME_SHIELDACTION}</string>
 		<key>com.keremsekerci.toll.shieldconfig</key>
 		<string>${NAME_SHIELDCONFIG}</string>
+		<key>com.keremsekerci.toll.report</key>
+		<string>${NAME_REPORT}</string>
 	</dict>
 </dict>
 </plist>
@@ -277,7 +282,7 @@ chmod 600 "${HOME}/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
 if ! xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"; then
   echo "Upload failed."
   echo "If Apple reports that no application record was found, confirm Toll: Pay to Scroll exists for bundle com.keremsekerci.toll."
-  echo "If Apple reports an invalid profile or a missing entitlement, regenerate the four App Store profiles after Family Controls (Distribution) is enabled and update the PROFILE_* secrets."
+  echo "If Apple reports an invalid profile or a missing entitlement, regenerate the five App Store profiles after Family Controls (Distribution) is enabled and update the PROFILE_* secrets."
   exit 1
 fi
 

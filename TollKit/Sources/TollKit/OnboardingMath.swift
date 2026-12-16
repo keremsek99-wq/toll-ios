@@ -65,6 +65,19 @@ public enum OnboardingMath {
         return Int((Double(hoursPerDay) * 365.0 / 24.0).rounded())
     }
 
+    /// Full 24-hour days in a year from measured seconds over the days that had any use.
+    public static func daysPerYear(totalSeconds: Double, daysWithUse: Int) -> Int {
+        guard totalSeconds > 0, daysWithUse > 0 else { return 0 }
+        let hoursPerDay = totalSeconds / 3600.0 / Double(daysWithUse)
+        return Int((hoursPerDay * 365.0 / 24.0).rounded())
+    }
+
+    /// Whole minutes a day from measured seconds over the days that had any use.
+    public static func minutesPerDay(totalSeconds: Double, daysWithUse: Int) -> Int {
+        guard totalSeconds > 0, daysWithUse > 0 else { return 0 }
+        return Int((totalSeconds / 60.0 / Double(daysWithUse)).rounded())
+    }
+
     /// Share of the year, 0...1, for the bar under the figure.
     public static func yearFraction(hoursPerDay: Int) -> Double {
         guard hoursPerDay > 0 else { return 0 }
