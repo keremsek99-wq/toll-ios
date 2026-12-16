@@ -69,8 +69,12 @@ struct HonestyView: View {
                     Text(Copy.screenTimeOffNote)
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
-                    Button(Copy.askNow) { model.setStage("screenTime") }
-                        .buttonStyle(InkButton())
+                    Button(Copy.askNow) {
+                        // One tap: move to the Screen Time step and raise the iOS prompt over it.
+                        model.setStage("screenTime")
+                        Task { await model.requestScreenTime() }
+                    }
+                    .buttonStyle(InkButton())
                         .padding(.top, 8)
                 }
                 .padding(24)
