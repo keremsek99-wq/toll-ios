@@ -215,7 +215,7 @@ struct StatTile: View {
                 .foregroundStyle(inked ? Theme.mutedOnDark : Theme.muted)
         }
         .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(inked ? Theme.text : Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
         .accessibilityElement(children: .combine)
