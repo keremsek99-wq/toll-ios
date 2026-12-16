@@ -124,7 +124,12 @@ struct ScreenTimeStep: View {
     var body: some View {
         DarkScreen {
             VStack(alignment: .leading, spacing: 16) {
-                Kicker(text: Copy.stepOneOfTwo, color: Theme.mutedOnDark)
+                HStack(alignment: .top) {
+                    Kicker(text: Copy.stepOneOfTwo, color: Theme.mutedOnDark)
+                    Spacer()
+                    ClerkView(mood: .fresh, size: 110)
+                        .accessibilityHidden(true)
+                }
                 Text(Copy.screenTimeTitle)
                     .font(Fonts.display(52, relativeTo: .largeTitle))
                     .foregroundStyle(Theme.ground)
@@ -149,11 +154,6 @@ struct ScreenTimeStep: View {
                     .buttonStyle(GhostButton())
             }
             .padding(24)
-            .overlay(alignment: .topTrailing) {
-                ClerkView(mood: .fresh, size: 130)
-                    .offset(x: 30, y: -6)
-                    .accessibilityHidden(true)
-            }
         }
     }
 }

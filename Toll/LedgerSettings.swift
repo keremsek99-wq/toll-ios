@@ -61,6 +61,7 @@ struct LedgerView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(Theme.text, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) } }
     }
 
@@ -122,7 +123,6 @@ struct SettingsView: View {
     @State private var confirmEmergency = false
     @State private var confirmErase = false
     @AppStorage(Feedback.soundsKey) private var soundsOn = true
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PaperScreen {
@@ -196,12 +196,7 @@ struct SettingsView: View {
                             isOn: Binding(get: { model.snapshot.stepsEnabled }, set: { model.setStepsEnabled($0) })
                         )
                     }
-                    if typeSize.isAccessibilitySize {
-                        VStack(spacing: 12) { toggles }
-                    } else {
-                        HStack(alignment: .top, spacing: 12) { toggles }
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    VStack(spacing: 12) { toggles }
                     if let url = reviewURL {
                         Link(destination: url) {
                             tile(fill: Theme.accent) {
@@ -306,7 +301,6 @@ struct SettingsView: View {
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private func row(_ title: String, detail: String? = nil) -> some View {
