@@ -22,20 +22,37 @@ struct SourceScreen: View {
     var onPick: (HeardFrom?) -> Void
 
     var body: some View {
-        InkScreen {
+        DarkScreen {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Kicker(text: Copy.stepOneOfTwo, color: Theme.mutedOnDark)
                     Text(Copy.sourceTitle)
-                        .font(Typo.title)
-                    Text(Copy.sourceBody)
-                        .foregroundStyle(Theme.muted)
-                        .padding(.bottom, 8)
+                        .font(Fonts.display(26, relativeTo: .title2))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 10)
                     ForEach(HeardFrom.allCases, id: \.rawValue) { source in
-                        AnswerButton(title: source.label) { onPick(source) }
-                    }
-                    Button(Copy.skip) { onPick(nil) }
+                        Button { onPick(source) } label: {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(source.label)
+                                    .font(Fonts.display(38, relativeTo: .largeTitle))
+                                    .foregroundStyle(Theme.ground)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.5)
+                                    .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                                Rectangle()
+                                    .fill(Theme.surface.opacity(0.2))
+                                    .frame(height: 3)
+                            }
+                            .contentShape(Rectangle())
+                        }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.muted)
+                    }
+                    Text(Copy.sourceBody)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.mutedOnDark)
+                        .padding(.top, 12)
+                    Button(Copy.skip) { onPick(nil) }
+                        .font(.body.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .padding(24)
@@ -54,37 +71,43 @@ struct HoursScreen: View {
     private var whole: Int { Int(hours.rounded()) }
 
     var body: some View {
-        InkScreen {
-            VStack(alignment: .leading, spacing: 14) {
+        SplitScreen {
+            VStack(alignment: .leading, spacing: 0) {
+                Kicker(text: Copy.stepTwoOfTwo)
                 Text(Copy.hoursTitle)
-                    .font(Typo.title)
-                Text(Copy.hoursBody)
-                    .foregroundStyle(Theme.muted)
-                Spacer()
-                HStack(alignment: .bottom, spacing: 12) {
-                    ClerkView(mood: ClerkMood.atGate(pages: whole), size: 110)
-                    Text(Copy.hoursValue(whole))
-                        .font(Fonts.display(52))
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                        .contentTransition(.numericText(value: hours))
-                        .animation(.snappy(duration: 0.2), value: whole)
-                }
-                dayBar
-                Slider(value: $hours, in: 1...8, step: 1)
-                    .tint(Theme.accent)
-                    .accessibilityLabel(Copy.hoursSliderLabel)
-                    .accessibilityValue(Copy.hoursValue(whole))
-                    .accessibilityIdentifier("onboarding-hours-dial")
-                Spacer()
-                Button(Copy.continueTitle) { onPick(whole) }
-                    .buttonStyle(SignalButton())
+                    .font(Fonts.display(26, relativeTo: .title2))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+                GiantText(text: Copy.hoursDigits(whole), size: 300)
+                    .compact(height: 250)
+                    .contentTransition(.numericText(value: hours))
+                    .animation(.snappy(duration: 0.2), value: whole)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .bottomTrailing) {
+                        ClerkView(mood: ClerkMood.atGate(pages: whole), size: 160)
+                            .offset(x: 50, y: 6)
+                    }
+                Text(Copy.hoursUnit(whole))
+                    .font(Fonts.display(38, relativeTo: .title))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(24)
-            .sensoryFeedback(.selection, trigger: whole)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("onboarding-hours")
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 22)
+        } sheet: {
+            dayBar
+            Slider(value: $hours, in: 1...8, step: 1)
+                .tint(Theme.ground)
+                .accessibilityLabel(Copy.hoursSliderLabel)
+                .accessibilityValue(Copy.hoursValue(whole))
+                .accessibilityIdentifier("onboarding-hours-dial")
+            Spacer(minLength: 12)
+            Button(Copy.continueTitle) { onPick(whole) }
+                .buttonStyle(SunButton())
         }
+        .sensoryFeedback(.selection, trigger: whole)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("onboarding-hours")
     }
 
     /// Twenty-four cells, one per hour of the day.
@@ -93,14 +116,15 @@ struct HoursScreen: View {
             HStack(spacing: 3) {
                 ForEach(0..<24, id: \.self) { cell in
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(cell < whole ? Theme.accent : Theme.text.opacity(0.16))
-                        .frame(height: 26)
+                        .fill(cell < whole ? Theme.accent : Theme.surface.opacity(0.2))
+                        .frame(height: 28)
                 }
             }
             .animation(.snappy(duration: 0.2), value: whole)
-            Text(Copy.hoursDayCaption)
+            Text(Copy.hoursDayCaption + ". " + Copy.hoursBody)
                 .font(.footnote)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Theme.mutedOnDark)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityHidden(true)
     }

@@ -411,47 +411,58 @@ struct AfterOpenView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen(ground: Theme.accent) {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(Copy.tollPaid)
-                    .font(Typo.title)
-                ReceiptCard(ground: Theme.accent) {
+        SplitScreen {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Kicker(text: Copy.tollPaid)
                     TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
-                        .font(.headline)
-                    ReceiptRow(label: Copy.receiptOpenFor, value: Copy.minutesShort(model.lastGrantMinutes))
-                    ReceiptRow(label: Copy.receiptPaid, value: paidText)
-                    if let closes {
-                        ReceiptRow(label: Copy.receiptCloses, value: closes)
+                        .font(.footnote.weight(.semibold))
+                }
+                GiantText(text: "\(model.lastGrantMinutes)", size: 300)
+                    .compact(height: 250)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .bottomTrailing) {
+                        ClerkView(mood: .calm, size: 160)
+                            .offset(x: 50, y: 6)
                     }
-                } bottom: {
-                    if let line = pass?.keptLines.last {
-                        Kicker(text: Copy.receiptKept)
-                        Text(line)
-                            .font(Typo.quote)
-                    } else if let intention = pass?.intention {
-                        Kicker(text: Copy.receiptSaid)
-                        Text(intention)
-                            .font(Typo.quote)
-                    } else {
-                        Text(Copy.gateCloses)
-                            .font(Typo.receipt)
-                    }
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Copy.goTo)
-                    TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
-                    Text(Copy.fromHome)
-                }
-                .font(.body.weight(.medium))
-                if pass?.toll == "reading" {
-                    Text(Copy.earlyExitRule)
-                        .font(.footnote)
-                }
-                Spacer()
-                Button(Copy.done) { model.routes.removeAll() }
-                    .buttonStyle(InkButton())
+                Text(Copy.minutesWord(model.lastGrantMinutes))
+                    .font(Fonts.display(38, relativeTo: .title))
             }
-            .padding(24)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 22)
+        } sheet: {
+            SheetRow(label: Copy.receiptPaid, value: paidText)
+            if let closes {
+                SheetRow(label: Copy.receiptCloses, value: closes)
+            }
+            if let line = pass?.keptLines.last {
+                Kicker(text: Copy.receiptKept, color: Theme.mutedOnDark)
+                Text(line)
+                    .font(Typo.quote)
+            } else if let intention = pass?.intention {
+                Kicker(text: Copy.receiptSaid, color: Theme.mutedOnDark)
+                Text(intention)
+                    .font(Typo.quote)
+            } else {
+                Text(Copy.gateCloses)
+                    .foregroundStyle(Theme.mutedOnDark)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(Copy.goTo)
+                TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
+                Text(Copy.fromHome)
+            }
+            .font(.body.weight(.medium))
+            if pass?.toll == "reading" {
+                Text(Copy.earlyExitRule)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.mutedOnDark)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 12)
+            Button(Copy.done) { model.routes.removeAll() }
+                .buttonStyle(SunButton())
         }
         .navigationBarBackButtonHidden(true)
     }

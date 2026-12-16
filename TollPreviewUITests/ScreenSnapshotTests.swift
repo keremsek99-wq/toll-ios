@@ -3,7 +3,7 @@ import XCTest
 final class ScreenSnapshotTests: XCTestCase {
     func testScreens() {
         capture("screen-welcome", text: "About three minutes. No account.")
-        capture("screen-honesty", text: "One permission to start.")
+        capture("screen-honesty", text: "Screen Time")
         capture("screen-home-empty", text: "The gate is up.")
         capture("screen-home-events", text: "The room is the same.")
         capture("screen-toll", text: "Waiting at the gate")

@@ -6,43 +6,49 @@ struct WelcomeView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen {
-            VStack(alignment: .leading, spacing: 22) {
-                Spacer()
-                ClerkView(mood: .fresh, size: 220)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Copy.welcomeTitle)
-                        .font(Fonts.display(60))
-                    Text(Copy.welcomeBody)
-                        .font(Fonts.strong(24))
+        SplitScreen {
+            VStack(alignment: .leading, spacing: 0) {
+                Kicker(text: Copy.appName)
+                    .padding(.bottom, 4)
+                ForEach(Copy.welcomeWords, id: \.self) { word in
+                    GiantText(text: word, size: 104)
+                        .compact(height: 96)
                 }
-                VStack(alignment: .leading, spacing: 14) {
-                    welcomeStep("square.grid.2x2.fill", Copy.welcomeStepPick)
-                    welcomeStep("book.fill", Copy.welcomeStepPay)
-                    welcomeStep("chart.bar.fill", Copy.welcomeStepRise)
-                }
-                Text(Copy.welcomeFoot)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-                Spacer()
-                Button(Copy.continueTitle) { model.setStage("source") }
-                    .buttonStyle(InkButton())
             }
-            .padding(24)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .trailing) {
+                ClerkView(mood: .fresh, size: 170)
+                    .offset(x: 34, y: -34)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Copy.welcomeBody)
+            .accessibilityAddTraits(.isHeader)
+        } sheet: {
+            welcomeStep(1, Copy.welcomeStepPick)
+            welcomeStep(2, Copy.welcomeStepPay)
+            welcomeStep(3, Copy.welcomeStepRise)
+            Spacer(minLength: 12)
+            Button(Copy.continueTitle) { model.setStage("source") }
+                .buttonStyle(SunButton())
+            Text(Copy.welcomeFoot)
+                .font(.footnote)
+                .foregroundStyle(Theme.mutedOnDark)
+                .frame(maxWidth: .infinity)
         }
     }
 }
 
-private func welcomeStep(_ symbol: String, _ text: String) -> some View {
-    HStack(spacing: 14) {
-        Image(systemName: symbol)
-            .font(.body.weight(.semibold))
+private func welcomeStep(_ number: Int, _ text: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+        Text("\(number)")
+            .font(Fonts.display(22, relativeTo: .title3))
             .foregroundStyle(Theme.ground)
-            .frame(width: 36, height: 36)
-            .background(Theme.text, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .frame(minWidth: 18, alignment: .leading)
             .accessibilityHidden(true)
         Text(text)
-            .font(.body.weight(.medium))
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -51,35 +57,64 @@ struct HonestyView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen {
+        DarkScreen {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    Text(Copy.honestyTitle)
-                        .font(Typo.title)
-                    Text(Copy.honestyLead)
-                        .foregroundStyle(Theme.muted)
-                    SlipSurface {
-                        VStack(alignment: .leading, spacing: 16) {
-                            PaperIconRow(symbol: "hourglass", title: Copy.screenTimeTitle, detail: Copy.screenTimeBody)
-                            PaperIconRow(symbol: "bell", title: Copy.notificationsTitle, detail: Copy.notificationsBody)
-                            PaperIconRow(symbol: "mic", title: Copy.microphoneTitle, detail: Copy.microphoneBody)
-                            PaperIconRow(symbol: "lock", title: Copy.staysTitle, detail: Copy.staysBody)
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .center, spacing: 14) {
+                        GiantText(text: "1", size: 280, color: Theme.ground)
+                            .compact(height: 230)
+                        Text(Copy.honestyBig)
+                            .font(Fonts.display(34, relativeTo: .title))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Copy.honestyTitle)
+                    .accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Kicker(text: Copy.honestyNeeded)
+                        Text(Copy.screenTimeTitle)
+                            .font(Fonts.display(36, relativeTo: .title))
+                        Text(Copy.screenTimeBody)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(Theme.text)
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.ground, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    VStack(alignment: .leading, spacing: 8) {
+                        Kicker(text: Copy.honestyLater, color: Theme.mutedOnDark)
+                        HStack(spacing: 8) {
+                            laterChip(Copy.notificationsTitle)
+                            laterChip(Copy.microphoneTitle)
                         }
                     }
-                    Text(Copy.screenTimeOffNote)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
+                    Text(Copy.honestyStays)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.mutedOnDark)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button(Copy.askNow) {
                         // One tap: move to the Screen Time step and raise the iOS prompt over it.
                         model.setStage("screenTime")
                         Task { await model.requestScreenTime() }
                     }
-                    .buttonStyle(InkButton())
-                        .padding(.top, 8)
+                    .buttonStyle(SunButton())
+                    .padding(.top, 8)
                 }
                 .padding(24)
             }
         }
+        .overlay(alignment: .topTrailing) {
+            ClerkView(mood: .calm, size: 120)
+                .offset(x: 34, y: 4)
+        }
+    }
+
+    private func laterChip(_ title: String) -> some View {
+        Text(title)
+            .font(Fonts.strong(17))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.surface.opacity(0.3), lineWidth: 3))
     }
 }
 

@@ -158,3 +158,59 @@ struct YearDots: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Light top with one huge word or number, dark sheet below. Scrolls when the content is taller than the screen,
+/// and the sheet always reaches the bottom edge.
+struct SplitScreen<Top: View, Sheet: View>: View {
+    var ground: Color = Theme.ground
+    @ViewBuilder var top: () -> Top
+    @ViewBuilder var sheet: () -> Sheet
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                VStack(spacing: 0) {
+                    ground
+                    Theme.text
+                }
+                .ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        top()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .background(ground)
+                        DarkSheet { sheet() }
+                            .background(ground)
+                    }
+                    .frame(minHeight: geo.size.height, alignment: .top)
+                }
+            }
+        }
+        .foregroundStyle(Theme.text)
+        .tint(Theme.text)
+        .preferredColorScheme(.light)
+    }
+}
+
+/// Label and value on one line in the dark sheet, with a dashed rule under it.
+struct SheetRow: View {
+    var label: String
+    var value: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(label)
+                    .foregroundStyle(Theme.mutedOnDark)
+                Spacer(minLength: 12)
+                Text(value)
+                    .font(Fonts.strong(19))
+            }
+            Rectangle()
+                .fill(Theme.surface.opacity(0.2))
+                .frame(height: 2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

@@ -307,6 +307,16 @@ public enum Copy {
     public static let numberDaysLine = "days a year, awake, on a feed."
     public static let numberDotsNote = "One dot is one day of the year."
     public static func homePagesToCross(_ pages: Int) -> String { pages == 1 ? "page to cross." : "pages to cross." }
+    public static let welcomeWords = ["Pay", "to", "scroll."]
+    public static let stepOneOfTwo = "1 of 2"
+    public static let stepTwoOfTwo = "2 of 2"
+    public static func hoursUnit(_ hours: Int) -> String { hours == 1 ? "hour a day." : "hours a day." }
+    public static func hoursDigits(_ hours: Int) -> String { hours >= 8 ? "8+" : "\(hours)" }
+    public static let honestyBig = "permission\nto start."
+    public static let honestyNeeded = "Needed"
+    public static let honestyLater = "Later, only if you use them"
+    public static let honestyStays = "Your ledger and your words stay on this iPhone. Audio is not stored. No account."
+    public static func minutesWord(_ minutes: Int) -> String { minutes == 1 ? "minute." : "minutes." }
     public static let gateRead = "Read"
     public static let gateSay = "Say why"
     public static func gateReadLine(pages: Int) -> String { "\(pagesShort(pages)) \u{00B7} buys 15 min" }
