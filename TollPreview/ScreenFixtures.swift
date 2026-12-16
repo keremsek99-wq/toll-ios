@@ -53,6 +53,12 @@ enum ScreenFixtures {
         case "screen-ledger":
             snapshot.events = ledgerEvents(now: now)
             model.routes = [.ledger]
+        case "screen-week":
+            snapshot.events = weekEvents(now: now)
+            snapshot.keptLines = [
+                KeptLine(id: UUID(), at: now, text: "The room is the same.", passageTitle: "Morning kitchen")
+            ]
+            model.routes = [.week]
         case "screen-rules":
             model.authApproved = true
             model.routes = [.settings]
@@ -73,6 +79,18 @@ enum ScreenFixtures {
     private static func ledgerEvents(now: Date) -> [LedgerEvent] {
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
         return [turnedBack(at: time(on: yesterday, hour: 11, minute: 0))] + todayEvents(now: now)
+    }
+
+    private static func weekEvents(now: Date) -> [LedgerEvent] {
+        let calendar = Calendar.current
+        let start = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        var events: [LedgerEvent] = []
+        for offset in [0, 1, 3] {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: start), day <= now else { continue }
+            events.append(turnedBack(at: time(on: day, hour: 10, minute: 15)))
+            events.append(paid(at: time(on: day, hour: 20, minute: 40), minutes: 15, pages: 3))
+        }
+        return events + todayEvents(now: now)
     }
 
     private static func readingPass(now: Date) -> PassRecord {

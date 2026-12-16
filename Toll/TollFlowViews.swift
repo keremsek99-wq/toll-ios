@@ -197,7 +197,7 @@ struct ReadingView: View {
                         Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
-                        Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
+                        Button(selected == nil ? Copy.readingPickLine : (pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine)) {
                             keep(current)
                         }
                         .buttonStyle(InkButton())
@@ -354,29 +354,37 @@ struct SpokenView: View {
                             .font(.body.weight(.semibold))
                     }
                     phaseMessage
-                    if speech.phase == .listening {
-                        Button(Copy.stopSpeaking) {
-                            Task { await finish(force: true) }
-                        }
-                        .buttonStyle(InkButton())
-                    } else {
-                        Button(Copy.startSpeaking) {
-                            notice = nil
-                            Feedback.micBusy = true
-                            Task { await speech.start() }
-                        }
-                        .buttonStyle(InkButton())
-                    }
-                    Button(Copy.openFive) {
-                        Task { await finish(force: false) }
-                    }
-                    .buttonStyle(InkButton())
-                    .disabled(!canOpen)
-                    Button(Copy.turnBack) { model.turnBack() }
-                        .buttonStyle(.plain)
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .padding(24)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 10) {
+                        if speech.phase == .listening {
+                            Button(Copy.stopSpeaking) {
+                                Task { await finish(force: true) }
+                            }
+                            .buttonStyle(InkButton())
+                        } else {
+                            Button(Copy.startSpeaking) {
+                                notice = nil
+                                Feedback.micBusy = true
+                                Task { await speech.start() }
+                            }
+                            .buttonStyle(InkButton())
+                        }
+                        Button(Copy.openFive) {
+                            Task { await finish(force: false) }
+                        }
+                        .buttonStyle(InkButton())
+                        .disabled(!canOpen)
+                        Button(Copy.turnBack) { model.turnBack() }
+                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 10)
+                .padding(.bottom, 4)
+                .background(Theme.accent)
             }
         }
         .overlay(alignment: .topTrailing) {

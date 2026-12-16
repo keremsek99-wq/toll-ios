@@ -60,6 +60,7 @@ struct LedgerView: View {
         .navigationTitle(Copy.ledger)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(Theme.text, for: .navigationBar)
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) } }
     }
 
@@ -121,87 +122,124 @@ struct SettingsView: View {
     @State private var confirmEmergency = false
     @State private var confirmErase = false
     @AppStorage(Feedback.soundsKey) private var soundsOn = true
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PaperScreen {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 12) {
                     Text(Copy.settingsTitle)
-                        .font(Typo.title)
-                    LabeledContent(Copy.screenTimeRow, value: model.authApproved ? Copy.screenTimeOn : Copy.screenTimeOff)
-                    Text(Copy.screenTimeOffNote)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                    if !model.authApproved {
-                        Button(Copy.allowInSettings) { openSettings() }
-                            .buttonStyle(OutlineButton())
-                        Button(Copy.askNow) { Task { await model.requestScreenTime() } }
-                            .buttonStyle(InkButton())
-                    }
-                    Button(Copy.changeGate) {
-                        selection = TokenCoding.decodeSelection(model.snapshot.selectionData) ?? FamilyActivitySelection()
-                        showPicker = true
-                    }
-                    .buttonStyle(OutlineButton())
-                    Text(Copy.loosenExplain)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                    ForEach(model.snapshot.loosen) { request in
-                        VStack(alignment: .leading, spacing: 6) {
-                            TokenLabel(token: request.token, fallback: "An app")
-                            Text(request.applyAt.formatted(date: .abbreviated, time: .shortened))
-                                .font(.footnote)
-                                .foregroundStyle(Theme.muted)
-                            Button(Copy.cancelRemoval) { model.cancelLoosen(request.id) }
-                                .font(.footnote)
+                        .font(Fonts.display(44, relativeTo: .largeTitle))
+                    tile {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(Copy.screenTimeRow).font(Fonts.strong(20))
+                            Spacer()
+                            Text(model.authApproved ? Copy.screenTimeOn : Copy.screenTimeOff)
+                                .font(Fonts.strong(16))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(model.authApproved ? Theme.ground : Theme.accent, in: Capsule())
+                        }
+                        Text(Copy.screenTimeOffNote)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        if !model.authApproved {
+                            Button(Copy.askNow) { Task { await model.requestScreenTime() } }
+                                .buttonStyle(InkButton())
+                            Button(Copy.allowInSettings) { openSettings() }
+                                .buttonStyle(OutlineButton())
                         }
                     }
-                    Text(Copy.emergencyTitle).font(.headline)
-                    Text(Copy.emergencyBody).foregroundStyle(Theme.muted)
-                    Text(Copy.emergencySeal).font(.system(.body, design: .serif))
-                    if GateService.emergencyAvailable(snapshot: model.snapshot) {
-                        Button(Copy.emergencyButton) { confirmEmergency = true }
-                            .buttonStyle(OutlineButton())
+                    tile {
+                        Text(Copy.rulesGateTile).font(Fonts.strong(20))
+                        Text(Copy.loosenExplain)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        ForEach(model.snapshot.loosen) { request in
+                            VStack(alignment: .leading, spacing: 4) {
+                                TokenLabel(token: request.token, fallback: "An app")
+                                Text(request.applyAt.formatted(date: .abbreviated, time: .shortened))
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.muted)
+                                Button(Copy.cancelRemoval) { model.cancelLoosen(request.id) }
+                                    .font(.footnote.weight(.semibold))
+                            }
+                        }
+                        Button(Copy.changeGate) {
+                            selection = TokenCoding.decodeSelection(model.snapshot.selectionData) ?? FamilyActivitySelection()
+                            showPicker = true
+                        }
+                        .buttonStyle(InkButton())
+                    }
+                    tile(fill: Theme.text) {
+                        Text(Copy.emergencyTitle)
+                            .font(Fonts.strong(20))
+                            .foregroundStyle(Theme.ground)
+                        Text(Copy.emergencyBody)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.mutedOnDark)
+                        Text(Copy.emergencySeal)
+                            .font(.system(.body, design: .serif))
+                            .foregroundStyle(Theme.surface)
+                        if GateService.emergencyAvailable(snapshot: model.snapshot) {
+                            Button(Copy.emergencyButton) { confirmEmergency = true }
+                                .buttonStyle(SunButton())
+                        } else {
+                            Text(Copy.emergencyCooling).foregroundStyle(Theme.mutedOnDark)
+                        }
+                    }
+                    let toggles = Group {
+                        toggleTile(title: Copy.soundsTitle, body: Copy.soundsBody, isOn: $soundsOn)
+                        toggleTile(
+                            title: Copy.countsTitle,
+                            body: Copy.countsBody,
+                            isOn: Binding(get: { model.snapshot.stepsEnabled }, set: { model.setStepsEnabled($0) })
+                        )
+                    }
+                    if typeSize.isAccessibilitySize {
+                        VStack(spacing: 12) { toggles }
                     } else {
-                        Text(Copy.emergencyCooling).foregroundStyle(Theme.muted)
+                        HStack(alignment: .top, spacing: 12) { toggles }
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Toggle(isOn: Binding(get: { model.snapshot.stepsEnabled }, set: { model.setStepsEnabled($0) })) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(Copy.countsTitle)
-                            Text(Copy.countsBody).font(.footnote).foregroundStyle(Theme.muted)
+                    if let url = reviewURL {
+                        Link(destination: url) {
+                            tile(fill: Theme.accent) {
+                                HStack {
+                                    Text(Copy.rateToll).font(Fonts.strong(20))
+                                    Spacer()
+                                    Image(systemName: "star.fill")
+                                }
+                                Text(Copy.rateTollBody).font(.footnote)
+                            }
                         }
+                        .buttonStyle(.plain)
                     }
-                    .tint(Theme.accent)
-                    Toggle(isOn: $soundsOn) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(Copy.soundsTitle)
-                            Text(Copy.soundsBody).font(.footnote).foregroundStyle(Theme.muted)
+                    Kicker(text: Copy.rulesMore)
+                        .padding(.top, 8)
+                    VStack(spacing: 0) {
+                        NavigationLink(value: Route.diagnostics) { row(Copy.diagnostics, detail: Copy.diagnosticsBody) }
+                        Button {
+                            Task {
+                                await subscriptions.restore()
+                                model.noteRestored(subscriptions)
+                            }
+                        } label: { row(Copy.restore) }
+                        if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                            Link(destination: url) { row(Copy.manageSubscription) }
                         }
+                        NavigationLink(value: Route.privacy) { row(Copy.privacy) }
+                        NavigationLink(value: Route.terms) { row(Copy.terms) }
                     }
-                    .tint(Theme.accent)
-                    NavigationLink(value: Route.diagnostics) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(Copy.diagnostics)
-                            Text(Copy.diagnosticsBody).font(.footnote).foregroundStyle(Theme.muted)
-                        }
-                    }
-                    Button(Copy.restore) {
-                        Task {
-                            await subscriptions.restore()
-                            model.noteRestored(subscriptions)
-                        }
-                    }
-                    .buttonStyle(OutlineButton())
-                    if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
-                        Link(Copy.manageSubscription, destination: url)
-                    }
-                    NavigationLink(value: Route.privacy) { Text(Copy.privacy) }
-                    NavigationLink(value: Route.terms) { Text(Copy.terms) }
+                    .buttonStyle(.plain)
                     if let message = subscriptions.message {
                         Text(message).foregroundStyle(Theme.text)
                     }
                     Button(Copy.erase, role: .destructive) { confirmErase = true }
-                        .padding(.top, 12)
+                        .font(Fonts.strong(16))
+                        .foregroundStyle(Theme.accentText)
+                        .frame(minHeight: 44)
+                        .padding(.top, 8)
                     Text(Copy.eraseBody)
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
@@ -239,6 +277,54 @@ struct SettingsView: View {
         } message: {
             Text(Copy.eraseBody)
         }
+    }
+
+    private var reviewURL: URL? {
+        guard !TollConfig.appStoreID.isEmpty else { return nil }
+        return URL(string: "https://apps.apple.com/app/id\(TollConfig.appStoreID)?action=write-review")
+    }
+
+    private func tile<Content: View>(fill: Color = Theme.surface, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) { content() }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+    }
+
+    private func toggleTile(title: String, body: String, isOn: Binding<Bool>) -> some View {
+        tile {
+            HStack(alignment: .top) {
+                Text(title).font(Fonts.strong(18))
+                Spacer(minLength: 4)
+                Toggle(title, isOn: isOn)
+                    .labelsHidden()
+                    .tint(Theme.accent)
+            }
+            Text(body)
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private func row(_ title: String, detail: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title).font(Fonts.strong(17))
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold))
+            }
+            if let detail {
+                Text(detail).font(.footnote).foregroundStyle(Theme.muted)
+            }
+        }
+        .foregroundStyle(Theme.text)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.text.opacity(0.2)).frame(height: 2) }
     }
 
     private func openSettings() {

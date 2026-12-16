@@ -5,8 +5,6 @@ import TollKit
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var subscriptions: SubscriptionStore
-    @Environment(\.requestReview) private var requestReview
-    @AppStorage("toll.review.asked") private var reviewAsked = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -37,7 +35,6 @@ struct HomeView: View {
         .tint(Theme.text)
         .preferredColorScheme(.light)
         .navigationBarHidden(true)
-        .task { askForReviewIfEarned() }
     }
 
     private var pages: Int { max(1, model.snapshot.pagesRequired) }
@@ -123,6 +120,21 @@ struct HomeView: View {
                 .font(.body.weight(.medium))
         }
         Spacer(minLength: 8)
+        NavigationLink(value: Route.week) {
+            HStack {
+                Text(Copy.weekOpen)
+                    .font(Fonts.strong(18))
+                Spacer()
+                Image(systemName: "arrow.right")
+                    .font(.body.weight(.bold))
+            }
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Theme.ground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home-week")
         HStack(spacing: 10) {
             NavigationLink(value: Route.ledger) { Text(Copy.ledger) }
             NavigationLink(value: Route.settings) { Text(Copy.rules) }
@@ -142,21 +154,6 @@ struct HomeView: View {
         } else {
             HStack(alignment: .top, spacing: 12) { stats }
         }
-    }
-
-    /// One request, after a week of use and five turn-backs. Never with a toll waiting.
-    private func askForReviewIfEarned() {
-        let events = model.snapshot.events
-        let earned = ReviewMath.shouldAsk(
-            firstEventAt: events.first?.at,
-            now: Date(),
-            turnedBack: events.filter { $0.kind == "turnedBack" }.count,
-            alreadyAsked: reviewAsked,
-            hasPending: model.snapshot.pending != nil
-        )
-        guard earned else { return }
-        reviewAsked = true
-        requestReview()
     }
 
     private var todayEvents: [LedgerEvent] {

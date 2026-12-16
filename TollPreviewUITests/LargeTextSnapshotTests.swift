@@ -10,6 +10,8 @@ final class LargeTextSnapshotTests: XCTestCase {
         capture("screen-home-events", waitFor: "screen-home-events")
         capture("screen-reading", waitFor: "screen-reading")
         capture("screen-spoken", waitFor: "screen-spoken")
+        capture("screen-week", waitFor: "screen-week")
+        capture("screen-rules", waitFor: "screen-rules")
         capture("paywall-usd-yearly", waitFor: "paywall-screen")
     }
 

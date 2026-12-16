@@ -122,28 +122,38 @@ struct ScreenTimeStep: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen {
-            VStack(alignment: .leading, spacing: 20) {
-                GateScene(mood: .fresh, size: 150)
+        DarkScreen {
+            VStack(alignment: .leading, spacing: 16) {
+                Kicker(text: Copy.stepOneOfTwo, color: Theme.mutedOnDark)
                 Text(Copy.screenTimeTitle)
-                    .font(Typo.title)
+                    .font(Fonts.display(52, relativeTo: .largeTitle))
+                    .foregroundStyle(Theme.ground)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(Copy.screenTimeBody)
-                    .foregroundStyle(Theme.muted)
+                    .font(Fonts.medium(18))
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(Copy.askNext)
                     .font(.footnote)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mutedOnDark)
                 if let banner = model.banner {
-                    Text(banner).foregroundStyle(Theme.text)
+                    Text(banner)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.ground)
                 }
-                Spacer()
+                Spacer(minLength: 12)
                 Button(Copy.askNow) {
                     Task { await model.requestScreenTime() }
                 }
-                .buttonStyle(InkButton())
+                .buttonStyle(SunButton())
                 Button(Copy.notNow) { model.skipToHome() }
-                    .buttonStyle(OutlineButton())
+                    .buttonStyle(GhostButton())
             }
             .padding(24)
+            .overlay(alignment: .topTrailing) {
+                ClerkView(mood: .fresh, size: 130)
+                    .offset(x: 30, y: -6)
+                    .accessibilityHidden(true)
+            }
         }
     }
 }
@@ -154,20 +164,28 @@ struct PickView: View {
 
     var body: some View {
         PaperScreen {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(Copy.pickTitle)
-                    .font(Fonts.display(28))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-                Text(Copy.pickBody)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.muted)
-                    .padding(.horizontal, 24)
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Kicker(text: Copy.stepTwoOfTwo)
+                    Text(Copy.pickTitle)
+                        .font(Fonts.display(32, relativeTo: .title))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.trailing, 70)
+                    Text(Copy.pickBody)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.muted)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .overlay(alignment: .topTrailing) {
+                    ClerkView(mood: .bored, size: 100)
+                        .offset(x: 18, y: -4)
+                        .accessibilityHidden(true)
+                }
                 FamilyActivityPicker(selection: $selection)
                     .frame(minHeight: 420)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                     .padding(.horizontal, 16)
                 if let banner = model.banner {
                     Text(banner)
