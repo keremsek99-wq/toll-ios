@@ -5,70 +5,96 @@ struct TollChoiceView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if !model.snapshot.shieldsLive {
-                        Text(Copy.homeGateBuilt)
-                            .font(Typo.title)
-                        Text(Copy.homeGateBuiltBody)
-                            .foregroundStyle(Theme.muted)
-                        Button(Copy.startTrial) { model.setStage("paywall") }
-                            .buttonStyle(InkButton())
-                    }
-                    GateScene(mood: ClerkMood.atGate(pages: pages), size: 170)
-                    if model.snapshot.shieldsLive {
-                        SpeechBubble(text: Copy.tollIs(pages: pages))
-                            .padding(.top, -6)
+        Group {
+            if model.snapshot.shieldsLive {
+                halves
+            } else {
+                notBuilt
+            }
+        }
+        .navigationBarBackButtonHidden(true)
+    }
+
+    /// The gate as two halves of the screen: read on top, say why below, the clerk on the barrier between them.
+    private var halves: some View {
+        ZStack {
+            VStack(spacing: 0) {
+                Button { model.beginReading() } label: {
+                    half(word: Copy.gateRead, line: Copy.gateReadLine(pages: pages), ground: Theme.ground, alignment: .bottomLeading)
+                        .padding(.bottom, 84)
+                }
+                .accessibilityLabel(Copy.readPages(pages: pages))
+                .accessibilityHint(Copy.readDetail(words: words))
+                Button { model.beginSpoken() } label: {
+                    half(word: Copy.gateSay, line: Copy.gateSayLine, ground: Theme.accent, alignment: .topLeading)
+                        .padding(.top, 44)
+                }
+                .accessibilityLabel(Copy.sayWhy)
+                .accessibilityHint(Copy.sayDetail)
+            }
+            .buttonStyle(.plain)
+            .ignoresSafeArea()
+            VStack(spacing: -22) {
+                ClerkView(mood: ClerkMood.atGate(pages: pages), size: 150)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 18)
+                BarrierView(height: 30)
+            }
+            .offset(y: -56)
+            .allowsHitTesting(false)
+            .ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    if let pending = model.snapshot.pending {
+                        TokenLabel(token: pending.token, fallback: pending.displayName)
+                            .font(.body.weight(.semibold))
                     }
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
-                    if let pending = model.snapshot.pending {
-                        TokenLabel(token: pending.token, fallback: pending.displayName)
-                            .font(.title2)
-                    }
-                    if model.snapshot.shieldsLive {
-                        LadderView(current: pages)
-                            .padding(.vertical, 4)
-                        Button { model.beginReading() } label: {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: "book.closed")
-                                    .foregroundStyle(Theme.text)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(Copy.readPages(pages: pages))
-                                    Text(Copy.readDetail(words: words))
-                                        .font(.footnote)
-                                        .foregroundStyle(Theme.muted)
-                                }
-                                Spacer()
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .padding(16)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
-                        Button { model.beginSpoken() } label: {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: "waveform")
-                                    .foregroundStyle(Theme.text)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(Copy.sayWhy)
-                                    Text(Copy.sayDetail)
-                                        .font(.footnote)
-                                        .foregroundStyle(Theme.muted)
-                                }
-                                Spacer()
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .padding(16)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
-                        Text(Copy.earlyExitRule)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.muted)
-                    }
+                }
+                Spacer()
+                Button(Copy.turnBack) { model.turnBack() }
+                    .font(Fonts.strong(17))
+                    .foregroundStyle(Theme.ground)
+                    .padding(.horizontal, 22)
+                    .frame(minHeight: 44)
+                    .background(Theme.text, in: Capsule())
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
+        }
+        .foregroundStyle(Theme.text)
+        .preferredColorScheme(.light)
+    }
+
+    private func half(word: String, line: String, ground: Color, alignment: Alignment) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GiantText(text: word, size: 92)
+            Text(line)
+                .font(Fonts.strong(22))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 26)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+        .background(ground)
+        .contentShape(Rectangle())
+    }
+
+    /// Before the gate is live: the old plain layout, with the way to the paywall.
+    private var notBuilt: some View {
+        PaperScreen {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    GateScene(mood: ClerkMood.atGate(pages: pages), size: 170)
+                    Text(Copy.homeGateBuilt)
+                        .font(Typo.title)
+                    Text(Copy.homeGateBuiltBody)
+                        .foregroundStyle(Theme.muted)
+                    Button(Copy.startTrial) { model.setStage("paywall") }
+                        .buttonStyle(InkButton())
                     Button(Copy.turnBack) { model.turnBack() }
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.muted)
@@ -77,7 +103,6 @@ struct TollChoiceView: View {
                 .padding(24)
             }
         }
-        .navigationBarBackButtonHidden(true)
     }
 
     private var pages: Int { max(1, model.snapshot.pagesRequired) }

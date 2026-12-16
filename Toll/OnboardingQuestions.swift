@@ -117,34 +117,34 @@ struct NumberScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        InkScreen {
-            VStack(alignment: .leading, spacing: 16) {
-                Spacer()
-                ClerkView(mood: .sigh, size: 120)
-                Text(Copy.numberKicker(hours: hours))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Theme.accentText)
-                    .textCase(.uppercase)
-                    .tracking(1.1)
-                Text(Copy.numberDays(shownDays))
-                    .font(Fonts.display(72))
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
+        DarkScreen {
+            VStack(alignment: .leading, spacing: 10) {
+                Kicker(text: Copy.numberKicker(hours: hours), color: Theme.ground)
+                    .padding(.top, 8)
+                GiantText(text: "\(shownDays)", size: 250, color: Theme.ground)
+                    .frame(height: 210)
                     .contentTransition(.numericText(value: Double(shownDays)))
-                    .accessibilityLabel(Copy.numberDays(days))
-                Text(Copy.numberLine)
-                    .font(.title3)
-                yearBar
-                Text(Copy.numberNote)
+                Text(Copy.numberDaysLine)
+                    .font(Fonts.display(30, relativeTo: .title2))
+                    .fixedSize(horizontal: false, vertical: true)
+                YearDots(marked: shownDays)
+                    .padding(.top, 8)
+                Text(Copy.numberDotsNote)
                     .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-                Spacer()
+                    .foregroundStyle(Theme.mutedOnDark)
+                Spacer(minLength: 8)
                 Button(Copy.numberCTA, action: onTry)
-                    .buttonStyle(SignalButton())
+                    .buttonStyle(SunButton())
                 Button(Copy.skipDemo, action: onSkip)
-                    .buttonStyle(QuietButton())
+                    .font(.body.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .padding(24)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
+            .overlay(alignment: .topTrailing) {
+                ClerkView(mood: .frazzled, size: 140)
+                    .offset(x: 46, y: -4)
+            }
             .onAppear {
                 if reduceMotion {
                     shownDays = days

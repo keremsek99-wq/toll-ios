@@ -304,6 +304,14 @@ public enum Copy {
     public static func numberKicker(hours: Int) -> String { "At \(hours) hours a day" }
     public static func numberDays(_ days: Int) -> String { days == 1 ? "1 day" : "\(days) days" }
     public static let numberLine = "a year, awake, on a feed."
+    public static let numberDaysLine = "days a year, awake, on a feed."
+    public static let numberDotsNote = "One dot is one day of the year."
+    public static func homePagesToCross(_ pages: Int) -> String { pages == 1 ? "page to cross." : "pages to cross." }
+    public static let gateRead = "Read"
+    public static let gateSay = "Say why"
+    public static func gateReadLine(pages: Int) -> String { "\(pagesShort(pages)) \u{00B7} buys 15 min" }
+    public static let gateSayLine = "one sentence \u{00B7} buys 5 min"
+    public static let gateTapHalf = "Tap a half"
     public static let numberNote = "A day here is 24 hours."
     public static func numberBarLabel(days: Int) -> String { "\(days) of 365 days" }
     public static let numberCTA = "Try one crossing"
