@@ -304,6 +304,53 @@ public enum Copy {
     public static func numberKicker(hours: Int) -> String { "At \(hours) hours a day" }
     public static func numberDays(_ days: Int) -> String { days == 1 ? "1 day" : "\(days) days" }
     public static let numberLine = "a year, awake, on a feed."
+    public static let numberDaysLine = "days a year, awake, on a feed."
+    public static let numberDotsNote = "One dot is one day of the year."
+    public static func homePagesToCross(_ pages: Int) -> String { pages == 1 ? "page to cross." : "pages to cross." }
+    public static let welcomeWords = ["Pay", "to", "scroll."]
+    public static let stepOneOfTwo = "1 of 2"
+    public static let stepTwoOfTwo = "2 of 2"
+    public static func hoursUnit(_ hours: Int) -> String { hours == 1 ? "hour a day." : "hours a day." }
+    public static func hoursDigits(_ hours: Int) -> String { hours >= 8 ? "8+" : "\(hours)" }
+    public static let honestyBig = "permission\nto start."
+    public static let honestyNeeded = "Needed"
+    public static let honestyLater = "Later, only if you use them"
+    public static let honestyStays = "Your ledger and your words stay on this iPhone. Audio is not stored. No account."
+    public static func minutesWord(_ minutes: Int) -> String { minutes == 1 ? "minute." : "minutes." }
+    public static let ledgerBig = "turned\nback."
+    public static func crossingsCount(_ count: Int) -> String { count == 1 ? "1 crossing" : "\(count) crossings" }
+    public static func minutesCount(_ minutes: Int) -> String { minutes == 1 ? "1 minute" : "\(minutes) minutes" }
+    public static func readingOf(total: Int) -> String { total == 1 ? "of 1 page" : "of \(total) pages" }
+    public static func wordsCount(_ words: Int) -> String { "\(words) words" }
+    public static func spokenOf(seconds: Int) -> String { "of 0:\(seconds < 10 ? "0" : "")\(seconds)." }
+    public static func clock(seconds: Int) -> String { "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)" }
+    public static let paywallDaysLine = "days a year.\nSpend them on purpose."
+    public static let paywallFreeBig = "7"
+    public static let paywallFreeLine = "days free.\nThen scroll on purpose."
+    public static func orMonthly(price: String) -> String { "Or pay monthly, \(price)" }
+    public static func monthlyChosen(price: String) -> String { "Monthly, \(price). No free week." }
+    public static let backToYearly = "Back to the free week"
+    public static let timelineToday = "Today"
+    public static let timelineReminder = "Reminder"
+    public static let timelineCharge = "First charge"
+    public static let weekOpen = "Your week"
+    public static let weekBig = "times you\nturned back."
+    public static let weekDays = "Days with a turn-back"
+    public static let weekCrossings = "Crossings"
+    public static let weekMinutes = "Minutes bought"
+    public static let weekKept = "Lines kept"
+    public static let weekEmpty = "Nothing this week yet. The gate counts from Monday."
+    public static func weekDaysOf(_ days: Int) -> String { "\(days) of 7" }
+    public static let rateToll = "Rate Toll"
+    public static let rateTollBody = "Opens the App Store review page."
+    public static let rulesGateTile = "The gate"
+    public static let rulesMore = "Account and data"
+    public static let readingPickLine = "Pick a line to keep"
+    public static let gateRead = "Read"
+    public static let gateSay = "Say why"
+    public static func gateReadLine(pages: Int) -> String { "\(pagesShort(pages)) \u{00B7} buys 15 min" }
+    public static let gateSayLine = "one sentence \u{00B7} buys 5 min"
+    public static let gateTapHalf = "Tap a half"
     public static let numberNote = "A day here is 24 hours."
     public static func numberBarLabel(days: Int) -> String { "\(days) of 365 days" }
     public static let numberCTA = "Try one crossing"

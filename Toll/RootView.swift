@@ -89,6 +89,8 @@ struct ReadyView: View {
                         AfterOpenView()
                     case .ledger:
                         LedgerView()
+                    case .week:
+                        WeekReportView()
                     case .settings:
                         SettingsView()
                     case .diagnostics:

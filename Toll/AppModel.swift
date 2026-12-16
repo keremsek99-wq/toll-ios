@@ -10,6 +10,7 @@ enum Route: Hashable {
     case spoken
     case opened
     case ledger
+    case week
     case settings
     case diagnostics
     case privacy

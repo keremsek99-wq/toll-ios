@@ -5,70 +5,95 @@ struct TollChoiceView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if !model.snapshot.shieldsLive {
-                        Text(Copy.homeGateBuilt)
-                            .font(Typo.title)
-                        Text(Copy.homeGateBuiltBody)
-                            .foregroundStyle(Theme.muted)
-                        Button(Copy.startTrial) { model.setStage("paywall") }
-                            .buttonStyle(InkButton())
-                    }
-                    GateScene(mood: ClerkMood.atGate(pages: pages), size: 170)
-                    if model.snapshot.shieldsLive {
-                        SpeechBubble(text: Copy.tollIs(pages: pages))
-                            .padding(.top, -6)
+        Group {
+            if model.snapshot.shieldsLive {
+                halves
+            } else {
+                notBuilt
+            }
+        }
+        .navigationBarBackButtonHidden(true)
+    }
+
+    /// The gate as two halves of the screen: read on top, say why below, the clerk on the barrier between them.
+    private var halves: some View {
+        ZStack {
+            VStack(spacing: 0) {
+                Button { model.beginReading() } label: {
+                    half(word: Copy.gateRead, line: Copy.gateReadLine(pages: pages), ground: Theme.ground, alignment: .bottomLeading, inset: EdgeInsets(top: 0, leading: 26, bottom: 84, trailing: 150))
+                }
+                .accessibilityLabel(Copy.readPages(pages: pages))
+                .accessibilityHint(Copy.readDetail(words: words))
+                Button { model.beginSpoken() } label: {
+                    half(word: Copy.gateSay, line: Copy.gateSayLine, ground: Theme.accent, alignment: .topLeading, inset: EdgeInsets(top: 62, leading: 26, bottom: 70, trailing: 26))
+                }
+                .accessibilityLabel(Copy.sayWhy)
+                .accessibilityHint(Copy.sayDetail)
+            }
+            .buttonStyle(.plain)
+            .ignoresSafeArea()
+            VStack(spacing: -22) {
+                ClerkView(mood: ClerkMood.atGate(pages: pages), size: 150)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 18)
+                BarrierView(height: 30)
+            }
+            .offset(y: -56)
+            .allowsHitTesting(false)
+            .ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    if let pending = model.snapshot.pending {
+                        TokenLabel(token: pending.token, fallback: pending.displayName)
+                            .font(.body.weight(.semibold))
                     }
                     Text(Copy.waitingKicker)
                         .font(.caption.monospaced())
                         .foregroundStyle(Theme.muted)
-                    if let pending = model.snapshot.pending {
-                        TokenLabel(token: pending.token, fallback: pending.displayName)
-                            .font(.title2)
-                    }
-                    if model.snapshot.shieldsLive {
-                        LadderView(current: pages)
-                            .padding(.vertical, 4)
-                        Button { model.beginReading() } label: {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: "book.closed")
-                                    .foregroundStyle(Theme.text)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(Copy.readPages(pages: pages))
-                                    Text(Copy.readDetail(words: words))
-                                        .font(.footnote)
-                                        .foregroundStyle(Theme.muted)
-                                }
-                                Spacer()
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .padding(16)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
-                        Button { model.beginSpoken() } label: {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: "waveform")
-                                    .foregroundStyle(Theme.text)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(Copy.sayWhy)
-                                    Text(Copy.sayDetail)
-                                        .font(.footnote)
-                                        .foregroundStyle(Theme.muted)
-                                }
-                                Spacer()
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .padding(16)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
-                        Text(Copy.earlyExitRule)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.muted)
-                    }
+                }
+                Spacer()
+                Button(Copy.turnBack) { model.turnBack() }
+                    .font(Fonts.strong(17))
+                    .foregroundStyle(Theme.ground)
+                    .padding(.horizontal, 22)
+                    .frame(minHeight: 44)
+                    .background(Theme.text, in: Capsule())
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
+        }
+        .foregroundStyle(Theme.text)
+        .preferredColorScheme(.light)
+    }
+
+    private func half(word: String, line: String, ground: Color, alignment: Alignment, inset: EdgeInsets) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GiantText(text: word, size: 92)
+                .compact(height: 88)
+            Text(line)
+                .font(Fonts.strong(22))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(inset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+        .background(ground)
+        .contentShape(Rectangle())
+    }
+
+    /// Before the gate is live: the old plain layout, with the way to the paywall.
+    private var notBuilt: some View {
+        PaperScreen {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    GateScene(mood: ClerkMood.atGate(pages: pages), size: 170)
+                    Text(Copy.homeGateBuilt)
+                        .font(Typo.title)
+                    Text(Copy.homeGateBuiltBody)
+                        .foregroundStyle(Theme.muted)
+                    Button(Copy.startTrial) { model.setStage("paywall") }
+                        .buttonStyle(InkButton())
                     Button(Copy.turnBack) { model.turnBack() }
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.muted)
@@ -77,7 +102,6 @@ struct TollChoiceView: View {
                 .padding(24)
             }
         }
-        .navigationBarBackButtonHidden(true)
     }
 
     private var pages: Int { max(1, model.snapshot.pagesRequired) }
@@ -125,55 +149,74 @@ struct ReadingView: View {
     var body: some View {
         let current = passage
         ZStack {
-            Theme.ground.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 16) {
-                if let current {
-                    if demo {
-                        Text(Copy.demoKicker)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.text.opacity(0.6))
-                    }
-                    HStack(spacing: 6) {
-                        Image(systemName: "book.closed")
-                        Text(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
-                    }
-                    .font(.caption.monospaced())
-                    .foregroundStyle(Theme.text.opacity(0.7))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Theme.text.opacity(0.06), in: Capsule())
-                    Text(current.title)
-                        .font(.system(.title2, design: .serif))
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            ForEach(Array(current.lines.enumerated()), id: \.offset) { index, line in
-                                lineView(index: index, line: line, count: current.lines.count)
+            Theme.page.ignoresSafeArea()
+            if let current {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if demo {
+                            Text(Copy.demoKicker)
+                                .font(.footnote)
+                                .foregroundStyle(Theme.mutedOnDark)
+                        }
+                        HStack(alignment: .lastTextBaseline, spacing: 12) {
+                            GiantText(text: "\(pageIndex + 1)", size: 110, color: Theme.ground)
+                                .compact(height: 92)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(Copy.readingOf(total: passages.count))
+                                    .font(Fonts.display(26, relativeTo: .title2))
+                                    .foregroundStyle(Theme.surface)
+                                Text(Copy.wordsCount(current.wordCount))
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(Theme.mutedOnDark)
                             }
                         }
-                        .padding(16)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
                     }
-                    .background(Theme.page, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
-                    Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
-                        .font(.footnote)
-                    Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
-                        keep(current)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.text.ignoresSafeArea(edges: .top))
+                    .overlay(alignment: .bottomTrailing) {
+                        ClerkView(mood: .bored, size: 110)
+                            .offset(x: 26, y: 8)
                     }
-                    .buttonStyle(SignalButton())
-                    .disabled(selected == nil)
-                    Button(demo ? Copy.skipDemo : Copy.turnBack) {
-                        if demo { onDemoDone?(false) } else { model.turnBack() }
-                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(current.title)
+                            .font(.system(.title2, design: .serif).weight(.bold))
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 14) {
+                                ForEach(Array(current.lines.enumerated()), id: \.offset) { index, line in
+                                    lineView(index: index, line: line, count: current.lines.count)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
+                        Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        Button(selected == nil ? Copy.readingPickLine : (pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine)) {
+                            keep(current)
+                        }
+                        .buttonStyle(InkButton())
+                        .disabled(selected == nil)
+                        Button(demo ? Copy.skipDemo : Copy.turnBack) {
+                            if demo { onDemoDone?(false) } else { model.turnBack() }
+                        }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.text.opacity(0.6))
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 18)
+                    .padding(.bottom, 8)
                 }
+                .foregroundStyle(Theme.text)
             }
-            .padding(24)
-            .foregroundStyle(Theme.text)
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(.dark)
         .navigationBarBackButtonHidden(true)
         .onAppear { model.suspendReload = true }
         .onDisappear { model.suspendReload = false }
@@ -278,56 +321,75 @@ struct SpokenView: View {
     @State private var notice: String?
 
     var body: some View {
-        InkScreen {
+        PaperScreen(ground: Theme.accent) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    GateScene(mood: ClerkMood.atGate(pages: max(1, model.snapshot.pagesRequired)), size: 150)
-                    SpeechBubble(text: Copy.spokenAsk)
-                        .padding(.top, -6)
-                    Text(Copy.spokenTitle)
-                        .font(Typo.title)
-                    Text(Copy.spokenEnglish)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
+                VStack(alignment: .leading, spacing: 12) {
+                    Kicker(text: Copy.spokenTitle, color: Theme.text)
+                    GiantText(text: Copy.clock(seconds: Int(speech.speechSeconds)), size: 128)
+                        .compact(height: 112)
+                        .contentTransition(.numericText(value: speech.speechSeconds))
+                        .accessibilityLabel(Copy.silenceNote)
+                    Text(Copy.spokenOf(seconds: Int(TollConfig.spokenMinimumSeconds)) + " " + Copy.spokenAsk)
+                        .font(Fonts.display(26, relativeTo: .title2))
+                        .fixedSize(horizontal: false, vertical: true)
                     progress
-                    Text(Copy.silenceNote)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
                     if !speech.transcript.isEmpty {
-                        Text(Copy.heardHere)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(Theme.accentText)
-                        Text(speech.transcript)
-                            .font(.body)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Copy.heardHere)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(Theme.muted)
+                            Text(speech.transcript)
+                                .font(Fonts.strong(20))
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                     }
+                    Text(Copy.silenceNote + " " + Copy.spokenEnglish)
+                        .font(.footnote)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let notice {
-                        Text(notice).foregroundStyle(Theme.accentText)
+                        Text(notice)
+                            .font(.body.weight(.semibold))
                     }
                     phaseMessage
-                    if speech.phase == .listening {
-                        Button(Copy.stopSpeaking) {
-                            Task { await finish(force: true) }
-                        }
-                        .buttonStyle(QuietButton())
-                    } else {
-                        Button(Copy.startSpeaking) {
-                            notice = nil
-                            Feedback.micBusy = true
-                            Task { await speech.start() }
-                        }
-                        .buttonStyle(SignalButton())
-                    }
-                    Button(Copy.openFive) {
-                        Task { await finish(force: false) }
-                    }
-                    .buttonStyle(SignalButton())
-                    .disabled(!canOpen)
-                    Button(Copy.turnBack) { model.turnBack() }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Theme.muted)
                 }
                 .padding(24)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 10) {
+                        if speech.phase == .listening {
+                            Button(Copy.stopSpeaking) {
+                                Task { await finish(force: true) }
+                            }
+                            .buttonStyle(InkButton())
+                        } else {
+                            Button(Copy.startSpeaking) {
+                                notice = nil
+                                Feedback.micBusy = true
+                                Task { await speech.start() }
+                            }
+                            .buttonStyle(InkButton())
+                        }
+                        Button(Copy.openFive) {
+                            Task { await finish(force: false) }
+                        }
+                        .buttonStyle(InkButton())
+                        .disabled(!canOpen)
+                        Button(Copy.turnBack) { model.turnBack() }
+                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 10)
+                .padding(.bottom, 4)
+                .background(Theme.accent)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            ClerkView(mood: .sigh, size: 120)
+                .offset(x: 34, y: 4)
         }
         .navigationBarBackButtonHidden(true)
         .onAppear { model.suspendReload = true }
@@ -387,47 +449,58 @@ struct AfterOpenView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen(ground: Theme.accent) {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(Copy.tollPaid)
-                    .font(Typo.title)
-                ReceiptCard(ground: Theme.accent) {
+        SplitScreen {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Kicker(text: Copy.tollPaid)
                     TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
-                        .font(.headline)
-                    ReceiptRow(label: Copy.receiptOpenFor, value: Copy.minutesShort(model.lastGrantMinutes))
-                    ReceiptRow(label: Copy.receiptPaid, value: paidText)
-                    if let closes {
-                        ReceiptRow(label: Copy.receiptCloses, value: closes)
+                        .font(.footnote.weight(.semibold))
+                }
+                GiantText(text: "\(model.lastGrantMinutes)", size: 300)
+                    .compact(height: 250)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .bottomTrailing) {
+                        ClerkView(mood: .calm, size: 160)
+                            .offset(x: 50, y: 6)
                     }
-                } bottom: {
-                    if let line = pass?.keptLines.last {
-                        Kicker(text: Copy.receiptKept)
-                        Text(line)
-                            .font(Typo.quote)
-                    } else if let intention = pass?.intention {
-                        Kicker(text: Copy.receiptSaid)
-                        Text(intention)
-                            .font(Typo.quote)
-                    } else {
-                        Text(Copy.gateCloses)
-                            .font(Typo.receipt)
-                    }
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Copy.goTo)
-                    TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
-                    Text(Copy.fromHome)
-                }
-                .font(.body.weight(.medium))
-                if pass?.toll == "reading" {
-                    Text(Copy.earlyExitRule)
-                        .font(.footnote)
-                }
-                Spacer()
-                Button(Copy.done) { model.routes.removeAll() }
-                    .buttonStyle(InkButton())
+                Text(Copy.minutesWord(model.lastGrantMinutes))
+                    .font(Fonts.display(38, relativeTo: .title))
             }
-            .padding(24)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 22)
+        } sheet: {
+            SheetRow(label: Copy.receiptPaid, value: paidText)
+            if let closes {
+                SheetRow(label: Copy.receiptCloses, value: closes)
+            }
+            if let line = pass?.keptLines.last {
+                Kicker(text: Copy.receiptKept, color: Theme.mutedOnDark)
+                Text(line)
+                    .font(Typo.quote)
+            } else if let intention = pass?.intention {
+                Kicker(text: Copy.receiptSaid, color: Theme.mutedOnDark)
+                Text(intention)
+                    .font(Typo.quote)
+            } else {
+                Text(Copy.gateCloses)
+                    .foregroundStyle(Theme.mutedOnDark)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(Copy.goTo)
+                TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
+                Text(Copy.fromHome)
+            }
+            .font(.body.weight(.medium))
+            if pass?.toll == "reading" {
+                Text(Copy.earlyExitRule)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.mutedOnDark)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 12)
+            Button(Copy.done) { model.routes.removeAll() }
+                .buttonStyle(SunButton())
         }
         .navigationBarBackButtonHidden(true)
     }

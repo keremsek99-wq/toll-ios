@@ -38,11 +38,7 @@ final class PaywallSnapshotTests: XCTestCase {
 
         let timeline = app.descendants(matching: .any)["paywall-timeline"]
         if name.hasSuffix("yearly") {
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
-            start.press(forDuration: 0.05, thenDragTo: end)
             XCTAssertTrue(timeline.waitForExistence(timeout: 5), "Yearly trial timeline missing for \(name).")
-            attach(name + "-timeline")
         } else {
             XCTAssertFalse(timeline.exists, "Monthly should not show the trial timeline for \(name).")
             XCTAssertFalse(app.staticTexts["Today"].exists, "Monthly should not leave a Today row for \(name).")

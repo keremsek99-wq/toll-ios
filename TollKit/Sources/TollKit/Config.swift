@@ -34,6 +34,8 @@ public enum TollConfig {
     public static let earlyExitPageCeiling = 3
 
     public static let readingWordsPerMinute = 520.0
+    /// Numeric App Store id. Empty until App Store Connect assigns one; the Rate tile stays hidden until then.
+    public static let appStoreID = ""
     public static let spokenMinimumSeconds: TimeInterval = 20
     public static let endLineHoldSeconds: TimeInterval = 1
 

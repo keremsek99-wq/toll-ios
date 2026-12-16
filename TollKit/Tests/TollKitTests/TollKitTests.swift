@@ -19,6 +19,13 @@ final class TollKitTests: XCTestCase {
         let start = Date(timeIntervalSince1970: 1_800_000_000)
         let day: TimeInterval = 24 * 60 * 60
         XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: nil, now: start, turnedBack: 9, alreadyAsked: false, hasPending: false))
+        XCTAssertTrue(ReviewMath.shouldAskAtWeekReport(firstEventAt: start, now: start + 7 * day, weekTurnedBack: 3, askedVersion: "", version: "1.0.0", hasPending: false, emergencyActive: false))
+        XCTAssertFalse(ReviewMath.shouldAskAtWeekReport(firstEventAt: start, now: start + 6 * day, weekTurnedBack: 9, askedVersion: "", version: "1.0.0", hasPending: false, emergencyActive: false))
+        XCTAssertFalse(ReviewMath.shouldAskAtWeekReport(firstEventAt: start, now: start + 9 * day, weekTurnedBack: 2, askedVersion: "", version: "1.0.0", hasPending: false, emergencyActive: false))
+        XCTAssertFalse(ReviewMath.shouldAskAtWeekReport(firstEventAt: start, now: start + 9 * day, weekTurnedBack: 5, askedVersion: "1.0.0", version: "1.0.0", hasPending: false, emergencyActive: false))
+        XCTAssertTrue(ReviewMath.shouldAskAtWeekReport(firstEventAt: start, now: start + 9 * day, weekTurnedBack: 5, askedVersion: "1.0.0", version: "1.1.0", hasPending: false, emergencyActive: false))
+        XCTAssertFalse(ReviewMath.shouldAskAtWeekReport(firstEventAt: start, now: start + 9 * day, weekTurnedBack: 5, askedVersion: "", version: "1.0.0", hasPending: true, emergencyActive: false))
+        XCTAssertFalse(ReviewMath.shouldAskAtWeekReport(firstEventAt: start, now: start + 9 * day, weekTurnedBack: 5, askedVersion: "", version: "1.0.0", hasPending: false, emergencyActive: true))
         XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 6 * day, turnedBack: 9, alreadyAsked: false, hasPending: false))
         XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 4, alreadyAsked: false, hasPending: false))
         XCTAssertFalse(ReviewMath.shouldAsk(firstEventAt: start, now: start + 7 * day, turnedBack: 5, alreadyAsked: true, hasPending: false))

@@ -35,10 +35,16 @@ struct InkButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button)
-            .foregroundStyle(Theme.ground)
+            .foregroundStyle(isEnabled ? Theme.ground : Theme.text.opacity(0.55))
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Theme.text, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.3)
+            .background(isEnabled ? Theme.text : Theme.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                if !isEnabled {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(Theme.text.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
+                }
+            }
+            .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }
 
