@@ -317,6 +317,13 @@ public enum Copy {
     public static let honestyLater = "Later, only if you use them"
     public static let honestyStays = "Your ledger and your words stay on this iPhone. Audio is not stored. No account."
     public static func minutesWord(_ minutes: Int) -> String { minutes == 1 ? "minute." : "minutes." }
+    public static let ledgerBig = "turned\nback."
+    public static func crossingsCount(_ count: Int) -> String { count == 1 ? "1 crossing" : "\(count) crossings" }
+    public static func minutesCount(_ minutes: Int) -> String { minutes == 1 ? "1 minute" : "\(minutes) minutes" }
+    public static func readingOf(total: Int) -> String { total == 1 ? "of 1 page" : "of \(total) pages" }
+    public static func wordsCount(_ words: Int) -> String { "\(words) words" }
+    public static func spokenOf(seconds: Int) -> String { "of 0:\(seconds < 10 ? "0" : "")\(seconds)." }
+    public static func clock(seconds: Int) -> String { "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)" }
     public static let gateRead = "Read"
     public static let gateSay = "Say why"
     public static func gateReadLine(pages: Int) -> String { "\(pagesShort(pages)) \u{00B7} buys 15 min" }

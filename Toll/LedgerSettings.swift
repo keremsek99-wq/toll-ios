@@ -7,41 +7,46 @@ struct LedgerView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        PaperScreen {
+        DarkScreen {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(Copy.ledgerTitle)
-                        .font(Typo.title)
-                    Kicker(text: Copy.thisWeek)
-                    HStack(spacing: 8) {
-                        StatTile(value: "\(turnedBack)", label: Copy.statTurnedBack, inked: true)
-                        StatTile(value: "\(crossings)", label: Copy.statCrossings)
-                        StatTile(value: "\(minutes)", label: Copy.statMinutes)
+                VStack(alignment: .leading, spacing: 12) {
+                    Kicker(text: Copy.ledgerTitle + " \u{00B7} " + Copy.thisWeek, color: Theme.mutedOnDark)
+                    HStack(alignment: .lastTextBaseline, spacing: 14) {
+                        GiantText(text: "\(turnedBack)", size: 220, color: Theme.ground)
+                            .compact(height: 180)
+                        Text(Copy.ledgerBig)
+                            .font(Fonts.display(32, relativeTo: .title))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(Copy.today)
-                        .font(.headline)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(turnedBack) \(Copy.statTurnedBack)")
+                    HStack(spacing: 20) {
+                        Text(Copy.crossingsCount(crossings))
+                        Text(Copy.minutesCount(minutes))
+                    }
+                    .font(Fonts.strong(19))
+                    Kicker(text: Copy.today, color: Theme.mutedOnDark)
+                        .padding(.top, 8)
                     if today.isEmpty && earlier.isEmpty {
-                        Text(Copy.emptyLedger).foregroundStyle(Theme.muted)
+                        Text(Copy.emptyLedger).foregroundStyle(Theme.mutedOnDark)
                     }
                     ForEach(today) { event in
                         eventRow(event)
                     }
                     if !earlier.isEmpty {
-                        Text(Copy.earlier)
-                            .font(.headline)
+                        Kicker(text: Copy.earlier, color: Theme.mutedOnDark)
                             .padding(.top, 8)
                         ForEach(earlier) { event in
                             eventRow(event)
                         }
                     }
                     if !model.snapshot.keptLines.isEmpty || model.snapshot.events.contains(where: { $0.kind == "accessOff" }) {
-                        Text(Copy.notes)
-                            .font(.headline)
+                        Kicker(text: Copy.notes, color: Theme.mutedOnDark)
                             .padding(.top, 8)
                         if model.snapshot.events.contains(where: { $0.kind == "accessOff" }) {
                             Text(Copy.accessUnknown)
                                 .font(.footnote)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(Theme.mutedOnDark)
                         }
                         ForEach(model.snapshot.keptLines.suffix(12).reversed()) { line in
                             Text(line.text)
@@ -54,6 +59,7 @@ struct LedgerView: View {
         }
         .navigationTitle(Copy.ledger)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) } }
     }
 
@@ -80,29 +86,30 @@ struct LedgerView: View {
     }
 
     private func eventRow(_ event: LedgerEvent) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(event.at.formatted(date: .omitted, time: .shortened))
-                    .font(.body.monospaced())
+                    .font(.subheadline.monospaced())
+                    .foregroundStyle(Theme.mutedOnDark)
                     .lineLimit(1)
                     .fixedSize()
-                    .frame(minWidth: 84, alignment: .leading)
+                    .frame(minWidth: 78, alignment: .leading)
                 if event.token != nil {
                     TokenLabel(token: event.token, fallback: "")
                 }
                 Text(event.summary)
-                    .font(.body.monospaced())
+                    .font(Fonts.strong(18))
             }
             if let note = event.note {
                 Text(note)
                     .font(.footnote)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Theme.mutedOnDark)
             }
+            Rectangle()
+                .fill(Theme.surface.opacity(0.2))
+                .frame(height: 2)
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
     }
 }
 

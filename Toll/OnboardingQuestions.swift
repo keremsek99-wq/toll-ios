@@ -98,6 +98,11 @@ struct HoursScreen: View {
             dayBar
             Slider(value: $hours, in: 1...8, step: 1)
                 .tint(Theme.ground)
+                .background {
+                    Capsule()
+                        .fill(Theme.surface.opacity(0.22))
+                        .frame(height: 4)
+                }
                 .accessibilityLabel(Copy.hoursSliderLabel)
                 .accessibilityValue(Copy.hoursValue(whole))
                 .accessibilityIdentifier("onboarding-hours-dial")

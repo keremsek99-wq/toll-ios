@@ -149,55 +149,74 @@ struct ReadingView: View {
     var body: some View {
         let current = passage
         ZStack {
-            Theme.ground.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 16) {
-                if let current {
-                    if demo {
-                        Text(Copy.demoKicker)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.text.opacity(0.6))
-                    }
-                    HStack(spacing: 6) {
-                        Image(systemName: "book.closed")
-                        Text(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
-                    }
-                    .font(.caption.monospaced())
-                    .foregroundStyle(Theme.text.opacity(0.7))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Theme.text.opacity(0.06), in: Capsule())
-                    Text(current.title)
-                        .font(.system(.title2, design: .serif))
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            ForEach(Array(current.lines.enumerated()), id: \.offset) { index, line in
-                                lineView(index: index, line: line, count: current.lines.count)
+            Theme.page.ignoresSafeArea()
+            if let current {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if demo {
+                            Text(Copy.demoKicker)
+                                .font(.footnote)
+                                .foregroundStyle(Theme.mutedOnDark)
+                        }
+                        HStack(alignment: .lastTextBaseline, spacing: 12) {
+                            GiantText(text: "\(pageIndex + 1)", size: 110, color: Theme.ground)
+                                .compact(height: 92)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(Copy.readingOf(total: passages.count))
+                                    .font(Fonts.display(26, relativeTo: .title2))
+                                    .foregroundStyle(Theme.surface)
+                                Text(Copy.wordsCount(current.wordCount))
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(Theme.mutedOnDark)
                             }
                         }
-                        .padding(16)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
                     }
-                    .background(Theme.page, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
-                    Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
-                        .font(.footnote)
-                    Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
-                        keep(current)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.text.ignoresSafeArea(edges: .top))
+                    .overlay(alignment: .bottomTrailing) {
+                        ClerkView(mood: .bored, size: 110)
+                            .offset(x: 26, y: 8)
                     }
-                    .buttonStyle(SignalButton())
-                    .disabled(selected == nil)
-                    Button(demo ? Copy.skipDemo : Copy.turnBack) {
-                        if demo { onDemoDone?(false) } else { model.turnBack() }
-                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(current.title)
+                            .font(.system(.title2, design: .serif).weight(.bold))
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 14) {
+                                ForEach(Array(current.lines.enumerated()), id: \.offset) { index, line in
+                                    lineView(index: index, line: line, count: current.lines.count)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
+                        Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        Button(pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine) {
+                            keep(current)
+                        }
+                        .buttonStyle(InkButton())
+                        .disabled(selected == nil)
+                        Button(demo ? Copy.skipDemo : Copy.turnBack) {
+                            if demo { onDemoDone?(false) } else { model.turnBack() }
+                        }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.text.opacity(0.6))
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 18)
+                    .padding(.bottom, 8)
                 }
+                .foregroundStyle(Theme.text)
             }
-            .padding(24)
-            .foregroundStyle(Theme.text)
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(.dark)
         .navigationBarBackButtonHidden(true)
         .onAppear { model.suspendReload = true }
         .onDisappear { model.suspendReload = false }
@@ -302,56 +321,67 @@ struct SpokenView: View {
     @State private var notice: String?
 
     var body: some View {
-        InkScreen {
+        PaperScreen(ground: Theme.accent) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    GateScene(mood: ClerkMood.atGate(pages: max(1, model.snapshot.pagesRequired)), size: 150)
-                    SpeechBubble(text: Copy.spokenAsk)
-                        .padding(.top, -6)
-                    Text(Copy.spokenTitle)
-                        .font(Typo.title)
-                    Text(Copy.spokenEnglish)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
+                VStack(alignment: .leading, spacing: 12) {
+                    Kicker(text: Copy.spokenTitle, color: Theme.text)
+                    GiantText(text: Copy.clock(seconds: Int(speech.speechSeconds)), size: 128)
+                        .compact(height: 112)
+                        .contentTransition(.numericText(value: speech.speechSeconds))
+                        .accessibilityLabel(Copy.silenceNote)
+                    Text(Copy.spokenOf(seconds: Int(TollConfig.spokenMinimumSeconds)) + " " + Copy.spokenAsk)
+                        .font(Fonts.display(26, relativeTo: .title2))
+                        .fixedSize(horizontal: false, vertical: true)
                     progress
-                    Text(Copy.silenceNote)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
                     if !speech.transcript.isEmpty {
-                        Text(Copy.heardHere)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(Theme.accentText)
-                        Text(speech.transcript)
-                            .font(.body)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Copy.heardHere)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(Theme.muted)
+                            Text(speech.transcript)
+                                .font(Fonts.strong(20))
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                     }
+                    Text(Copy.silenceNote + " " + Copy.spokenEnglish)
+                        .font(.footnote)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let notice {
-                        Text(notice).foregroundStyle(Theme.accentText)
+                        Text(notice)
+                            .font(.body.weight(.semibold))
                     }
                     phaseMessage
                     if speech.phase == .listening {
                         Button(Copy.stopSpeaking) {
                             Task { await finish(force: true) }
                         }
-                        .buttonStyle(QuietButton())
+                        .buttonStyle(InkButton())
                     } else {
                         Button(Copy.startSpeaking) {
                             notice = nil
                             Feedback.micBusy = true
                             Task { await speech.start() }
                         }
-                        .buttonStyle(SignalButton())
+                        .buttonStyle(InkButton())
                     }
                     Button(Copy.openFive) {
                         Task { await finish(force: false) }
                     }
-                    .buttonStyle(SignalButton())
+                    .buttonStyle(InkButton())
                     .disabled(!canOpen)
                     Button(Copy.turnBack) { model.turnBack() }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .padding(24)
             }
+        }
+        .overlay(alignment: .topTrailing) {
+            ClerkView(mood: .sigh, size: 120)
+                .offset(x: 34, y: 4)
         }
         .navigationBarBackButtonHidden(true)
         .onAppear { model.suspendReload = true }
