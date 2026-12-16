@@ -101,6 +101,7 @@ jobs:
             -destination "${DEST}" \
             -only-testing:TollPreviewUITests/PaywallSnapshotTests \
             -only-testing:TollPreviewUITests/ScreenSnapshotTests \
+            -only-testing:TollPreviewUITests/LargeTextSnapshotTests \
             -resultBundlePath "${RUNNER_TEMP}/Toll.xcresult" \
             -derivedDataPath "${RUNNER_TEMP}/SnapshotDerived" \
             CODE_SIGN_STYLE=Automatic \
