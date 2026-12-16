@@ -19,9 +19,13 @@ struct HomeView: View {
                 .ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        hero
-                        setupCards
-                            .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: 0) {
+                            hero
+                            setupCards
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.ground)
                         DarkSheet { sheetContent }
                             .background(Theme.ground)
                     }

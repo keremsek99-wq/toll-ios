@@ -25,7 +25,7 @@ struct TollChoiceView: View {
                 .accessibilityLabel(Copy.readPages(pages: pages))
                 .accessibilityHint(Copy.readDetail(words: words))
                 Button { model.beginSpoken() } label: {
-                    half(word: Copy.gateSay, line: Copy.gateSayLine, ground: Theme.accent, alignment: .topLeading, inset: EdgeInsets(top: 44, leading: 26, bottom: 70, trailing: 26))
+                    half(word: Copy.gateSay, line: Copy.gateSayLine, ground: Theme.accent, alignment: .topLeading, inset: EdgeInsets(top: 62, leading: 26, bottom: 70, trailing: 26))
                 }
                 .accessibilityLabel(Copy.sayWhy)
                 .accessibilityHint(Copy.sayDetail)
