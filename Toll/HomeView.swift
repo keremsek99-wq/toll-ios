@@ -21,7 +21,9 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         hero
                         setupCards
+                            .fixedSize(horizontal: false, vertical: true)
                         DarkSheet { sheetContent }
+                            .background(Theme.ground)
                     }
                     .frame(minHeight: geo.size.height, alignment: .top)
                 }
@@ -42,18 +44,20 @@ struct HomeView: View {
             Kicker(text: Copy.homeNextToll)
                 .padding(.top, 12)
             GiantText(text: "\(pages)", size: 340)
+                .compact(height: 290)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 300)
                 .overlay(alignment: .bottomTrailing) {
                     ClerkView(mood: ClerkMood.atHome(pages: model.snapshot.pagesRequired), size: 180)
                         .offset(x: 58, y: 10)
                 }
             Text(Copy.homePagesToCross(pages))
                 .font(Fonts.display(38, relativeTo: .title))
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 22)
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Copy.receiptNextToll + ": " + Copy.pagesShort(pages))
     }

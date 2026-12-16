@@ -20,14 +20,12 @@ struct TollChoiceView: View {
         ZStack {
             VStack(spacing: 0) {
                 Button { model.beginReading() } label: {
-                    half(word: Copy.gateRead, line: Copy.gateReadLine(pages: pages), ground: Theme.ground, alignment: .bottomLeading)
-                        .padding(.bottom, 84)
+                    half(word: Copy.gateRead, line: Copy.gateReadLine(pages: pages), ground: Theme.ground, alignment: .bottomLeading, inset: EdgeInsets(top: 0, leading: 26, bottom: 84, trailing: 150))
                 }
                 .accessibilityLabel(Copy.readPages(pages: pages))
                 .accessibilityHint(Copy.readDetail(words: words))
                 Button { model.beginSpoken() } label: {
-                    half(word: Copy.gateSay, line: Copy.gateSayLine, ground: Theme.accent, alignment: .topLeading)
-                        .padding(.top, 44)
+                    half(word: Copy.gateSay, line: Copy.gateSayLine, ground: Theme.accent, alignment: .topLeading, inset: EdgeInsets(top: 44, leading: 26, bottom: 70, trailing: 26))
                 }
                 .accessibilityLabel(Copy.sayWhy)
                 .accessibilityHint(Copy.sayDetail)
@@ -70,14 +68,15 @@ struct TollChoiceView: View {
         .preferredColorScheme(.light)
     }
 
-    private func half(word: String, line: String, ground: Color, alignment: Alignment) -> some View {
+    private func half(word: String, line: String, ground: Color, alignment: Alignment, inset: EdgeInsets) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             GiantText(text: word, size: 92)
+                .compact(height: 88)
             Text(line)
                 .font(Fonts.strong(22))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 26)
+        .padding(inset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
         .background(ground)
         .contentShape(Rectangle())

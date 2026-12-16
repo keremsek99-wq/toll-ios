@@ -21,6 +21,15 @@ struct GiantText: View {
     }
 }
 
+extension GiantText {
+    /// Keeps the drawn size and takes only `height` of layout, so the tall line box of a huge glyph
+    /// does not push its neighbours away or shrink the glyph.
+    func compact(height: CGFloat) -> some View {
+        fixedSize()
+            .frame(height: height)
+    }
+}
+
 /// Dark panel with rounded top corners that runs to the bottom edge of the screen.
 struct DarkSheet<Content: View>: View {
     @ViewBuilder var content: () -> Content
