@@ -208,6 +208,9 @@ struct StatTile: View {
                 .foregroundStyle(inked ? Theme.ground : Theme.text)
             Text(label)
                 .font(Typo.kicker)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .allowsTightening(true)
                 .foregroundStyle(inked ? Theme.mutedOnDark : Theme.muted)
         }
         .padding(12)
