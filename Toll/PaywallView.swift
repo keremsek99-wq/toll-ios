@@ -24,7 +24,8 @@ struct PaywallView: View {
             onTerms: { showTerms = true },
             onPrivacy: { showPrivacy = true },
             onRetry: { Task { await subscriptions.refresh() } },
-            headline: personalHeadline
+            headline: personalHeadline,
+            days: model.scrollHours.map { OnboardingMath.daysPerYear(hoursPerDay: $0) }
         )
         .onChange(of: subscriptions.selectedPlan) { _, plan in
             model.recordStep(plan == .annual ? "plan_selected_annual" : "plan_selected_\(subscriptions.shortPlanName)")

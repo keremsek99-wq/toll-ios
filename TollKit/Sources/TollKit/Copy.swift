@@ -324,6 +324,15 @@ public enum Copy {
     public static func wordsCount(_ words: Int) -> String { "\(words) words" }
     public static func spokenOf(seconds: Int) -> String { "of 0:\(seconds < 10 ? "0" : "")\(seconds)." }
     public static func clock(seconds: Int) -> String { "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)" }
+    public static let paywallDaysLine = "days a year.\nSpend them on purpose."
+    public static let paywallFreeBig = "7"
+    public static let paywallFreeLine = "days free.\nThen scroll on purpose."
+    public static func orMonthly(price: String) -> String { "Or pay monthly, \(price)" }
+    public static func monthlyChosen(price: String) -> String { "Monthly, \(price). No free week." }
+    public static let backToYearly = "Back to the free week"
+    public static let timelineToday = "Today"
+    public static let timelineReminder = "Reminder"
+    public static let timelineCharge = "First charge"
     public static let gateRead = "Read"
     public static let gateSay = "Say why"
     public static func gateReadLine(pages: Int) -> String { "\(pagesShort(pages)) \u{00B7} buys 15 min" }

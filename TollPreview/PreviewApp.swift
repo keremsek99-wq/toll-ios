@@ -91,7 +91,8 @@ private struct SnapshotPaywall: View {
             onRestore: {},
             onTerms: {},
             onPrivacy: {},
-            onRetry: {}
+            onRetry: {},
+            days: OnboardingMath.daysPerYear(hoursPerDay: 3)
         )
     }
 }
