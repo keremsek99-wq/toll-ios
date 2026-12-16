@@ -116,20 +116,20 @@ struct PickView: View {
     var body: some View {
         PaperScreen {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    Image(systemName: "square.grid.2x2")
-                        .foregroundStyle(Theme.text)
-                    Text(Copy.pickTitle)
-                        .font(.title3.weight(.semibold))
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
+                Text(Copy.pickTitle)
+                    .font(Fonts.display(28))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
                 Text(Copy.pickBody)
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 24)
                 FamilyActivityPicker(selection: $selection)
                     .frame(minHeight: 420)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+                    .padding(.horizontal, 16)
                 if let banner = model.banner {
                     Text(banner)
                         .font(.footnote)

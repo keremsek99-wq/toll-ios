@@ -56,7 +56,7 @@ public enum Copy {
     public static let notNow = "Not now"
 
     public static let pickTitle = "Choose what sits behind the toll."
-    public static let pickBody = "Apps, categories, and sites. You can change this later. Removing one waits 24 hours. Adding one happens now."
+    public static let pickBody = "Apps, categories, and sites. You can change this later."
     public static let useThisGate = "Use this gate"
     public static let pickEmpty = "Choose at least one app or site."
 
