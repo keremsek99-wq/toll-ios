@@ -28,7 +28,7 @@ struct TollChoiceView: View {
                         BoothWindow(mood: mood, height: 232)
                     }
                     .overlay(alignment: .topTrailing) {
-                        ClerkBubble(text: Copy.clerkSays(mood))
+                        ClerkBubble(text: Copy.clerkSays(crossing == 1 ? .fresh : mood))
                             .frame(maxWidth: 150, alignment: .trailing)
                             .offset(x: -10, y: 40)
                             .accessibilityHidden(true)
@@ -382,7 +382,7 @@ struct SpokenView: View {
     @State private var notice: String?
 
     var body: some View {
-        PaperScreen(ground: Theme.accent) {
+        NightScreen(lamp: UnitPoint(x: 0.8, y: 0.05)) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Kicker(text: Copy.spokenTitle, color: Theme.text)
@@ -405,7 +405,7 @@ struct SpokenView: View {
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     }
                     Text(Copy.silenceNote + " " + Copy.spokenEnglish)
                         .font(.footnote)
@@ -445,7 +445,7 @@ struct SpokenView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 10)
                 .padding(.bottom, 4)
-                .background(Theme.accent)
+                .background(Night.ground.opacity(0.92))
             }
         }
         .overlay(alignment: .topTrailing) {

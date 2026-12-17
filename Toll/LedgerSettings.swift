@@ -12,7 +12,7 @@ struct LedgerView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Kicker(text: Copy.ledgerTitle + " \u{00B7} " + Copy.thisWeek, color: Theme.mutedOnDark)
                     HStack(alignment: .lastTextBaseline, spacing: 14) {
-                        GiantText(text: "\(turnedBack)", size: 220, color: Theme.ground)
+                        GiantText(text: "\(turnedBack)", size: 220, color: Night.amber)
                             .compact(height: 180)
                         Text(Copy.ledgerBig)
                             .font(Fonts.display(32, relativeTo: .title))
@@ -60,7 +60,7 @@ struct LedgerView: View {
         .navigationTitle(Copy.ledger)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbarBackground(Theme.text, for: .navigationBar)
+        .toolbarBackground(Night.ground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) } }
     }
@@ -108,7 +108,7 @@ struct LedgerView: View {
                     .foregroundStyle(Theme.mutedOnDark)
             }
             Rectangle()
-                .fill(Theme.surface.opacity(0.2))
+                .fill(Color.white.opacity(0.14))
                 .frame(height: 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,7 +138,8 @@ struct SettingsView: View {
                                 .font(Fonts.strong(16))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(model.authApproved ? Theme.ground : Theme.accent, in: Capsule())
+                                .foregroundStyle(model.authApproved ? Night.ground : .white)
+                                .background(model.authApproved ? Night.green : Theme.accent, in: Capsule())
                         }
                         Text(Copy.screenTimeOffNote)
                             .font(.footnote)
@@ -171,16 +172,16 @@ struct SettingsView: View {
                         }
                         .buttonStyle(InkButton())
                     }
-                    tile(fill: Theme.text) {
+                    tile(fill: Night.ledBack) {
                         Text(Copy.emergencyTitle)
                             .font(Fonts.strong(20))
-                            .foregroundStyle(Theme.ground)
+                            .foregroundStyle(Night.amber)
                         Text(Copy.emergencyBody)
                             .font(.subheadline)
                             .foregroundStyle(Theme.mutedOnDark)
                         Text(Copy.emergencySeal)
                             .font(.system(.body, design: .serif))
-                            .foregroundStyle(Theme.surface)
+                            .foregroundStyle(.white)
                         if GateService.emergencyAvailable(snapshot: model.snapshot) {
                             Button(Copy.emergencyButton) { confirmEmergency = true }
                                 .buttonStyle(SunButton())
@@ -284,7 +285,7 @@ struct SettingsView: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
     }
 
     private func toggleTile(title: String, body: String, isOn: Binding<Bool>) -> some View {

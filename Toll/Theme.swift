@@ -1,40 +1,42 @@
 import CoreText
 import SwiftUI
 
+/// Shared colour names. Since Booth Night (17.12.2026) they map onto the night palette in `Night`:
+/// screens sit on the night ground, text is white, cards are glass.
 enum Theme {
-    /// Screen background. "Noon": sun yellow.
-    static let ground = Color(red: 1, green: 216.0 / 255.0, blue: 77.0 / 255.0)
-    /// Text, icons, and the primary button.
-    static let text = Color(red: 27.0 / 255.0, green: 21.0 / 255.0, blue: 48.0 / 255.0)
-    /// Secondary text. 5:1 on the ground, more on a surface.
-    static let muted = Color(red: 91.0 / 255.0, green: 84.0 / 255.0, blue: 112.0 / 255.0)
-    /// Cards.
-    static let surface = Color.white
+    /// Screen background.
+    static let ground = Night.ground
+    /// Text and icons.
+    static let text = Color.white
+    /// Secondary text on the night ground.
+    static let muted = Night.mute
+    /// Cards: glass on the night ground.
+    static let surface = Color.white.opacity(0.07)
     /// Hairlines and bar tracks.
-    static let line = Color(red: 27.0 / 255.0, green: 21.0 / 255.0, blue: 48.0 / 255.0).opacity(0.22)
-    /// Fills only: bars, badges, marks. Too light for text on the ground.
-    static let accent = Color(red: 1, green: 75.0 / 255.0, blue: 58.0 / 255.0)
-    /// Accent-coloured text and icons. Dark enough to read on the ground.
-    static let accentText = Color(red: 166.0 / 255.0, green: 27.0 / 255.0, blue: 18.0 / 255.0)
+    static let line = Color.white.opacity(0.18)
+    /// Fills: bars, badges, marks.
+    static let accent = Night.red
+    /// Accent-coloured text and icons.
+    static let accentText = Night.red
     /// The reading page.
-    static let page = Color(red: 1, green: 247.0 / 255.0, blue: 234.0 / 255.0)
+    static let page = Night.paper
     /// Secondary text on a dark tile.
-    static let mutedOnDark = Color(red: 183.0 / 255.0, green: 179.0 / 255.0, blue: 204.0 / 255.0)
+    static let mutedOnDark = Night.mute
 }
 
 /// Fredoka, bundled under the SIL Open Font License (Toll/Fonts/OFL.txt).
 /// If a file is missing the system face is used instead.
 enum Fonts {
     static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("FredokaLight-Bold", size: size, relativeTo: style)
+        .custom("TollDisplay-ExtraBold", size: size, relativeTo: style)
     }
 
     static func strong(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom("FredokaLight-SemiBold", size: size, relativeTo: style)
+        .custom("TollDisplay-SemiBold", size: size, relativeTo: style)
     }
 
     static func medium(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom("FredokaLight-Medium", size: size, relativeTo: style)
+        .custom("TollDisplay-SemiBold", size: size, relativeTo: style)
     }
 
     private static let registered: Bool = {
@@ -59,10 +61,10 @@ struct SignalButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Fonts.strong(18))
-            .foregroundStyle(Theme.ground)
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(Theme.text, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Night.red, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.3)
     }
 }
@@ -76,7 +78,7 @@ struct QuietButton: ButtonStyle {
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 1))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
