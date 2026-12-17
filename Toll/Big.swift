@@ -56,13 +56,9 @@ struct DarkScreen<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        ZStack {
-            Theme.text.ignoresSafeArea()
+        NightScreen {
             content()
         }
-        .foregroundStyle(.white)
-        .tint(Night.amber)
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -168,29 +164,19 @@ struct SplitScreen<Top: View, Sheet: View>: View {
     @ViewBuilder var sheet: () -> Sheet
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                VStack(spacing: 0) {
-                    ground
-                    Theme.text
-                }
-                .ignoresSafeArea()
+        NightScreen {
+            GeometryReader { geo in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         top()
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)
-                            .background(ground)
                         DarkSheet { sheet() }
-                            .background(ground)
                     }
                     .frame(minHeight: geo.size.height, alignment: .top)
                 }
             }
         }
-        .foregroundStyle(Theme.text)
-        .tint(Theme.text)
-        .preferredColorScheme(.dark)
     }
 }
 
