@@ -22,10 +22,10 @@ struct SourceScreen: View {
     var onPick: (HeardFrom?) -> Void
 
     var body: some View {
-        DarkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
-                    Kicker(text: Copy.stepOneOfTwo, color: Theme.mutedOnDark)
+                    Kicker(text: Copy.stepOneOfTwo, color: Theme.muted)
                     Text(Copy.sourceTitle)
                         .font(Fonts.display(26, relativeTo: .title2))
                         .fixedSize(horizontal: false, vertical: true)
@@ -35,12 +35,12 @@ struct SourceScreen: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(source.label)
                                     .font(Fonts.display(38, relativeTo: .largeTitle))
-                                    .foregroundStyle(Theme.ground)
+                                    .foregroundStyle(Theme.text)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.5)
                                     .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
                                 Rectangle()
-                                    .fill(Theme.surface.opacity(0.2))
+                                    .fill(Theme.text.opacity(0.25))
                                     .frame(height: 3)
                             }
                             .contentShape(Rectangle())
@@ -49,7 +49,7 @@ struct SourceScreen: View {
                     }
                     Text(Copy.sourceBody)
                         .font(.footnote)
-                        .foregroundStyle(Theme.mutedOnDark)
+                        .foregroundStyle(Theme.muted)
                         .padding(.top, 12)
                     Button(Copy.skip) { onPick(nil) }
                         .font(.body.weight(.medium))
@@ -146,25 +146,25 @@ struct NumberScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        DarkScreen {
+        PaperScreen {
             VStack(alignment: .leading, spacing: 10) {
-                Kicker(text: Copy.numberKicker(hours: hours), color: Theme.ground)
+                Kicker(text: Copy.numberKicker(hours: hours), color: Theme.text)
                     .padding(.top, 8)
-                GiantText(text: "\(shownDays)", size: 250, color: Theme.ground)
+                GiantText(text: "\(shownDays)", size: 250, color: Theme.text)
                     .compact(height: 200)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentTransition(.numericText(value: Double(shownDays)))
                 Text(Copy.numberDaysLine)
                     .font(Fonts.display(30, relativeTo: .title2))
                     .fixedSize(horizontal: false, vertical: true)
-                YearDots(marked: shownDays)
+                YearDots(marked: shownDays, empty: Theme.text.opacity(0.16))
                     .padding(.top, 8)
                 Text(Copy.numberDotsNote)
                     .font(.footnote)
-                    .foregroundStyle(Theme.mutedOnDark)
+                    .foregroundStyle(Theme.muted)
                 Spacer(minLength: 8)
                 Button(Copy.numberCTA, action: onTry)
-                    .buttonStyle(SunButton())
+                    .buttonStyle(InkButton())
                 Button(Copy.skipDemo, action: onSkip)
                     .font(.body.weight(.medium))
                     .frame(maxWidth: .infinity, minHeight: 44)

@@ -57,11 +57,11 @@ struct HonestyView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        DarkScreen {
+        PaperScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .center, spacing: 14) {
-                        GiantText(text: "1", size: 280, color: Theme.ground)
+                        GiantText(text: "1", size: 280, color: Theme.text)
                             .compact(height: 230)
                         Text(Copy.honestyBig)
                             .font(Fonts.display(34, relativeTo: .title))
@@ -80,9 +80,10 @@ struct HonestyView: View {
                     .foregroundStyle(Theme.text)
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.ground, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
                     VStack(alignment: .leading, spacing: 8) {
-                        Kicker(text: Copy.honestyLater, color: Theme.mutedOnDark)
+                        Kicker(text: Copy.honestyLater, color: Theme.muted)
                         HStack(spacing: 8) {
                             laterChip(Copy.notificationsTitle)
                             laterChip(Copy.microphoneTitle)
@@ -90,14 +91,14 @@ struct HonestyView: View {
                     }
                     Text(Copy.honestyStays)
                         .font(.subheadline)
-                        .foregroundStyle(Theme.mutedOnDark)
+                        .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(Copy.askNow) {
                         // One tap: move to the Screen Time step and raise the iOS prompt over it.
                         model.setStage("screenTime")
                         Task { await model.requestScreenTime() }
                     }
-                    .buttonStyle(SunButton())
+                    .buttonStyle(InkButton())
                     .padding(.top, 8)
                 }
                 .padding(24)
@@ -114,7 +115,7 @@ struct HonestyView: View {
             .font(Fonts.strong(17))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.surface.opacity(0.3), lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.text.opacity(0.35), lineWidth: 3))
     }
 }
 
@@ -122,36 +123,36 @@ struct ScreenTimeStep: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        DarkScreen {
+        PaperScreen {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top) {
-                    Kicker(text: Copy.stepOneOfTwo, color: Theme.mutedOnDark)
+                    Kicker(text: Copy.stepOneOfTwo, color: Theme.muted)
                     Spacer()
                     ClerkView(mood: .fresh, size: 110)
                         .accessibilityHidden(true)
                 }
                 Text(Copy.screenTimeTitle)
                     .font(Fonts.display(52, relativeTo: .largeTitle))
-                    .foregroundStyle(Theme.ground)
+                    .foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(Copy.screenTimeBody)
                     .font(Fonts.medium(18))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(Copy.askNext)
                     .font(.footnote)
-                    .foregroundStyle(Theme.mutedOnDark)
+                    .foregroundStyle(Theme.muted)
                 if let banner = model.banner {
                     Text(banner)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(Theme.ground)
+                        .foregroundStyle(Theme.text)
                 }
                 Spacer(minLength: 12)
                 Button(Copy.askNow) {
                     Task { await model.requestScreenTime() }
                 }
-                .buttonStyle(SunButton())
+                .buttonStyle(InkButton())
                 Button(Copy.notNow) { model.skipToHome() }
-                    .buttonStyle(GhostButton())
+                    .buttonStyle(OutlineButton())
             }
             .padding(24)
         }

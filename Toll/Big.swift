@@ -135,6 +135,7 @@ struct SheetStat: View {
 /// A year of dots, the first `marked` of them in the accent colour. Decorative; the number is stated in text.
 struct YearDots: View {
     var marked: Int
+    var empty: Color = Theme.surface.opacity(0.22)
     private let columns = 25
 
     var body: some View {
@@ -150,7 +151,7 @@ struct YearDots: View {
                     width: dot,
                     height: dot
                 )
-                let color = index < marked ? Theme.accent : Theme.surface.opacity(0.22)
+                let color = index < marked ? Theme.accent : empty
                 context.fill(Path(ellipseIn: rect), with: .color(color))
             }
         }

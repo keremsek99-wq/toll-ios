@@ -156,18 +156,18 @@ struct ReadingView: View {
                         if demo {
                             Text(Copy.demoKicker)
                                 .font(.footnote)
-                                .foregroundStyle(Theme.mutedOnDark)
+                                .foregroundStyle(Theme.muted)
                         }
                         HStack(alignment: .lastTextBaseline, spacing: 12) {
-                            GiantText(text: "\(pageIndex + 1)", size: 110, color: Theme.ground)
+                            GiantText(text: "\(pageIndex + 1)", size: 110, color: Theme.text)
                                 .compact(height: 92)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(Copy.readingOf(total: passages.count))
                                     .font(Fonts.display(26, relativeTo: .title2))
-                                    .foregroundStyle(Theme.surface)
+                                    .foregroundStyle(Theme.text)
                                 Text(Copy.wordsCount(current.wordCount))
                                     .font(.caption.monospaced())
-                                    .foregroundStyle(Theme.mutedOnDark)
+                                    .foregroundStyle(Theme.muted)
                             }
                         }
                         .accessibilityElement(children: .ignore)
@@ -177,7 +177,8 @@ struct ReadingView: View {
                     .padding(.top, 8)
                     .padding(.bottom, 14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.text.ignoresSafeArea(edges: .top))
+                    .background(Theme.ground.ignoresSafeArea(edges: .top))
+                    .overlay(alignment: .bottom) { Rectangle().fill(Theme.text).frame(height: 3) }
                     .overlay(alignment: .bottomTrailing) {
                         ClerkView(mood: .bored, size: 110)
                             .offset(x: 26, y: 8)
@@ -216,7 +217,7 @@ struct ReadingView: View {
                 .foregroundStyle(Theme.text)
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .navigationBarBackButtonHidden(true)
         .onAppear { model.suspendReload = true }
         .onDisappear { model.suspendReload = false }
