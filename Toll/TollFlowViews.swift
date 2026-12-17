@@ -3,6 +3,7 @@ import TollKit
 
 struct TollChoiceView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
@@ -15,71 +16,107 @@ struct TollChoiceView: View {
         .navigationBarBackButtonHidden(true)
     }
 
-    /// The gate as two halves of the screen: read on top, say why below, the clerk on the barrier between them.
+    /// The gate: the booth window, the price on an LED sign, two payment lanes and a free U-turn.
     private var halves: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                Button { model.beginReading() } label: {
-                    half(word: Copy.gateRead, line: Copy.gateReadLine(pages: pages), ground: Theme.ground, alignment: .bottomLeading, inset: EdgeInsets(top: 0, leading: 26, bottom: 84, trailing: 150))
-                }
-                .accessibilityLabel(Copy.readPages(pages: pages))
-                .accessibilityHint(Copy.readDetail(words: words))
-                Button { model.beginSpoken() } label: {
-                    half(word: Copy.gateSay, line: Copy.gateSayLine, ground: Theme.accent, alignment: .topLeading, inset: EdgeInsets(top: 62, leading: 26, bottom: 70, trailing: 26))
-                }
-                .accessibilityLabel(Copy.sayWhy)
-                .accessibilityHint(Copy.sayDetail)
-            }
-            .buttonStyle(.plain)
-            .ignoresSafeArea()
-            VStack(spacing: -22) {
-                ClerkView(mood: ClerkMood.atGate(pages: pages), size: 150)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.trailing, 18)
-                BarrierView(height: 30)
-            }
-            .offset(y: -56)
-            .allowsHitTesting(false)
-            .ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    if let pending = model.snapshot.pending {
-                        TokenLabel(token: pending.token, fallback: pending.displayName)
-                            .font(.body.weight(.semibold))
+        let mood = ClerkMood.atGate(pages: pages)
+        return NightScreen {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(spacing: -4) {
+                        BoothRoof(height: 28)
+                            .padding(.horizontal, -8)
+                        BoothWindow(mood: mood, height: 232)
                     }
-                    Text(Copy.waitingKicker)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(Theme.muted)
+                    .overlay(alignment: .topTrailing) {
+                        ClerkBubble(text: Copy.clerkSays(mood))
+                            .frame(maxWidth: 150, alignment: .trailing)
+                            .offset(x: -10, y: 40)
+                            .accessibilityHidden(true)
+                    }
+                    LEDPanel {
+                        HStack(alignment: .bottom) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                LEDText(text: Copy.ledToll, size: 15, color: Night.mute, fixed: true)
+                                LEDText(text: Copy.ledPages(pages), size: 44, fixed: true)
+                            }
+                            Spacer(minLength: 8)
+                            VStack(alignment: .trailing, spacing: 0) {
+                                LEDText(text: Copy.ledCrossing, size: 12, color: Night.mute, fixed: true)
+                                LEDText(text: Copy.ledNumber(crossing), size: 22, color: Night.red, fixed: true)
+                            }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Copy.readPages(pages: pages))
+                    }
+                    HStack(spacing: 8) {
+                        if let pending = model.snapshot.pending {
+                            TokenLabel(token: pending.token, fallback: pending.displayName)
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        Text(Copy.waitingKicker)
+                            .font(NightType.mono(12))
+                            .foregroundStyle(Night.mute)
+                    }
+                    .padding(.top, 6)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(Copy.gateTitle)
+                            .font(NightType.display(32, relativeTo: .largeTitle))
+                        Text(Copy.gateCrossingLine(crossing))
+                            .font(.subheadline)
+                            .foregroundStyle(Night.mute)
+                    }
+                    lanes
+                    Text(Copy.holdHint)
+                        .font(.footnote)
+                        .foregroundStyle(Night.mute)
+                        .frame(maxWidth: .infinity)
+                    Button { model.turnBack() } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: NightSymbol.uTurn)
+                            Text(Copy.uTurn)
+                            Text("\u{00B7} " + Copy.uTurnFree)
+                                .foregroundStyle(Night.green)
+                        }
+                    }
+                    .buttonStyle(GlassButton())
+                    .accessibilityLabel(Copy.turnBack)
                 }
-                Spacer()
-                Button(Copy.turnBack) { model.turnBack() }
-                    .font(Fonts.strong(17))
-                    .foregroundStyle(Theme.ground)
-                    .padding(.horizontal, 22)
-                    .frame(minHeight: 44)
-                    .background(Theme.text, in: Capsule())
-                    .frame(maxWidth: .infinity)
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
-            .padding(.bottom, 8)
         }
-        .foregroundStyle(Theme.text)
-        .preferredColorScheme(.light)
     }
 
-    private func half(word: String, line: String, ground: Color, alignment: Alignment, inset: EdgeInsets) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            GiantText(text: word, size: 92)
-                .compact(height: 88)
-            Text(line)
-                .font(Fonts.strong(22))
-                .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private var lanes: some View {
+        let read = LaneCard(
+            title: Copy.laneRead,
+            detail: Copy.laneReadDetail(pages),
+            minutes: Copy.laneMinutes(TollConfig.readingPassMinutes),
+            systemImage: "book",
+            ground: Night.cream,
+            ink: Night.ink,
+            detailInk: Night.inkMute
+        ) { model.beginReading() }
+        let say = LaneCard(
+            title: Copy.laneSay,
+            detail: Copy.laneSayDetail,
+            minutes: Copy.laneMinutes(TollConfig.spokenPassMinutes),
+            systemImage: "mic",
+            ground: Night.red,
+            ink: .white,
+            detailInk: Color.white.opacity(0.85)
+        ) { model.beginSpoken() }
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 12) { read; say }
+        } else {
+            HStack(spacing: 10) { read; say }
         }
-        .padding(inset)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
-        .background(ground)
-        .contentShape(Rectangle())
+    }
+
+    private var crossing: Int {
+        model.snapshot.events.filter { $0.kind == "paid" && Calendar.current.isDateInToday($0.at) }.count + 1
     }
 
     /// Before the gate is live: the old plain layout, with the way to the paywall.
@@ -148,43 +185,18 @@ struct ReadingView: View {
 
     var body: some View {
         let current = passage
-        ZStack {
-            Theme.page.ignoresSafeArea()
+        NightScreen(lamp: UnitPoint(x: 0.15, y: 0)) {
             if let current {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        if demo {
-                            Text(Copy.demoKicker)
-                                .font(.footnote)
-                                .foregroundStyle(Theme.mutedOnDark)
-                        }
-                        HStack(alignment: .lastTextBaseline, spacing: 12) {
-                            GiantText(text: "\(pageIndex + 1)", size: 110, color: Theme.ground)
-                                .compact(height: 92)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(Copy.readingOf(total: passages.count))
-                                    .font(Fonts.display(26, relativeTo: .title2))
-                                    .foregroundStyle(Theme.surface)
-                                Text(Copy.wordsCount(current.wordCount))
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(Theme.mutedOnDark)
-                            }
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Copy.pageHeading(index: pageIndex + 1, total: passages.count, words: current.wordCount))
+                VStack(alignment: .leading, spacing: 12) {
+                    readingHeader(current)
+                    if demo {
+                        Text(Copy.demoKicker)
+                            .font(.footnote)
+                            .foregroundStyle(Night.mute)
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-                    .padding(.bottom, 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.text.ignoresSafeArea(edges: .top))
-                    .overlay(alignment: .bottomTrailing) {
-                        ClerkView(mood: .bored, size: 110)
-                            .offset(x: 26, y: 8)
-                    }
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 10) {
                         Text(current.title)
-                            .font(.system(.title2, design: .serif).weight(.bold))
+                            .font(NightType.readTitle())
                         ScrollView {
                             VStack(alignment: .leading, spacing: 14) {
                                 ForEach(Array(current.lines.enumerated()), id: \.offset) { index, line in
@@ -196,27 +208,36 @@ struct ReadingView: View {
                         progress(required: ReadingMath.minimumSeconds(wordCount: current.wordCount))
                         Text(linesOpen(current) ? Copy.linesOpen : Copy.linesClosed)
                             .font(.footnote)
-                            .foregroundStyle(Theme.muted)
-                        Button(selected == nil ? Copy.readingPickLine : (pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.keepLine)) {
-                            keep(current)
-                        }
-                        .buttonStyle(InkButton())
-                        .disabled(selected == nil)
-                        Button(demo ? Copy.skipDemo : Copy.turnBack) {
-                            if demo { onDemoDone?(false) } else { model.turnBack() }
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Theme.muted)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(Night.inkMute)
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 18)
-                    .padding(.bottom, 8)
+                    .foregroundStyle(Night.ink)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 20)
+                    .background(Night.paper, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .shadow(color: .black.opacity(0.5), radius: 24, y: 18)
+                    Button(selected == nil ? Copy.readingPickLine : (pageIndex + 1 == passages.count ? Copy.payTheToll : Copy.nextPage)) {
+                        keep(current)
+                    }
+                    .buttonStyle(SignalRedButton())
+                    .disabled(selected == nil)
+                    Button {
+                        if demo { onDemoDone?(false) } else { model.turnBack() }
+                    } label: {
+                        if demo {
+                            Text(Copy.skipDemo)
+                        } else {
+                            Label(Copy.uTurn, systemImage: NightSymbol.uTurn)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Night.mute)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .foregroundStyle(Theme.text)
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
             }
         }
-        .preferredColorScheme(.dark)
         .navigationBarBackButtonHidden(true)
         .onAppear { model.suspendReload = true }
         .onDisappear { model.suspendReload = false }
@@ -237,6 +258,39 @@ struct ReadingView: View {
                 }
             }
         }
+    }
+
+    /// The clerk in a small booth, the page on an LED sign, and the barrier arm rising with the reading.
+    private func readingHeader(_ current: Passage) -> some View {
+        let total = max(1, passages.count)
+        let required = ReadingMath.minimumSeconds(wordCount: current.wordCount)
+        let page = required > 0 ? min(1, elapsed / required) : 1
+        let done = (Double(pageIndex) + page) / Double(total)
+        return HStack(alignment: .top, spacing: 14) {
+            VStack(spacing: -3) {
+                BoothRoof(height: 18)
+                BoothWindow(mood: .bored, height: 96, fill: 0.86)
+            }
+            .frame(width: 104)
+            ZStack(alignment: .bottomLeading) {
+                BarrierArm(angle: -9 - 50 * done, length: 200)
+                    .padding(.leading, 6)
+                    .padding(.bottom, 6)
+                    .animation(.easeOut(duration: 0.4), value: done)
+                VStack(alignment: .leading, spacing: 6) {
+                    LEDPanel {
+                        VStack(alignment: .leading, spacing: 0) {
+                            LEDText(text: Copy.ledPageOf(pageIndex + 1, total), size: 24, fixed: true)
+                            LEDText(text: Copy.ledWords(current.wordCount), size: 12, color: Night.mute, fixed: true)
+                        }
+                    }
+                    Spacer(minLength: 28)
+                }
+            }
+            .frame(height: 118)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Copy.pageHeading(index: pageIndex + 1, total: total, words: current.wordCount))
     }
 
     private func linesOpen(_ passage: Passage) -> Bool {
@@ -267,13 +321,20 @@ struct ReadingView: View {
 
     private func lineBody(index: Int, line: String, count: Int, open: Bool, selectable: Bool) -> some View {
         let row = HStack(alignment: .top, spacing: 10) {
-            RoundedRectangle(cornerRadius: 2)
-                .fill(selected == index ? Theme.accent : Color.clear)
-                .frame(width: 3)
             Text(line)
-                .font(.system(.title3, design: .serif))
+                .font(NightType.read())
+                .lineSpacing(4)
+                .padding(.horizontal, selected == index ? 6 : 0)
+                .padding(.vertical, selected == index ? 2 : 0)
+                .background(selected == index ? Night.amber.opacity(0.45) : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .opacity(open ? (selectable ? 1 : 0.5) : 1)
+                .overlay(alignment: .bottomTrailing) {
+                    if selected == index {
+                        NightChip(text: Copy.receiptKept, ground: Night.ink, ink: Night.amber, systemImage: "checkmark")
+                            .offset(y: 14)
+                    }
+                }
         }
         if index == count - 1 {
             return AnyView(row.onScrollVisibilityChange(threshold: 0.8) { visible in
@@ -287,8 +348,8 @@ struct ReadingView: View {
         let fraction = required > 0 ? min(1, elapsed / required) : 0
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Theme.text.opacity(0.12))
-                Capsule().fill(Theme.text).frame(width: geo.size.width * fraction)
+                Capsule().fill(Night.ink.opacity(0.12))
+                Capsule().fill(Night.ink).frame(width: geo.size.width * fraction)
             }
         }
         .frame(height: 4)
@@ -449,60 +510,107 @@ struct AfterOpenView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        SplitScreen {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    Kicker(text: Copy.tollPaid)
-                    TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
-                        .font(.footnote.weight(.semibold))
-                }
-                GiantText(text: "\(model.lastGrantMinutes)", size: 300)
-                    .compact(height: 250)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(alignment: .bottomTrailing) {
-                        ClerkView(mood: .calm, size: 160)
-                            .offset(x: 50, y: 6)
+        NightScreen(lamp: UnitPoint(x: 0.5, y: 0.1)) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .bottom, spacing: 0) {
+                        VStack(spacing: -4) {
+                            BoothRoof(height: 22)
+                            BoothWindow(mood: .calm, height: 168)
+                        }
+                        .frame(width: 204)
+                        Spacer(minLength: 10)
+                        VStack(spacing: 16) {
+                            Circle()
+                                .fill(Night.green)
+                                .frame(width: 34, height: 34)
+                                .shadow(color: Night.green, radius: 12)
+                                .padding(16)
+                                .background(Night.ledBack, in: Circle())
+                                .accessibilityHidden(true)
+                            BarrierArm(angle: -78, length: 150)
+                                .frame(width: 30, height: 120, alignment: .bottomLeading)
+                        }
                     }
-                Text(Copy.minutesWord(model.lastGrantMinutes))
-                    .font(Fonts.display(38, relativeTo: .title))
+                    receipt
+                        .padding(.top, -4)
+                    Text(Copy.gateCloses)
+                        .font(.footnote)
+                        .foregroundStyle(Night.mute)
+                        .padding(.top, 18)
+                    Button(Copy.done) { model.routes.removeAll() }
+                        .buttonStyle(CreamButton())
+                        .padding(.top, 12)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 22)
-        } sheet: {
-            SheetRow(label: Copy.receiptPaid, value: paidText)
-            if let closes {
-                SheetRow(label: Copy.receiptCloses, value: closes)
+        }
+        .navigationBarBackButtonHidden(true)
+    }
+
+    /// The receipt the booth prints through the slot under the window.
+    private var receipt: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(Copy.receiptBooth)
+                Spacer()
+                Text(Date().formatted(date: .omitted, time: .shortened))
+            }
+            .font(NightType.mono(11))
+            .foregroundStyle(Night.inkMute)
+            Text(Copy.tollPaid)
+                .font(NightType.display(56, relativeTo: .largeTitle))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            DashedRule()
+            VStack(spacing: 4) {
+                row(Copy.receiptPaid, paidText)
+                row(Copy.receiptBought, Copy.laneMinutes(model.lastGrantMinutes))
+                if let closes {
+                    row(Copy.receiptCloses, closes)
+                }
             }
             if let line = pass?.keptLines.last {
-                Kicker(text: Copy.receiptKept, color: Theme.mutedOnDark)
-                Text(line)
-                    .font(Typo.quote)
+                DashedRule()
+                Text("\u{201C}\(line)\u{201D}")
+                    .font(NightType.quote())
             } else if let intention = pass?.intention {
-                Kicker(text: Copy.receiptSaid, color: Theme.mutedOnDark)
-                Text(intention)
-                    .font(Typo.quote)
-            } else {
-                Text(Copy.gateCloses)
-                    .foregroundStyle(Theme.mutedOnDark)
+                DashedRule()
+                Text("\u{201C}\(intention)\u{201D}")
+                    .font(NightType.quote())
             }
+            DashedRule()
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(Copy.goTo)
                 TokenLabel(token: model.lastGrantToken, fallback: model.lastGrantName)
                 Text(Copy.fromHome)
             }
-            .font(.body.weight(.medium))
+            .font(.subheadline.weight(.semibold))
             if pass?.toll == "reading" {
                 Text(Copy.earlyExitRule)
                     .font(.footnote)
-                    .foregroundStyle(Theme.mutedOnDark)
+                    .foregroundStyle(Night.inkMute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 12)
-            Button(Copy.done) { model.routes.removeAll() }
-                .buttonStyle(SunButton())
         }
-        .navigationBarBackButtonHidden(true)
+        .foregroundStyle(Night.ink)
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, 28)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Night.paper, in: TornEdge())
+        .shadow(color: .black.opacity(0.5), radius: 20, y: 16)
+    }
+
+    private func row(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label.uppercased())
+            Spacer()
+            Text(value.uppercased()).font(NightType.monoBold(13))
+        }
+        .font(NightType.mono(13))
     }
 
     private var pass: PassRecord? { model.snapshot.passes.last }
@@ -514,5 +622,45 @@ struct AfterOpenView: View {
 
     private var closes: String? {
         pass?.endsAt.formatted(date: .omitted, time: .shortened)
+    }
+}
+
+
+/// A receipt edge: straight top, saw-tooth bottom.
+struct TornEdge: Shape {
+    var tooth: CGFloat = 16
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - tooth / 2))
+        let count = max(2, Int(rect.width / tooth))
+        let step = rect.width / CGFloat(count)
+        for index in stride(from: count, to: 0, by: -1) {
+            let x = rect.minX + CGFloat(index) * step
+            path.addLine(to: CGPoint(x: x - step / 2, y: rect.maxY))
+            path.addLine(to: CGPoint(x: x - step, y: rect.maxY - tooth / 2))
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
+struct DashedRule: View {
+    var body: some View {
+        Line()
+            .stroke(Night.ink.opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+            .frame(height: 2)
+            .accessibilityHidden(true)
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+            return path
+        }
     }
 }

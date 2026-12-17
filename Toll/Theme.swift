@@ -38,7 +38,11 @@ enum Fonts {
     }
 
     private static let registered: Bool = {
-        for name in ["Fredoka-Medium", "Fredoka-SemiBold", "Fredoka-Bold"] {
+        let files = ["Fredoka-Medium", "Fredoka-SemiBold", "Fredoka-Bold",
+                     "TollDisplay-ExtraBold", "TollDisplay-SemiBold", "TollLED-Black",
+                     "TollRead-Regular", "TollRead-SemiBold", "TollRead-Italic",
+                     "TollMono-Regular", "TollMono-ExtraBold"]
+        for name in files {
             guard let url = Bundle.main.url(forResource: name, withExtension: "ttf") else { continue }
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }

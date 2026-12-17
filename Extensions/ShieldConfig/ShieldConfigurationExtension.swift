@@ -55,8 +55,8 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             icon: TicketImage.make(),
             title: ShieldConfiguration.Label(text: title, color: TicketImage.text),
             subtitle: ShieldConfiguration.Label(text: subtitle, color: TicketImage.muted),
-            primaryButtonLabel: ShieldConfiguration.Label(text: primary, color: TicketImage.ground),
-            primaryButtonBackgroundColor: TicketImage.text,
+            primaryButtonLabel: ShieldConfiguration.Label(text: primary, color: .white),
+            primaryButtonBackgroundColor: TicketImage.accent,
             secondaryButtonLabel: secondary.map { ShieldConfiguration.Label(text: $0, color: TicketImage.text) }
         )
     }
