@@ -140,6 +140,7 @@ targets:
         excludes:
           - Info.plist
           - ShieldConfig.entitlements
+      - path: Toll/Clerk.xcassets
       - path: Shared
         includes:
           - AppGroup.swift

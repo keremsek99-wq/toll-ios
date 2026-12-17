@@ -13,7 +13,7 @@ struct GiantText: View {
 
     var body: some View {
         Text(text)
-            .font(.custom("FredokaLight-Bold", fixedSize: size))
+            .font(.custom("TollDisplay-ExtraBold", fixedSize: size))
             .tracking(-size / 40)
             .foregroundStyle(color)
             .lineLimit(1)
@@ -42,10 +42,10 @@ struct DarkSheet<Content: View>: View {
         .padding(.top, 24)
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .foregroundStyle(Theme.surface)
+        .foregroundStyle(.white)
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous)
-                .fill(Theme.text)
+                .fill(Color.white.opacity(0.06))
                 .ignoresSafeArea(edges: .bottom)
         }
     }
@@ -56,13 +56,9 @@ struct DarkScreen<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        ZStack {
-            Theme.text.ignoresSafeArea()
+        NightScreen {
             content()
         }
-        .foregroundStyle(Theme.surface)
-        .tint(Theme.ground)
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -73,9 +69,9 @@ struct SunButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button)
-            .foregroundStyle(Theme.text)
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Theme.ground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Night.red, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.3)
     }
 }
@@ -85,9 +81,10 @@ struct GhostButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button)
-            .foregroundStyle(Theme.surface)
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.surface, lineWidth: 3))
+            .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 1))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -120,7 +117,7 @@ struct SheetStat: View {
     private var number: some View {
         Text(value)
             .font(Fonts.display(44, relativeTo: .title))
-            .foregroundStyle(Theme.ground)
+            .foregroundStyle(Night.amber)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
     }
@@ -150,7 +147,7 @@ struct YearDots: View {
                     width: dot,
                     height: dot
                 )
-                let color = index < marked ? Theme.accent : Theme.surface.opacity(0.22)
+                let color = index < marked ? Theme.accent : Color.white.opacity(0.12)
                 context.fill(Path(ellipseIn: rect), with: .color(color))
             }
         }
@@ -167,29 +164,19 @@ struct SplitScreen<Top: View, Sheet: View>: View {
     @ViewBuilder var sheet: () -> Sheet
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                VStack(spacing: 0) {
-                    ground
-                    Theme.text
-                }
-                .ignoresSafeArea()
+        NightScreen {
+            GeometryReader { geo in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         top()
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)
-                            .background(ground)
                         DarkSheet { sheet() }
-                            .background(ground)
                     }
                     .frame(minHeight: geo.size.height, alignment: .top)
                 }
             }
         }
-        .foregroundStyle(Theme.text)
-        .tint(Theme.text)
-        .preferredColorScheme(.light)
     }
 }
 
@@ -208,7 +195,7 @@ struct SheetRow: View {
                     .font(Fonts.strong(19))
             }
             Rectangle()
-                .fill(Theme.surface.opacity(0.2))
+                .fill(Color.white.opacity(0.14))
                 .frame(height: 2)
         }
         .accessibilityElement(children: .combine)

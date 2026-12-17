@@ -4,15 +4,15 @@ public enum Copy {
     public static let appName = "Toll"
 
     public static func shieldTitle(name: String) -> String {
-        "\(name) is behind a toll."
+        "\(name) is behind the booth."
     }
 
     public static func shieldSubtitle(pages: Int) -> String {
         let pagesText = pages == 1 ? "1 page" : "\(pages) pages"
-        return "\(pagesText) or one spoken reason. Paid in Toll."
+        return "It costs \(pagesText), or one sentence out loud."
     }
 
-    public static let payInToll = "Pay in Toll"
+    public static let payInToll = "Pay the toll"
     public static let turnBack = "Turn back"
     public static let close = "Close"
     public static let bannerTitle = "Check the banner above."
@@ -346,6 +346,66 @@ public enum Copy {
     public static let rulesGateTile = "The gate"
     public static let rulesMore = "Account and data"
     public static let readingPickLine = "Pick a line to keep"
+    // Booth Night
+    public static let holdToLift = "Hold to lift the barrier."
+    public static let holdHint = "Hold a card to lift the barrier"
+    public static let gateTitle = "Pick how you pay."
+    public static func gateCrossingLine(_ number: Int) -> String { "This is crossing \(number) today." }
+    public static let ledToll = "TOLL"
+    public static func ledPages(_ pages: Int) -> String { pages == 1 ? "1 PAGE" : "\(pages) PAGES" }
+    public static let ledCrossing = "CROSSING"
+    public static func ledNumber(_ number: Int) -> String { "NO. \(number)" }
+    public static let laneRead = "Read"
+    public static func laneReadDetail(_ pages: Int) -> String { pages == 1 ? "1 short page" : "\(pages) short pages" }
+    public static let laneSay = "Say why"
+    public static let laneSayDetail = "1 sentence, out loud"
+    public static func laneMinutes(_ minutes: Int) -> String { "\(minutes) min" }
+    public static let uTurn = "U-turn"
+    public static let uTurnFree = "free"
+    public static func clerkLabel(_ mood: ClerkMood) -> String {
+        switch mood {
+        case .dozing: return "The raccoon clerk is asleep in the booth."
+        case .fresh: return "The raccoon clerk is at the booth window."
+        case .bored: return "The raccoon clerk looks bored."
+        case .sigh: return "The raccoon clerk sighs."
+        case .frazzled: return "The raccoon clerk looks frazzled."
+        case .gone: return "The booth is empty."
+        case .calm: return "The raccoon clerk looks pleased."
+        }
+    }
+    public static func clerkSays(_ mood: ClerkMood) -> String {
+        switch mood {
+        case .dozing, .calm: return "Evening."
+        case .fresh: return "Booth's open."
+        case .bored: return "This one again?"
+        case .sigh: return "We keep meeting."
+        case .frazzled: return "At this hour?"
+        case .gone: return "Out to lunch."
+        }
+    }
+    public static func ledPageOf(_ index: Int, _ total: Int) -> String { "PAGE \(index) OF \(total)" }
+    public static func ledWords(_ words: Int) -> String { "\(words) WORDS" }
+    public static let armRises = "The arm rises as you read."
+    public static let nextPage = "Next page"
+    public static let boothLog = "BOOTH LOG"
+    public static func minutesSold(_ minutes: Int) -> String { "\(minutes) MIN SOLD" }
+    public static let ledUTurns = "U-TURNS"
+    public static let ledToday = "TODAY"
+    public static let quietShift = "Quiet shift."
+    public static let busyShift = "Busy shift."
+    public static func lastCrossing(_ time: String) -> String { "Last crossing at \(time)." }
+    public static let noCrossingsYet = "Nobody has crossed today."
+    public static let thisWeekCaps = "THIS WEEK"
+    public static func nightsWithUTurn(_ count: Int) -> String { "\(count) OF 7 DAYS" }
+    public static let chipUTurn = "U-turn"
+    public static func chipBought(_ minutes: Int, pages: Int?) -> String {
+        if let pages { return "\(minutes) min \u{00B7} \(pages) pg" }
+        return "\(minutes) min \u{00B7} said"
+    }
+    public static let receiptBooth = "BOOTH 04 \u{00B7} ROCCO"
+    public static let receiptBought = "Bought"
+    public static let stayHere = "Stay here"
+    public static let anApp = "An app"
     public static let gateRead = "Read"
     public static let gateSay = "Say why"
     public static func gateReadLine(pages: Int) -> String { "\(pagesShort(pages)) \u{00B7} buys 15 min" }

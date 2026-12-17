@@ -187,27 +187,27 @@ struct PaywallScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(annual.footnote ?? annual.price)
                         .font(Fonts.display(24, relativeTo: .title2))
-                        .foregroundStyle(Theme.ground)
+                        .foregroundStyle(Night.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         if let equivalent = annual.equivalent {
                             Text(equivalent)
                                 .font(Fonts.medium(16))
-                                .foregroundStyle(Theme.mutedOnDark)
+                                .foregroundStyle(Night.inkMute)
                         }
                         if let percent = annual.savePercent {
                             Text(Copy.saveBadge(percent))
                                 .font(Fonts.strong(12, relativeTo: .caption))
-                                .foregroundStyle(Theme.text)
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(Theme.ground, in: Capsule())
+                                .background(Night.red, in: Capsule())
                         }
                     }
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.text, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Night.cream, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .opacity(selected ? 1 : 0.55)
             }
             .buttonStyle(.plain)
@@ -256,9 +256,9 @@ struct PaywallScreen: View {
                 HStack(spacing: 0) {
                     Circle().fill(Theme.text).frame(width: 12, height: 12)
                     Rectangle().fill(Theme.text).frame(height: 3)
-                    Circle().fill(Theme.surface).frame(width: 12, height: 12).overlay(Circle().strokeBorder(Theme.text, lineWidth: 3))
+                    Circle().fill(Theme.surface).frame(width: 12, height: 12).overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     Rectangle().fill(Theme.text).frame(height: 3)
-                    Circle().fill(Theme.accent).frame(width: 12, height: 12).overlay(Circle().strokeBorder(Theme.text, lineWidth: 3))
+                    Circle().fill(Theme.accent).frame(width: 12, height: 12).overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                 }
                 .accessibilityHidden(true)
             }
@@ -305,15 +305,15 @@ struct PaywallScreen: View {
             Button(action: onStart) {
                 Group {
                     if purchasing {
-                        ProgressView().tint(Theme.ground)
+                        ProgressView().tint(.white)
                     } else {
                         Text(content.cta)
                             .font(Fonts.strong(18))
                     }
                 }
-                .foregroundStyle(Theme.ground)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Theme.text, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Night.red, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .opacity(content.ctaEnabled && !purchasing ? 1 : 0.45)
             }
             .buttonStyle(.plain)

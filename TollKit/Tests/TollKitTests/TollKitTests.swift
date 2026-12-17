@@ -134,9 +134,9 @@ final class TollKitTests: XCTestCase {
     }
 
     func testShieldCopy() {
-        XCTAssertEqual(Copy.shieldTitle(name: "Maps"), "Maps is behind a toll.")
-        XCTAssertEqual(Copy.shieldSubtitle(pages: 3), "3 pages or one spoken reason. Paid in Toll.")
-        XCTAssertEqual(Copy.shieldSubtitle(pages: 1), "1 page or one spoken reason. Paid in Toll.")
+        XCTAssertEqual(Copy.shieldTitle(name: "Maps"), "Maps is behind the booth.")
+        XCTAssertEqual(Copy.shieldSubtitle(pages: 3), "It costs 3 pages, or one sentence out loud.")
+        XCTAssertEqual(Copy.shieldSubtitle(pages: 1), "It costs 1 page, or one sentence out loud.")
         XCTAssertEqual(Copy.bannerSubtitle, "Tap it to open Toll. If no banner came, open Toll from your Home Screen.")
         XCTAssertEqual(TollConfig.handoffMode, .direct)
         XCTAssertEqual(TollConfig.annualProductID, "com.keremsekerci.toll.annual")
