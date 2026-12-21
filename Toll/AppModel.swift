@@ -66,7 +66,8 @@ final class AppModel: ObservableObject {
             authApproved = AuthorizationCenter.shared.authorizationStatus == .approved
             if authApproved {
                 snapshot.lastKnownAuthorized = true
-                setStage("pick")
+                // In onboarding, show the measured figure before the app picker.
+                setStage(snapshot.stage == "screenTime" ? "real" : "pick")
                 DiagnosticLog.append("screen time allowed", subsystem: "app")
             }
         } catch {

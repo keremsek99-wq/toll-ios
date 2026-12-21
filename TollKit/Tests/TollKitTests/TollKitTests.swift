@@ -202,6 +202,17 @@ final class TollKitTests: XCTestCase {
         XCTAssertEqual(OnboardingMath.daysPerYear(hoursPerDay: 6), 91)
     }
 
+    func testMeasuredFigure() {
+        // 5 h 40 min a day over 7 days
+        let total = Double(7 * (5 * 3600 + 40 * 60))
+        XCTAssertEqual(OnboardingMath.minutesPerDay(totalSeconds: total, daysWithUse: 7), 340)
+        XCTAssertEqual(OnboardingMath.daysPerYear(totalSeconds: total, daysWithUse: 7), 86)
+        XCTAssertEqual(OnboardingMath.daysPerYear(totalSeconds: 0, daysWithUse: 0), 0)
+        XCTAssertEqual(Copy.realPerDay(minutes: 340), "5 h 40 min a day")
+        XCTAssertEqual(Copy.realPerDay(minutes: 120), "2 h a day")
+        XCTAssertEqual(Copy.realPerDay(minutes: 45), "45 min a day")
+    }
+
     func testOnboardingAnswersHaveLabels() {
         XCTAssertEqual(HeardFrom.allCases.count, 6)
         XCTAssertFalse(HeardFrom.allCases.contains { $0.label.isEmpty })

@@ -47,6 +47,7 @@ jobs:
           PROFILE_MONITOR_BASE64: ${{ secrets.PROFILE_MONITOR_BASE64 }}
           PROFILE_SHIELDACTION_BASE64: ${{ secrets.PROFILE_SHIELDACTION_BASE64 }}
           PROFILE_SHIELDCONFIG_BASE64: ${{ secrets.PROFILE_SHIELDCONFIG_BASE64 }}
+          PROFILE_REPORT_BASE64: ${{ secrets.PROFILE_REPORT_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}

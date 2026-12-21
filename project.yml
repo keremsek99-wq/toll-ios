@@ -35,6 +35,7 @@ schemes:
         TollMonitor: all
         TollShieldAction: all
         TollShieldConfig: all
+        TollReport: all
     run:
       config: Debug
       storeKitConfiguration: Toll/Products.storekit
@@ -69,6 +70,8 @@ targets:
       - target: TollShieldAction
         embed: true
       - target: TollShieldConfig
+        embed: true
+      - target: TollReport
         embed: true
     settings:
       base:
@@ -156,6 +159,28 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: Extensions/ShieldConfig/ShieldConfig.entitlements
         PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_SHIELDCONFIG)
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+  TollReport:
+    type: extensionkit-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Report
+        excludes:
+          - Info.plist
+          - Report.entitlements
+    dependencies:
+      - package: TollKit
+        product: TollKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.report
+        PRODUCT_NAME: TollReport
+        INFOPLIST_FILE: Extensions/Report/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Extensions/Report/Report.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_REPORT)
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"

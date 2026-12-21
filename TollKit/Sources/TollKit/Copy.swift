@@ -38,6 +38,18 @@ public enum Copy {
     }
     public static let hoursDayCaption = "of a 24-hour day"
     public static let hoursSliderLabel = "Hours a day"
+    public static let realTitle = "What your iPhone says."
+    public static func realGuess(hours: Int) -> String { "You guessed \(hoursValue(hours)) a day." }
+    public static let realNote = "Read from Screen Time on this iPhone. Toll cannot keep or send this number."
+    public static let realKicker = "This iPhone, last 7 days"
+    public static func realPerDay(minutes: Int) -> String {
+        let hours = minutes / 60
+        let rest = minutes % 60
+        if hours == 0 { return "\(rest) min a day" }
+        return rest == 0 ? "\(hours) h a day" : "\(hours) h \(rest) min a day"
+    }
+    public static let realLine = "a year, awake, on this screen."
+    public static let realEmpty = "No Screen Time history on this iPhone yet."
     public static let welcomeFoot = "About three minutes. No account."
     public static let continueTitle = "Continue"
 

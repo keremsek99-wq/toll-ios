@@ -9,6 +9,9 @@ public enum HandoffMode: String, Sendable {
 
 public enum TollConfig {
     public static let appGroupIdentifier = "group.com.keremsekerci.toll"
+    /// Name the app and the report extension share for the yearly figure.
+    public static let yearFigureContext = "yearFigure"
+    public static let yearFigureDays = 7
     public static let annualProductID = "com.keremsekerci.toll.annual"
     public static let monthlyProductID = "com.keremsekerci.toll.monthly"
     public static let weeklyProductID = "com.keremsekerci.toll.weekly"

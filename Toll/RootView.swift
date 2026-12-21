@@ -25,6 +25,8 @@ struct RootView: View {
                 HonestyView()
             case "screenTime":
                 ScreenTimeStep()
+            case "real":
+                RealFigureView()
             case "pick":
                 PickView()
             case "paywall":
