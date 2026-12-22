@@ -103,7 +103,7 @@ struct Surface<Content: View>: View {
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Theme.text, lineWidth: 3)
+                    .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
             )
     }
 }
@@ -247,7 +247,7 @@ struct BarrierView: View {
             }
             .background(Theme.surface)
             .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(Theme.text, lineWidth: 3))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
             .frame(height: height)
         }
         .accessibilityHidden(true)

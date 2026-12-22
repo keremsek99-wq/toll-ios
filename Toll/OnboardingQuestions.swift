@@ -35,12 +35,12 @@ struct SourceScreen: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(source.label)
                                     .font(Fonts.display(38, relativeTo: .largeTitle))
-                                    .foregroundStyle(Theme.ground)
+                                    .foregroundStyle(Night.amber)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.5)
                                     .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
                                 Rectangle()
-                                    .fill(Theme.surface.opacity(0.2))
+                                    .fill(Color.white.opacity(0.14))
                                     .frame(height: 3)
                             }
                             .contentShape(Rectangle())
@@ -97,10 +97,10 @@ struct HoursScreen: View {
         } sheet: {
             dayBar
             Slider(value: $hours, in: 1...8, step: 1)
-                .tint(Theme.ground)
+                .tint(Night.amber)
                 .background {
                     Capsule()
-                        .fill(Theme.surface.opacity(0.22))
+                        .fill(Color.white.opacity(0.14))
                         .frame(height: 4)
                 }
                 .accessibilityLabel(Copy.hoursSliderLabel)
@@ -121,7 +121,7 @@ struct HoursScreen: View {
             HStack(spacing: 3) {
                 ForEach(0..<24, id: \.self) { cell in
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(cell < whole ? Theme.accent : Theme.surface.opacity(0.2))
+                        .fill(cell < whole ? Theme.accent : Color.white.opacity(0.14))
                         .frame(height: 28)
                 }
             }
@@ -148,9 +148,9 @@ struct NumberScreen: View {
     var body: some View {
         DarkScreen {
             VStack(alignment: .leading, spacing: 10) {
-                Kicker(text: Copy.numberKicker(hours: hours), color: Theme.ground)
+                Kicker(text: Copy.numberKicker(hours: hours), color: Night.amber)
                     .padding(.top, 8)
-                GiantText(text: "\(shownDays)", size: 250, color: Theme.ground)
+                GiantText(text: "\(shownDays)", size: 250, color: Night.amber)
                     .compact(height: 200)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentTransition(.numericText(value: Double(shownDays)))

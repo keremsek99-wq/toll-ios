@@ -45,7 +45,7 @@ private func welcomeStep(_ number: Int, _ text: String) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
         Text("\(number)")
             .font(Fonts.display(22, relativeTo: .title3))
-            .foregroundStyle(Theme.ground)
+            .foregroundStyle(Night.amber)
             .frame(minWidth: 18, alignment: .leading)
             .accessibilityHidden(true)
         Text(text)
@@ -61,7 +61,7 @@ struct HonestyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .center, spacing: 14) {
-                        GiantText(text: "1", size: 280, color: Theme.ground)
+                        GiantText(text: "1", size: 280, color: Night.amber)
                             .compact(height: 230)
                         Text(Copy.honestyBig)
                             .font(Fonts.display(34, relativeTo: .title))
@@ -71,16 +71,16 @@ struct HonestyView: View {
                     .accessibilityLabel(Copy.honestyTitle)
                     .accessibilityAddTraits(.isHeader)
                     VStack(alignment: .leading, spacing: 4) {
-                        Kicker(text: Copy.honestyNeeded)
+                        Kicker(text: Copy.honestyNeeded, color: Night.inkMute)
                         Text(Copy.screenTimeTitle)
                             .font(Fonts.display(36, relativeTo: .title))
                         Text(Copy.screenTimeBody)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(Night.ink)
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.ground, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Night.cream, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     VStack(alignment: .leading, spacing: 8) {
                         Kicker(text: Copy.honestyLater, color: Theme.mutedOnDark)
                         HStack(spacing: 8) {
@@ -114,7 +114,7 @@ struct HonestyView: View {
             .font(Fonts.strong(17))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.surface.opacity(0.3), lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white.opacity(0.3), lineWidth: 3))
     }
 }
 
@@ -132,7 +132,7 @@ struct ScreenTimeStep: View {
                 }
                 Text(Copy.screenTimeTitle)
                     .font(Fonts.display(52, relativeTo: .largeTitle))
-                    .foregroundStyle(Theme.ground)
+                    .foregroundStyle(Night.amber)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(Copy.screenTimeBody)
                     .font(Fonts.medium(18))
@@ -143,7 +143,7 @@ struct ScreenTimeStep: View {
                 if let banner = model.banner {
                     Text(banner)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(Theme.ground)
+                        .foregroundStyle(Night.amber)
                 }
                 Spacer(minLength: 12)
                 Button(Copy.askNow) {
@@ -185,7 +185,7 @@ struct PickView: View {
                 FamilyActivityPicker(selection: $selection)
                     .frame(minHeight: 420)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     .padding(.horizontal, 16)
                 if let banner = model.banner {
                     Text(banner)

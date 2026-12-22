@@ -15,7 +15,7 @@ struct WeekReportView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Kicker(text: Copy.weekOpen, color: Theme.mutedOnDark)
                     HStack(alignment: .lastTextBaseline, spacing: 14) {
-                        GiantText(text: "\(turnedBack)", size: 230, color: Theme.ground)
+                        GiantText(text: "\(turnedBack)", size: 230, color: Night.amber)
                             .compact(height: 190)
                         Text(Copy.weekBig)
                             .font(Fonts.display(30, relativeTo: .title))
@@ -40,7 +40,7 @@ struct WeekReportView: View {
         .navigationTitle(Copy.weekOpen)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbarBackground(Theme.text, for: .navigationBar)
+        .toolbarBackground(Night.ground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) } }
         .accessibilityIdentifier("screen-week")
@@ -60,7 +60,7 @@ struct WeekReportView: View {
             HStack(spacing: 6) {
                 ForEach(Array(daysWithTurnBack.enumerated()), id: \.offset) { _, hit in
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(hit ? Theme.ground : Theme.surface.opacity(0.18))
+                        .fill(hit ? Night.green : Color.white.opacity(0.12))
                         .frame(height: typeSize.isAccessibilitySize ? 22 : 30)
                 }
             }

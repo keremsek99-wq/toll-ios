@@ -18,13 +18,9 @@ struct PaperScreen<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        ZStack {
-            ground.ignoresSafeArea()
+        NightScreen {
             content()
         }
-        .foregroundStyle(Theme.text)
-        .tint(Theme.text)
-        .preferredColorScheme(.light)
     }
 }
 
@@ -35,9 +31,9 @@ struct InkButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button)
-            .foregroundStyle(isEnabled ? Theme.ground : Theme.text.opacity(0.55))
+            .foregroundStyle(isEnabled ? .white : Theme.text.opacity(0.55))
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(isEnabled ? Theme.text : Theme.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(isEnabled ? Night.red : Theme.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
                 if !isEnabled {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -58,7 +54,7 @@ struct OutlineButton: ButtonStyle {
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Theme.text, lineWidth: 3)
+                    .strokeBorder(.white.opacity(0.14), lineWidth: 1)
             )
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -144,7 +140,7 @@ struct ReceiptCard<Top: View, Bottom: View>: View {
                 .padding(20)
         }
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
     }
 }
 
@@ -197,7 +193,7 @@ struct SlipSurface<Content: View>: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
     }
 }
 
@@ -223,7 +219,7 @@ struct StatTile: View {
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(inked ? Theme.text : Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.text, lineWidth: 3))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }
@@ -293,7 +289,7 @@ struct PaperIconRow: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: symbol)
                 .font(.body.weight(.medium))
-                .foregroundStyle(Theme.ground)
+                .foregroundStyle(Night.amber)
                 .frame(width: 28, height: 28)
                 .background(Theme.text, in: Circle())
                 .accessibilityHidden(true)
