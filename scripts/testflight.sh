@@ -131,10 +131,9 @@ if [ "$READY" -eq 1 ]; then
   decode_profile "shieldconfig" PROFILE_SHIELDCONFIG_BASE64 "com.keremsekerci.toll.shieldconfig" NAME_SHIELDCONFIG
 fi
 
-BUILD_NUMBER="${GITHUB_RUN_NUMBER:-1}"
-if [ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]; then
-  BUILD_NUMBER="${GITHUB_RUN_NUMBER}${GITHUB_RUN_ATTEMPT}"
-fi
+# Run number x 100 + attempt: always rises, also across re-runs (run 7 attempt 3 was uploaded as 73 under the old
+# scheme, so every later number has to be above that; run 9 becomes 901).
+BUILD_NUMBER=$(( ${GITHUB_RUN_NUMBER:-1} * 100 + ${GITHUB_RUN_ATTEMPT:-1} ))
 echo "Build number ${BUILD_NUMBER}"
 
 unsigned_archive() {
