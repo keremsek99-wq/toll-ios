@@ -62,6 +62,8 @@ private struct ScreenPreview: View {
                 SpokenView()
             case "screen-reading":
                 ReadingView(demo: true, onDemoDone: { _ in })
+            case "store-reading":
+                ReadingView()
             default:
                 ReadyView()
             }

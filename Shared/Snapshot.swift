@@ -44,6 +44,8 @@ struct LedgerEvent: Codable, Equatable, Identifiable {
     var dedupeKey: String?
     /// Minutes bought by a paid crossing. Missing on events written before this field existed.
     var minutes: Int?
+    /// Shown when the token cannot be resolved (previews, an app removed since). Optional so older snapshots decode.
+    var appName: String? = nil
 }
 
 struct KeptLine: Codable, Equatable, Identifiable {

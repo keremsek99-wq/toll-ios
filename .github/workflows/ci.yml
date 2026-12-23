@@ -134,6 +134,15 @@ jobs:
             base64 -i "artifacts/small/${name}.jpg" | fold -w 4000
             echo "@@END ${name}"
           done
+          # Store screens at 900 px wide, for the App Store set (1290 x 2796 panels hold a 900 px phone).
+          for name in screen-welcome screen-toll store-reading screen-receipt screen-home-events onboarding-number; do
+            f="$(find artifacts/screens artifacts/paywall -type f -name "${name}.png" | head -n 1)"
+            [ -n "$f" ] || continue
+            sips --resampleWidth 900 -s format jpeg -s formatOptions 82 "$f" --out "artifacts/small/hi-${name}.jpg" >/dev/null
+            echo "@@BEGIN hi-${name}"
+            base64 -i "artifacts/small/hi-${name}.jpg" | fold -w 4000
+            echo "@@END hi-${name}"
+          done
 
       - name: Upload paywall snapshots
         if: always()
