@@ -7,7 +7,7 @@ struct PreviewApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if SnapshotLaunch.name.hasPrefix("screen-") {
+            if SnapshotLaunch.name.hasPrefix("screen-") || SnapshotLaunch.name.hasPrefix("store-") {
                 ScreenPreview(name: SnapshotLaunch.name)
             } else if SnapshotLaunch.name.hasPrefix("onboarding-") {
                 SnapshotOnboarding(name: SnapshotLaunch.name)
