@@ -16,6 +16,7 @@ final class ScreenSnapshotTests: XCTestCase {
         capture("screen-home-pending", text: "Waiting at the gate")
         capture("screen-spoken", text: "Say why, out loud")
         capture("screen-reading", text: "A trial crossing. Nothing opens yet.")
+        capture("store-reading", text: "Lines open when you reach the end.")
     }
 
     private func capture(_ name: String, text: String) {

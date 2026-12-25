@@ -115,7 +115,7 @@ struct HomeView: View {
                             .foregroundStyle(Night.mute)
                             .lineLimit(1)
                             .fixedSize()
-                        TokenLabel(token: event.token, fallback: Copy.anApp)
+                        TokenLabel(token: event.token, fallback: event.appName ?? Copy.anApp)
                             .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
                         Spacer(minLength: 6)

@@ -13,7 +13,9 @@ jobs:
   build:
     name: Unsigned build
     runs-on: macos-26
-    timeout-minutes: 45
+    # The simulator snapshots run in this job too. macOS runners are scarce: a second job in the same run
+    # kept waiting for a runner until GitHub gave up on it.
+    timeout-minutes: 75
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,31 +65,6 @@ jobs:
             DEVELOPMENT_TEAM="" \
             build
 
-  snapshots:
-    name: Paywall snapshots
-    runs-on: macos-26
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Select Xcode 26.5
-        run: |
-          set -euo pipefail
-          if [ ! -d /Applications/Xcode_26.5.app ]; then
-            echo "Xcode 26.5 is not installed on this runner."
-            ls -1 /Applications | grep -i -E 'xcode|Xcode' || true
-            exit 1
-          fi
-          sudo xcode-select -s /Applications/Xcode_26.5.app
-          xcodebuild -version
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate project
-        run: xcodegen generate
-
       - name: Render paywall on the simulator
         run: |
           set -euo pipefail
@@ -133,6 +110,15 @@ jobs:
             echo "@@BEGIN ${name}"
             base64 -i "artifacts/small/${name}.jpg" | fold -w 4000
             echo "@@END ${name}"
+          done
+          # Store screens at 900 px wide, for the App Store set (1290 x 2796 panels hold a 900 px phone).
+          for name in screen-welcome screen-toll store-reading screen-receipt screen-home-events onboarding-number; do
+            f="$(find artifacts/screens artifacts/paywall -type f -name "${name}.png" | head -n 1)"
+            [ -n "$f" ] || continue
+            sips --resampleWidth 900 -s format jpeg -s formatOptions 82 "$f" --out "artifacts/small/hi-${name}.jpg" >/dev/null
+            echo "@@BEGIN hi-${name}"
+            base64 -i "artifacts/small/hi-${name}.jpg" | fold -w 4000
+            echo "@@END hi-${name}"
           done
 
       - name: Upload paywall snapshots

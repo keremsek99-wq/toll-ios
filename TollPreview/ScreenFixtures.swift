@@ -43,6 +43,9 @@ enum ScreenFixtures {
         case "screen-toll":
             snapshot.pending = PendingCrossing(token: appToken, displayName: "Maps", createdAt: now)
             model.routes = [.toll]
+        case "store-reading":
+            snapshot.pending = PendingCrossing(token: appToken, displayName: "Feed", createdAt: now)
+            model.chargedPages = 3
         case "screen-receipt":
             snapshot.passes = [readingPass(now: now)]
             snapshot.events = [paid(at: now, minutes: 15, pages: 3)]
@@ -70,9 +73,10 @@ enum ScreenFixtures {
 
     private static func todayEvents(now: Date) -> [LedgerEvent] {
         [
-            turnedBack(at: time(on: now, hour: 9, minute: 10)),
-            paid(at: time(on: now, hour: 14, minute: 20), minutes: 15, pages: 3),
-            paid(at: time(on: now, hour: 18, minute: 5), minutes: 5, pages: 1)
+            turnedBack(at: time(on: now, hour: 9, minute: 10), app: "Clips"),
+            paid(at: time(on: now, hour: 14, minute: 20), minutes: 15, pages: 3, app: "Feed"),
+            turnedBack(at: time(on: now, hour: 16, minute: 40), app: "Feed"),
+            paid(at: time(on: now, hour: 18, minute: 5), minutes: 5, pages: 1, app: "Videos")
         ]
     }
 
@@ -111,7 +115,7 @@ enum ScreenFixtures {
         )
     }
 
-    private static func paid(at date: Date, minutes: Int, pages: Int) -> LedgerEvent {
+    private static func paid(at date: Date, minutes: Int, pages: Int, app: String? = nil) -> LedgerEvent {
         LedgerEvent(
             id: UUID(),
             at: date,
@@ -120,11 +124,12 @@ enum ScreenFixtures {
             note: nil,
             token: nil,
             dedupeKey: nil,
-            minutes: minutes
+            minutes: minutes,
+            appName: app
         )
     }
 
-    private static func turnedBack(at date: Date) -> LedgerEvent {
+    private static func turnedBack(at date: Date, app: String? = nil) -> LedgerEvent {
         LedgerEvent(
             id: UUID(),
             at: date,
@@ -133,7 +138,8 @@ enum ScreenFixtures {
             note: nil,
             token: nil,
             dedupeKey: nil,
-            minutes: nil
+            minutes: nil,
+            appName: app
         )
     }
 
