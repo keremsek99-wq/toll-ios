@@ -65,6 +65,9 @@ jobs:
 
   snapshots:
     name: Paywall snapshots
+    # Runs after the build so one CI run asks for one macOS runner at a time; two in parallel kept
+    # leaving this job queued until it was cancelled.
+    needs: build
     runs-on: macos-26
     timeout-minutes: 45
     steps:
