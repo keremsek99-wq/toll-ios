@@ -47,7 +47,7 @@ require_present() {
 
 for secret in \
   IOS_DIST_P12_BASE64 IOS_DIST_P12_PASSWORD \
-  PROFILE_APP_BASE64 PROFILE_MONITOR_BASE64 PROFILE_SHIELDACTION_BASE64 PROFILE_SHIELDCONFIG_BASE64 \
+  PROFILE_APP_BASE64 PROFILE_MONITOR_BASE64 PROFILE_SHIELDACTION_BASE64 PROFILE_SHIELDCONFIG_BASE64 PROFILE_WIDGETS_BASE64 \
   ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 APPLE_TEAM_ID
 do
   require_present "$secret"
@@ -96,7 +96,8 @@ decode_profile() {
   if [ "$bundle" != "$expected_bundle" ]; then
     note_missing "${label}: bundle id is '${bundle}', expected ${expected_bundle}."
   fi
-  if [ "$fc_ok" -ne 1 ]; then
+  # The widget extension does not touch Screen Time, so its profile needs only the app group.
+  if [ "$fc_ok" -ne 1 ] && [ "$label" != "widgets" ]; then
     note_missing "${label}: com.apple.developer.family-controls is missing. Enable Family Controls (Distribution) on the App ID and regenerate this App Store profile."
   fi
   if [ "$group_ok" -ne 1 ]; then
@@ -123,12 +124,14 @@ NAME_APP=""
 NAME_MONITOR=""
 NAME_SHIELDACTION=""
 NAME_SHIELDCONFIG=""
+NAME_WIDGETS=""
 
 if [ "$READY" -eq 1 ]; then
   decode_profile "app" PROFILE_APP_BASE64 "com.keremsekerci.toll" NAME_APP
   decode_profile "monitor" PROFILE_MONITOR_BASE64 "com.keremsekerci.toll.monitor" NAME_MONITOR
   decode_profile "shieldaction" PROFILE_SHIELDACTION_BASE64 "com.keremsekerci.toll.shieldaction" NAME_SHIELDACTION
   decode_profile "shieldconfig" PROFILE_SHIELDCONFIG_BASE64 "com.keremsekerci.toll.shieldconfig" NAME_SHIELDCONFIG
+  decode_profile "widgets" PROFILE_WIDGETS_BASE64 "com.keremsekerci.toll.widgets" NAME_WIDGETS
 fi
 
 # Run number x 100 + attempt: always rises, also across re-runs (run 7 attempt 3 was uploaded as 73 under the old
@@ -165,12 +168,13 @@ if [ "$READY" -ne 1 ]; then
   cat <<'EOF'
 
 The profiles installed in GitHub Actions do not yet authorize this archive to be signed for TestFlight.
-Family Controls (Distribution) has to be present on each of the four App Store profiles, along with the app group group.com.keremsekerci.toll.
+Family Controls (Distribution) has to be present on the four Screen Time App Store profiles (app, monitor, shield action, shield config), and the app group group.com.keremsekerci.toll on all five (the widgets profile needs only the app group).
 
 What to do:
 1. In Certificates, Identifiers & Profiles, open all four App IDs and confirm Family Controls (Distribution) is enabled under Additional Capabilities.
-2. Regenerate the four App Store profiles and update PROFILE_APP_BASE64, PROFILE_MONITOR_BASE64, PROFILE_SHIELDACTION_BASE64, and PROFILE_SHIELDCONFIG_BASE64.
-3. Re-run this workflow.
+2. Create the App ID com.keremsekerci.toll.widgets with App Groups (group.com.keremsekerci.toll) and an App Store profile for it.
+3. Regenerate the App Store profiles and update PROFILE_APP_BASE64, PROFILE_MONITOR_BASE64, PROFILE_SHIELDACTION_BASE64, PROFILE_SHIELDCONFIG_BASE64 and PROFILE_WIDGETS_BASE64.
+4. Re-run this workflow.
 EOF
   exit 1
 fi
@@ -197,6 +201,7 @@ TOLL_PROFILE_APP = ${NAME_APP}
 TOLL_PROFILE_MONITOR = ${NAME_MONITOR}
 TOLL_PROFILE_SHIELDACTION = ${NAME_SHIELDACTION}
 TOLL_PROFILE_SHIELDCONFIG = ${NAME_SHIELDCONFIG}
+TOLL_PROFILE_WIDGETS = ${NAME_WIDGETS}
 EOF
 }
 
@@ -226,6 +231,8 @@ write_export_options() {
 		<string>${NAME_SHIELDACTION}</string>
 		<key>com.keremsekerci.toll.shieldconfig</key>
 		<string>${NAME_SHIELDCONFIG}</string>
+		<key>com.keremsekerci.toll.widgets</key>
+		<string>${NAME_WIDGETS}</string>
 	</dict>
 </dict>
 </plist>

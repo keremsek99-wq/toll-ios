@@ -46,6 +46,7 @@ final class AppModel: ObservableObject {
     }
 
     func reloadFromDisk(subscriptions: SubscriptionStore) async {
+        LiveActivities.endExpired()
         guard !suspendReload else { return }
         snapshot = SnapshotStore.load()
         await refreshAuth()
@@ -245,6 +246,7 @@ final class AppModel: ObservableObject {
             routes.removeAll()
             routes.append(.opened)
             persist()
+            startCountdown(appName: pending.displayName)
             Feedback.play(.punch)
             Task { await askNotificationsIfNeeded() }
         } catch {
@@ -279,6 +281,7 @@ final class AppModel: ObservableObject {
             routes.removeAll()
             routes.append(.opened)
             persist()
+            startCountdown(appName: pending.displayName)
             Feedback.play(.punch)
             Task { await askNotificationsIfNeeded() }
             return nil
@@ -358,6 +361,13 @@ final class AppModel: ObservableObject {
 
     private func persist() {
         SnapshotStore.save(snapshot)
+        LiveActivities.refreshWidgets()
+    }
+
+    /// Lock screen and Dynamic Island countdown for the crossing just paid.
+    private func startCountdown(appName: String) {
+        guard let pass = snapshot.passes.last else { return }
+        LiveActivities.startPass(appName: appName, toll: pass.toll, startedAt: pass.startedAt, endsAt: pass.endsAt)
     }
 }
 

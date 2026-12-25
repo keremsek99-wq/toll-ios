@@ -35,6 +35,7 @@ schemes:
         TollMonitor: all
         TollShieldAction: all
         TollShieldConfig: all
+        TollWidgets: all
     run:
       config: Debug
       storeKitConfiguration: Toll/Products.storekit
@@ -70,6 +71,8 @@ targets:
         embed: true
       - target: TollShieldConfig
         embed: true
+      - target: TollWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll
@@ -89,6 +92,8 @@ targets:
           - Info.plist
           - Monitor.entitlements
       - path: Shared
+        excludes:
+          - TollActivity.swift
     dependencies:
       - package: TollKit
         product: TollKit
@@ -157,6 +162,35 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: Extensions/ShieldConfig/ShieldConfig.entitlements
         PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_SHIELDCONFIG)
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+  TollWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Widgets
+        excludes:
+          - Info.plist
+          - Widgets.entitlements
+      - path: Toll/Clerk.xcassets
+      - path: Shared
+        includes:
+          - AppGroup.swift
+          - Snapshot.swift
+          - SnapshotStore.swift
+          - TollActivity.swift
+    dependencies:
+      - package: TollKit
+        product: TollKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.toll.widgets
+        PRODUCT_NAME: TollWidgets
+        INFOPLIST_FILE: Extensions/Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Extensions/Widgets/Widgets.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: $(TOLL_PROFILE_WIDGETS)
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
